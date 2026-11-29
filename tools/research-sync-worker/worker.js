@@ -483,6 +483,14 @@ async function driveRequest(env, method, path, body) {
   if (!res.ok) throw new Error((data && data.error && data.error.message) || `drive-${res.status}`);
   return data;
 }
+async function driveDownload(env, id) {
+  const token = await getDriveAccessToken(env);
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`drive-download-${res.status}`);
+  return res;
+}
 function cleanSegments(folder, semester) {
   const parts = String(folder || '').split('/').map(s => s.trim()).filter(Boolean);
   while (parts.length && (/^my\s*drive$/i.test(parts[0]) || /^semester\s*resources$/i.test(parts[0]) || /^semester\s*\d+$/i.test(parts[0]))) parts.shift();
@@ -665,6 +673,22 @@ export default {
     const origin = request.headers.get('Origin') || '';
 
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders(origin) });
+    if (request.method === 'GET') {
+      const url = new URL(request.url);
+      const id = url.pathname === '/print-file' ? String(url.searchParams.get('id') || '') : '';
+      if (!/^[a-zA-Z0-9_-]{10,}$/.test(id)) return json({ ok: false, error: 'bad-file-id' }, 400, origin);
+      try {
+        const driveFile = await driveDownload(env, id);
+        const headers = { 'Content-Type': driveFile.headers.get('Content-Type') || 'application/octet-stream', ...corsHeaders(origin) };
+        const contentLength = driveFile.headers.get('Content-Length');
+        if (contentLength) headers['Content-Length'] = contentLength;
+        return new Response(driveFile.body, {
+          headers,
+        });
+      } catch (error) {
+        return json({ ok: false, error: (error && error.message) || 'download-failed' }, 502, origin);
+      }
+    }
     if (request.method !== 'POST') return json({ ok: false, error: 'method-not-allowed' }, 405, origin);
 
     if (!env.CLIENT_KEY || request.headers.get('X-Client-Key') !== env.CLIENT_KEY) {

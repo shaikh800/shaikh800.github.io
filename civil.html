@@ -1005,6 +1005,7 @@
     /* ── CtrlP printing for every Semester Resource ─────── */
     const CTRLP_PORTAL_URL = 'https://ctrlpmyportal.netlify.app/';
     const CTRLP_RELAY_URL = 'https://script.google.com/macros/s/AKfycbwQsObF2EK94uf0IJCAtMlFUNUe3dloD595xnhK0ZNx_H2qX97HgQSENkGqOL03Et4/exec';
+    const CIVIL_PRINT_PROXY_URL = 'https://research-sync-worker.md-shaikh-alam-005.workers.dev/print-file?id=';
     function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1017,7 +1018,11 @@
       let source = item.src || '';
       if (source.startsWith('idb:')) source = await getFile(source.slice(4));
       if (!source) throw new Error('File is unavailable on this device.');
-      const response = await fetch(driveDownloadUrl(source));
+      // Drive's download host sometimes blocks a browser fetch even though the
+      // same public file previews perfectly. The small Worker endpoint streams
+      // the already-public Drive file with browser-safe headers instead.
+      const driveId = extractDriveId(source);
+      const response = await fetch(driveId ? CIVIL_PRINT_PROXY_URL + encodeURIComponent(driveId) : source);
       if (!response.ok) throw new Error('The file could not be downloaded for printing.');
       return response.blob();
     }
