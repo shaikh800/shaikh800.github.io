@@ -1027,6 +1027,13 @@
       email = email.toLowerCase();
       return members.some(m => (m.email || '').toLowerCase() === email);
     }
+    // A Team Uploads-only account is still a member record, but it must not
+    // unlock the private Research hub. The server makes the same decision.
+    function canEnterResearchMember(email) {
+      if (!email) return false;
+      email = email.toLowerCase();
+      return members.some(m => (m.email || '').toLowerCase() === email && m.view !== false && !m.uploadOnly);
+    }
     function geminiActorEmail() { return ((gateIdentity() && gateIdentity().email) || '').toLowerCase(); }
     function isGeminiManager() {
       return role === 'admin' || geminiManagers.some(email => String(email || '').toLowerCase() === geminiActorEmail());
@@ -2996,7 +3003,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
       btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Checking…';
       try {
         await fetchFromGitHub(); // pull the freshest member list before deciding
-        if (gateIdentity() && isMemberEmail(gateIdentity().email)) {
+        if (gateIdentity() && canEnterResearchMember(gateIdentity().email)) {
           role = 'member';
           applyRole();
         } else {
