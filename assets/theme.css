@@ -36,14 +36,16 @@ h1,h2,h3,h4{font-family:'Inter Tight','Inter',Arial,sans-serif;letter-spacing:-.
    Hub pages used the same generous top spacing as the home page. That left
    short file lists and tool pages looking unfinished on larger screens. Keep
    the portfolio airy, but make every app-like page denser and easier to scan. */
-main.page{padding:clamp(34px,4.2vw,52px) 0 42px;}
+/* Keep app pages close to the header. The earlier 52px maximum created a
+   visible empty band above every section on wide screens. */
+main.page{padding:clamp(20px,2.4vw,30px) 0 42px;}
 main.page > .page-title{padding-bottom:clamp(24px,3vw,34px);}
 main.page > .section{margin-top:26px;padding:clamp(34px,4vw,50px) 0;}
 main.page > .sem-section{padding:clamp(28px,3.5vw,42px) 0 34px;}
 .site-footer{padding:24px 0;}
 
 @media (max-width:620px){
-  main.page{padding:28px 0 34px;}
+  main.page{padding:20px 0 34px;}
   main.page > .page-title{padding-bottom:22px;}
   main.page > .section,main.page > .sem-section{margin-top:18px;padding:30px 0;}
   .site-footer{padding:20px 0;}
