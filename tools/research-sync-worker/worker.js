@@ -530,29 +530,6 @@ async function uploadLocalFolderFile(env, payload) {
   await makeDriveFilePublic(env, uploaded.id);
   return uploaded;
 }
-async function uploadLocalStream(env, request) {
-  const url = new URL(request.url);
-  if (!env.LOCAL_SYNC_KEY || request.headers.get('X-Local-Sync-Key') !== env.LOCAL_SYNC_KEY) throw new Error('local-sync-unauthorized');
-  const semester = url.searchParams.get('semester') || '';
-  const relativePath = (url.searchParams.get('path') || '').replace(/\\/g, '/');
-  const name = url.searchParams.get('name') || '';
-  const mimeType = request.headers.get('Content-Type') || '';
-  if (!/^[1-8]$/.test(semester) || !name || /[\\/:*?"<>|]/.test(name) || !/^application\/pdf$|^image\//.test(mimeType)) throw new Error('bad-local-file');
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (!bytes.length || bytes.byteLength > 95 * 1024 * 1024) throw new Error('local-file-too-large');
-  const parentId = await ensureResourceFolder(env, semester, relativePath || 'General');
-  const existing = await findDriveFile(env, parentId, name);
-  const boundary = '----shaikh-local-stream-' + Date.now();
-  const metadata = JSON.stringify(existing ? { name } : { name, parents:[parentId] });
-  const body = new Blob([`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`, bytes, `\r\n--${boundary}--`]);
-  const token = await getDriveAccessToken(env);
-  const target = existing ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=multipart&fields=id,name` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name';
-  const res = await fetch(target, { method:existing?'PATCH':'POST', headers:{Authorization:`Bearer ${token}`,'Content-Type':`multipart/related; boundary=${boundary}`}, body });
-  const uploaded = await res.json().catch(()=>null);
-  if (!res.ok || !uploaded || !uploaded.id) throw new Error(`local-upload-${res.status}`);
-  await makeDriveFilePublic(env, uploaded.id);
-  return uploaded;
-}
 function cleanSegments(folder, semester) {
   const parts = String(folder || '').split('/').map(s => s.trim()).filter(Boolean);
   while (parts.length && (/^my\s*drive$/i.test(parts[0]) || /^semester\s*resources$/i.test(parts[0]) || /^semester\s*\d+$/i.test(parts[0]))) parts.shift();
@@ -735,10 +712,6 @@ export default {
     const origin = request.headers.get('Origin') || '';
 
     if (request.method === 'OPTIONS') return new Response(null, { headers: corsHeaders(origin) });
-    if (request.method === 'PUT' && new URL(request.url).pathname === '/local-upload') {
-      try { return json({ ok:true, file:await uploadLocalStream(env, request) }, 200, origin); }
-      catch (error) { return json({ ok:false, error:(error && error.message) || 'local-upload-failed' }, 502, origin); }
-    }
     if (request.method === 'GET') {
       const url = new URL(request.url);
       const id = url.pathname === '/print-file' ? String(url.searchParams.get('id') || '') : '';
