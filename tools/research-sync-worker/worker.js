@@ -103,6 +103,17 @@ function isMember(data, email) {
   return (data.members || []).some((m) => (m.email || '').toLowerCase() === email);
 }
 
+// A roster entry alone is not Research access.  Upload-only accounts may
+// submit through Team Uploads, but cannot browse the private Research hub;
+// members with viewing switched off cannot enter until an admin restores it.
+function canAccessResearch(data, email) {
+  email = (email || '').toLowerCase();
+  return (data.members || []).some((member) =>
+    String(member.email || '').toLowerCase() === email &&
+    member.view !== false && !member.uploadOnly
+  );
+}
+
 function validEmail(e) {
   return typeof e === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 }
@@ -150,7 +161,7 @@ async function googleEmailForToken(token) {
 function approvedGeminiMember(data, email) {
   email = String(email || '').toLowerCase();
   return (data.members || []).some((member) =>
-    String(member.email || '').toLowerCase() === email && !member.uploadOnly
+    String(member.email || '').toLowerCase() === email && member.view !== false && !member.uploadOnly
   );
 }
 
@@ -280,7 +291,7 @@ async function handleGemini(action, payload, env, origin) {
 async function handleResearchVerify(payload, env, origin) {
   const latest = await ghFetchFile(env.GITHUB_TOKEN, GITHUB_FILE);
   const email = await googleEmailForToken(payload.googleToken);
-  if (!isMember(latest.content, email)) return json({ ok: false, error: 'not-approved-research-member' }, 403, origin);
+  if (!canAccessResearch(latest.content, email)) return json({ ok: false, error: 'not-approved-research-member' }, 403, origin);
   return json({ ok: true, email }, 200, origin);
 }
 
