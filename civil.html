@@ -442,6 +442,16 @@
       .path-chip { font-size: 10px; padding: 4px 9px; }
       .view-controls { display: none; } /* Hide view controls on small mobile, stick to default */
     }
+    @media (max-width:480px) {
+      /* File cards carry title, download and print actions. One column keeps
+         these controls comfortably tappable instead of squeezing them. */
+      .resource-grid { grid-template-columns:1fr; }
+      .resource-card .rc-thumb { height:156px; }
+      .resource-card .rc-meta { flex-wrap:wrap; gap:8px; }
+      .resource-card .rc-actions { width:100%; justify-content:flex-end; }
+      .rc-download { min-height:40px; }
+      .fs-actions { width:100%; justify-content:space-between; }
+    }
   </style>
 </head>
 <body>

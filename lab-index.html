@@ -438,6 +438,11 @@
             button { min-height: 44px; }
             .action-btn, .toggle-btn, .reset-btn { min-height: 36px; }
             .exp-list-container { max-height: 200px; }
+            /* The two date fields and other inline two-column controls were
+               difficult to tap on narrow phones. Stack only those form rows;
+               the A4 preview remains scaled separately below. */
+            .panel div[style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+            .panel div[style*="display: flex"] { flex-wrap: wrap; }
         }
 
         @media print {

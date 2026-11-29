@@ -230,6 +230,18 @@
     .actions{margin-left:0;}
   }
 
+  @media (max-width: 560px){
+    header#topbar{padding:10px 12px;gap:10px;}
+    .brand-text p{display:none;}
+    .toolbar{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:none;}
+    .toolbar::-webkit-scrollbar{display:none;}
+    .toolbar button{flex:0 0 auto;min-height:42px;}
+    .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-left:0;}
+    .actions > *{min-width:0;text-align:center;justify-content:center;min-height:42px;}
+    aside#sidePanel{max-height:46vh;padding:10px;}
+    .hint{max-width:calc(100% - 24px);font-size:10.5px;}
+  }
+
   svg text{user-select:none;}
   .node-circle{cursor:pointer;}
   .member-line{cursor:pointer;}

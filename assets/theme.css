@@ -429,3 +429,33 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   .hm-ctas .btn{flex:1;width:auto;}
   .hm-band{border-radius:20px;}
 }
+
+/* ─── PHONE COMFORT + FAST PAINT ────────────────────────────
+   These are deliberately shared rules: every public hub inherits the same
+   tap sizes, safe-area spacing and overflow protection instead of each page
+   solving the problem a little differently. */
+@media (max-width:620px){
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  .nav-shell,.page,.footer-shell{width:min(100% - 24px,1120px);}
+  .site-header{padding-top:env(safe-area-inset-top,0px);}
+  .site-nav{width:min(88vw,320px);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+  .site-nav a,.nav-caret{min-height:48px;}
+  main.page{padding-top:18px;padding-bottom:28px;}
+  main.page > .page-title{padding-bottom:18px;}
+  h1{overflow-wrap:anywhere;}
+  :where(input,select,textarea){max-width:100%;font-size:16px;}
+  :where(img,video,iframe){max-width:100%;}
+  .footer-shell{gap:10px;}
+}
+
+/* Long card and file lists are the largest source of unnecessary first-paint
+   work on mobile. Off-screen cards can wait until a visitor scrolls to them. */
+@supports (content-visibility:auto){
+  main.page > section,.resource-card,.project-card,.hm-card{content-visibility:auto;contain-intrinsic-size:auto 260px;}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  .reveal,.reveal-grid > *{opacity:1;transform:none;}
+}
