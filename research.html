@@ -111,29 +111,31 @@
     .drive-sort-select { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; font-family: inherit; background: var(--surface); color: var(--ink); flex-shrink: 0; cursor: pointer; }
     .drive-sort-select:focus { outline: none; border-color: var(--blue); }
 
-    .drive-row-folder { cursor: pointer; }
-    .drive-row-folder:hover td { background: var(--surface-soft); }
-    .drive-folder-icon { color: var(--muted) !important; }
-    .drive-row-chevron { color: var(--muted); font-size: 12px; }
-
-    /* Drive-style list rows — same look as the Civil "Semester Resources" list */
-    .drive-list { display: flex; flex-direction: column; gap: 8px; }
+    /* Research uses the exact same card browser language as Semester Resources. */
+    .drive-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
     .drive-list:empty { display: none; }
-    .drive-row {
-      display: flex; align-items: center; gap: 12px; padding: 11px 16px;
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: var(--radius); transition: all .15s;
+    .drive-folder-card, .drive-file-card {
+      min-width:0; overflow:visible; border:1px solid var(--line); border-radius:var(--radius-lg);
+      background:var(--surface); box-shadow:var(--shadow); transition:all .2s var(--ease-spring);
     }
-    .drive-row.drive-row-folder { cursor: pointer; }
-    .drive-row.drive-row-folder:hover { border-color: var(--blue); background: var(--surface-soft); }
-    .drive-row > i.dr-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; color: var(--muted); }
-    .drive-row > i.dr-icon.ft-icon.pdf { color: #ea4335; }
-    .drive-row > i.dr-icon.ft-icon.sheet { color: #0f9d58; }
-    .drive-row > i.dr-icon.ft-icon.slide { color: #f4b400; }
-    .drive-row .dr-name { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
-    .drive-row .dr-meta { color: var(--muted); font-size: 12px; flex-shrink: 0; white-space: nowrap; }
-    .drive-row .dr-chev { color: var(--muted); font-size: 12px; flex-shrink: 0; }
-    .drive-row .row-actions { flex-shrink: 0; }
+    .drive-folder-card { min-height:210px; padding:20px; display:flex; flex-direction:column; align-items:flex-start; cursor:pointer; }
+    .drive-folder-card:hover, .drive-file-card:hover { border-color:var(--ink); box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+    .drive-folder-glyph { height:76px; display:flex; align-items:flex-end; }
+    .drive-folder-glyph i { color:var(--ink); font-size:56px; opacity:.86; }
+    .drive-folder-name { font-size:17px; font-weight:800; line-height:1.2; overflow-wrap:anywhere; margin-top:8px; }
+    .drive-folder-meta { margin-top:5px; color:var(--muted); font-size:12px; font-weight:700; }
+    .drive-folder-bottom { margin-top:auto; padding-top:15px; width:100%; display:flex; align-items:center; justify-content:space-between; color:var(--ink); font-size:12px; font-weight:800; }
+    .drive-folder-bottom > span { display:inline-flex; gap:7px; align-items:center; }
+    .drive-folder-actions { display:flex; gap:5px; }
+    .drive-file-thumb { height:140px; background:var(--surface-soft); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .drive-file-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .drive-file-thumb .file-fallback { font-size:48px; color:var(--blue); opacity:.7; }
+    .drive-file-body { padding:14px 16px; min-height:67px; }
+    .drive-file-name { font-size:14px; font-weight:700; line-height:1.35; overflow-wrap:anywhere; }
+    .drive-file-meta { margin-top:5px; color:var(--muted); font-size:12px; }
+    .drive-file-footer { border-top:1px solid var(--line); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .drive-file-type { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; }
+    .drive-file-actions { display:flex; gap:4px; }
 
     .file-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
     .file-table:empty { display: none; }
@@ -172,6 +174,15 @@
     .drive-admin-popover button:hover { background: var(--surface-soft); }
     .drive-admin-popover button.danger { color: #dc2626; }
     .research-route-anchor { display: block; scroll-margin-top: 96px; }
+
+    @media (max-width: 900px) { .drive-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 560px) {
+      .drive-list { grid-template-columns:1fr; gap:12px; }
+      .drive-folder-card { min-height:180px; padding:17px; }
+      .drive-folder-glyph { height:62px; }
+      .drive-folder-glyph i { font-size:47px; }
+      .drive-file-thumb { height:128px; }
+    }
 
     @media (max-width: 760px) {
       .file-table thead { display: none; }
@@ -599,8 +610,8 @@
       <div class="r-panel" id="panel-files">
         <div class="r-toolbar">
           <div>
-            <h2>Shared Files</h2>
-            <p>Browse the connected Drive folder right here — nothing jumps to a new tab.</p>
+            <h2>Research Resources</h2>
+            <p>Browse shared team folders and files in the same resource view used across the site.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn secondary sm admin-only" type="button" onclick="driveCreateNewFolder()"><i class="fas fa-folder-plus"></i> New Folder</button>
@@ -618,14 +629,14 @@
         <div id="driveBrowser" style="display:none;">
           <div class="drive-toolbar-row">
             <div class="breadcrumb" id="breadcrumb"></div>
-            <select class="drive-sort-select" id="driveSortSelect" onchange="setDriveSort(this.value)" title="Sort files">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted);"><i class="fas fa-arrow-down-a-z"></i><span>Sort</span><select class="drive-sort-select" id="driveSortSelect" onchange="setDriveSort(this.value)" title="Sort files">
               <option value="name-asc">Name (A–Z)</option>
               <option value="name-desc">Name (Z–A)</option>
               <option value="date-desc">Date (Newest)</option>
               <option value="date-asc">Date (Oldest)</option>
               <option value="size-desc">Size (Largest)</option>
               <option value="size-asc">Size (Smallest)</option>
-            </select>
+            </select></label>
           </div>
           <div class="drive-loading" id="driveLoading" style="display:none;"><i class="fas fa-circle-notch fa-spin"></i> Loading…</div>
           <div class="drive-list" id="fileTableBody"></div>
@@ -1133,7 +1144,7 @@
     window.addEventListener('popstate', () => {
       if ((window.location.hash || '').replace('#', '') !== 'files' || !driveId) return;
       const folderId = new URLSearchParams(window.location.search).get('folder');
-      folderStack = [{ id: driveId, name: 'Shared Files' }];
+      folderStack = [{ id: driveId, name: 'All research files' }];
       if (folderId && folderId !== driveId) folderStack.push({ id: folderId, name: 'Shared folder' });
       loadCurrentFolder();
     });
@@ -1307,7 +1318,7 @@
       const key = (apiKeySaved || '').trim();
       if (!key) throw new Error('no-api-key');
       const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
-      const fields = encodeURIComponent('files(id,name,mimeType,webViewLink,webContentLink,modifiedTime,size)');
+      const fields = encodeURIComponent('files(id,name,mimeType,webViewLink,webContentLink,thumbnailLink,modifiedTime,size)');
       const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=folder,name&pageSize=200&key=${key}`;
       const res = await fetch(url);
       const data = await res.json();
@@ -1318,7 +1329,7 @@
       const bc = document.getElementById('breadcrumb');
       bc.innerHTML = folderStack.map((f, i) => {
         const isLast = i === folderStack.length - 1;
-        const prefix = i === 0 ? '<i class="fab fa-google-drive" style="color:#0f9d58;"></i>&nbsp; ' : '<i class="fas fa-chevron-right"></i> ';
+        const prefix = i === 0 ? '<i class="fas fa-home"></i>&nbsp; ' : '<i class="fas fa-chevron-right"></i> ';
         return prefix + (isLast ? `<span class="current">${esc(f.name)}</span>` : `<a onclick="jumpToFolder(${i})">${esc(f.name)}</a>`);
       }).join(' ');
     }
@@ -1379,28 +1390,40 @@
         const fmtDate = t => t ? new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
         const isAdminView = (role === 'admin');
         const folderRows = folders.map(f => `
-          <div class="drive-row drive-row-folder" onclick="openSubfolder('${f.id}', ${esc(JSON.stringify(f.name))})">
-            <i class="fas fa-folder dr-icon"></i>
-            <span class="dr-name">${esc(f.name)}</span>
-            <span class="dr-meta">${fmtDate(f.modifiedTime)}</span>
-            <div class="row-actions" style="margin-left:auto;display:flex;align-items:center;gap:4px;">
-               ${isAdminView ? driveAdminActions(f.id, f.name, true) : ''}
-              <button class="icon-action" title="Copy share link" style="display:inline-flex;" onclick="event.stopPropagation();driveShareItem('${f.id}',true)"><i class="fas fa-share-nodes"></i></button>
-              <i class="fas fa-chevron-right dr-chev"></i>
+          <article class="drive-folder-card" onclick="openSubfolder('${f.id}', ${esc(JSON.stringify(f.name))})" role="button" tabindex="0" aria-label="Open ${esc(f.name)} folder">
+            <div class="drive-folder-glyph" aria-hidden="true"><i class="fas fa-folder"></i></div>
+            <div class="drive-folder-name">${esc(f.name)}</div>
+            <div class="drive-folder-meta">Research folder</div>
+            <div class="drive-folder-bottom">
+              <span>Open folder <i class="fas fa-arrow-right"></i></span>
+              <span class="drive-folder-actions">
+                ${isAdminView ? driveAdminActions(f.id, f.name, true) : ''}
+                <button class="icon-action" title="Copy share link" onclick="event.stopPropagation();driveShareItem('${f.id}',true)"><i class="fas fa-share-nodes"></i></button>
+              </span>
             </div>
-          </div>`).join('');
-        const fileRows = files.map(f => `
-          <div class="drive-row drive-row-file" data-drive-file-id="${esc(f.id)}">
-            <i class="fas ${fileIconClass(f.mimeType)} dr-icon"></i>
-            <span class="dr-name">${esc(f.name)}</span>
-            <span class="dr-meta">${[fmtDate(f.modifiedTime), f.size ? fmtSize(f.size) : ''].filter(Boolean).join(' · ')}</span>
-            <div class="row-actions">
-              ${f.webViewLink ? `<a class="icon-action" title="Open" href="${f.webViewLink}" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>` : ''}
-              ${f.webContentLink ? `<a class="icon-action" title="Download" href="${f.webContentLink}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
-              <button class="icon-action" title="Copy share link" style="display:inline-flex;" onclick="driveShareItem('${f.id}',false)"><i class="fas fa-share-nodes"></i></button>
-               ${isAdminView ? driveAdminActions(f.id, f.name, false) : ''}
+          </article>`).join('');
+        const fileRows = files.map(f => {
+          const type = (f.mimeType || '').includes('pdf') ? 'PDF' : ((f.mimeType || '').includes('image') ? 'Image' : 'File');
+          const thumb = f.thumbnailLink
+            ? `<img src="${esc(f.thumbnailLink)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.querySelector('.file-fallback').style.display='block'">`
+            : '';
+          return `<article class="drive-file-card" data-drive-file-id="${esc(f.id)}">
+            <div class="drive-file-thumb">${thumb}<i class="fas ${fileIconClass(f.mimeType)} file-fallback"${thumb ? ' style="display:none"' : ''}></i></div>
+            <div class="drive-file-body">
+              <div class="drive-file-name">${esc(f.name)}</div>
+              <div class="drive-file-meta">${[fmtDate(f.modifiedTime), f.size ? fmtSize(f.size) : ''].filter(Boolean).join(' · ')}</div>
             </div>
-          </div>`).join('');
+            <div class="drive-file-footer">
+              <span class="drive-file-type"><i class="fas ${fileIconClass(f.mimeType)}"></i> ${type}</span>
+              <span class="drive-file-actions">
+                ${f.webViewLink ? `<a class="icon-action" title="Preview" href="${f.webViewLink}" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>` : ''}
+                ${f.webContentLink ? `<a class="icon-action" title="Download" href="${f.webContentLink}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
+                <button class="icon-action" title="Copy share link" onclick="driveShareItem('${f.id}',false)"><i class="fas fa-share-nodes"></i></button>
+                ${isAdminView ? driveAdminActions(f.id, f.name, false) : ''}
+              </span>
+            </div>
+          </article>`;
+        }).join('');
       document.getElementById('fileTableBody').innerHTML = folderRows + fileRows;
         const sharedFileId = new URLSearchParams(window.location.search).get('file');
         const sharedRow = sharedFileId && document.querySelector(`[data-drive-file-id="${CSS.escape(sharedFileId)}"]`);
@@ -1431,7 +1454,7 @@
       empty.style.display = 'none'; browser.style.display = 'block';
       const sortSel = document.getElementById('driveSortSelect');
       if (sortSel) sortSel.value = driveSortMode;
-      folderStack = [{ id: driveId, name: 'Shared Files' }];
+      folderStack = [{ id: driveId, name: 'All research files' }];
       const directFolderId = new URLSearchParams(window.location.search).get('folder');
       if (directFolderId && directFolderId !== driveId) {
         folderStack.push({ id: directFolderId, name: 'Shared folder' });
