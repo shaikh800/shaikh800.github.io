@@ -104,6 +104,7 @@
       padding:6px 9px; font:700 11px/1 inherit; transition:all 0.2s;
     }
     .rc-download:hover { border-color:var(--ink); background:var(--ink); color:var(--surface); }
+    .rc-ctrlp { white-space:nowrap; }
     .rc-btn {
       background:none; border:none; cursor:pointer; padding:4px 7px;
       border-radius:6px; font-size:13px; transition:all 0.2s; color:var(--muted);
@@ -607,6 +608,9 @@
       <a class="pdf-topbar-btn" id="pdf-download" href="#" target="_blank" rel="noopener">
         <i class="fas fa-download"></i> Download
       </a>
+      <button class="pdf-topbar-btn" id="pdf-ctrlp" type="button">
+        <i class="fas fa-print"></i> Send to CtrlP
+      </button>
       <button class="pdf-topbar-btn close" id="pdf-close">
         <i class="fas fa-times"></i> Close
       </button>
@@ -971,6 +975,8 @@
       document.getElementById('pdf-title').textContent = title || 'PDF';
       document.getElementById('pdf-open-tab').href = src;
       document.getElementById('pdf-download').href = driveDownloadUrl(src);
+      document.getElementById('pdf-ctrlp').dataset.src = src || '';
+      document.getElementById('pdf-ctrlp').dataset.title = title || 'resource';
       document.getElementById('pdf-frame').src = src;
       document.getElementById('pdf-fullscreen').classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -986,11 +992,65 @@
       }
     }
     document.getElementById('pdf-close').addEventListener('click', closePdfViewer);
+    document.getElementById('pdf-ctrlp').addEventListener('click', e => {
+      sendResourceToCtrlP({ src:e.currentTarget.dataset.src, title:e.currentTarget.dataset.title, type:'pdf' }, e.currentTarget);
+    });
     function driveDownloadUrl(src) {
       const fileId = extractDriveId(src || '');
       return fileId
         ? `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`
         : src;
+    }
+
+    /* ── CtrlP printing for every Semester Resource ─────── */
+    const CTRLP_PORTAL_URL = 'https://ctrlpmyportal.netlify.app/';
+    const CTRLP_RELAY_URL = 'https://script.google.com/macros/s/AKfycbwQsObF2EK94uf0IJCAtMlFUNUe3dloD595xnhK0ZNx_H2qX97HgQSENkGqOL03Et4/exec';
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+    async function printableResourceBlob(item) {
+      let source = item.src || '';
+      if (source.startsWith('idb:')) source = await getFile(source.slice(4));
+      if (!source) throw new Error('File is unavailable on this device.');
+      const response = await fetch(driveDownloadUrl(source));
+      if (!response.ok) throw new Error('The file could not be downloaded for printing.');
+      return response.blob();
+    }
+    function printableResourceName(item) {
+      const clean = String(item.title || 'semester-resource').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'semester-resource';
+      const suffix = item.type === 'pdf' ? '.pdf' : '.jpg';
+      return clean.toLowerCase().endsWith(suffix) ? clean : clean + suffix;
+    }
+    async function sendResourceToCtrlP(item, button) {
+      const original = button.innerHTML;
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const printWin = isMobile ? null : window.open('about:blank', '_blank');
+      try {
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing';
+        const blob = await printableResourceBlob(item);
+        if (blob.size > 20 * 1024 * 1024) throw new Error('This file is too large for CtrlP. Please use Download instead.');
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending';
+        const printId = 'res_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        await fetch(CTRLP_RELAY_URL, {
+          method: 'POST', mode: 'no-cors', headers: { 'Content-Type':'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action:'tempCoverUpload', coverId:printId, filename:printableResourceName(item), fileBase64:await blobToBase64(blob) })
+        });
+        const target = CTRLP_PORTAL_URL + '?coverId=' + encodeURIComponent(printId);
+        if (printWin && !printWin.closed) printWin.location.href = target;
+        else window.location.href = target;
+      } catch (error) {
+        if (printWin && !printWin.closed) printWin.close();
+        toast(error.message || 'Could not send this file to CtrlP.', 'error');
+      } finally {
+        button.innerHTML = original;
+        button.disabled = false;
+      }
     }
 
     /* ── Google Drive helpers ──────────────── */
@@ -1537,6 +1597,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               <div class="dr-actions">
                 <button class="civ-icon-action" data-id="${it.id}" data-sem="${n}" title="Open"><i class="fas fa-eye"></i></button>
                 ${extractDriveId(it.src) ? `<button class="civ-icon-action download-btn" data-drive-id="${extractDriveId(it.src)}" title="Download"><i class="fas fa-download"></i></button>` : ''}
+                <button class="civ-icon-action ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send to CtrlP"><i class="fas fa-print"></i></button>
                 ${!isLocal ? `<button class="civ-icon-action share-btn" data-id="${it.id}" data-sem="${n}" title="Copy page link"><i class="fas fa-share-nodes"></i></button>` : ''}
                 <button class="civ-icon-action move-btn admin-only" data-id="${it.id}" data-sem="${n}" title="Move"><i class="fas fa-folder-tree"></i></button>
                 <button class="civ-icon-action edit-btn admin-only" data-id="${it.id}" data-sem="${n}" title="Edit"><i class="fas fa-pen-to-square"></i></button>
@@ -1566,6 +1627,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               <span class="rc-type"><i class="fas ${isPdf?'fa-file-pdf':'fa-image'}"></i> ${it.type.toUpperCase()}</span>
               <div class="rc-actions">
                 ${fid ? `<button class="rc-download download-btn" data-drive-id="${fid}" title="Download ${esc(it.title)}"><i class="fas fa-download"></i> Download</button>` : ''}
+                <button class="rc-download rc-ctrlp ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send ${esc(it.title)} to CtrlP"><i class="fas fa-print"></i> CtrlP</button>
                 <button class="rc-btn move admin-only" data-id="${it.id}" data-sem="${n}" title="Move"><i class="fas fa-folder-tree"></i></button>
                 <button class="rc-btn edit admin-only" data-id="${it.id}" data-sem="${n}" title="Edit"><i class="fas fa-pen"></i></button>
                 <button class="rc-btn del  admin-only" data-id="${it.id}" data-sem="${n}" title="Delete"><i class="fas fa-trash-alt"></i></button>
@@ -1579,7 +1641,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       // ── Card click / button events ──
       grid.querySelectorAll('.resource-card').forEach(card => {
         card.addEventListener('click', async e => {
-          if (e.target.closest('.rc-btn, .download-btn')) return;
+          if (e.target.closest('.rc-btn, .download-btn, .ctrlp-resource-btn')) return;
           await openResource(card.dataset.id, card.dataset.sem);
         });
       });
@@ -1602,7 +1664,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
           await openResource(row.dataset.id, row.dataset.sem);
         });
       });
-      grid.querySelectorAll('.civ-icon-action:not(.share-btn):not(.edit-btn):not(.del-btn)').forEach(btn => {
+      grid.querySelectorAll('.civ-icon-action:not(.share-btn):not(.ctrlp-resource-btn):not(.edit-btn):not(.del-btn)').forEach(btn => {
         btn.addEventListener('click', async e => { e.stopPropagation(); await openResource(btn.dataset.id, btn.dataset.sem); });
       });
       grid.querySelectorAll('.civ-icon-action.share-btn').forEach(btn => {
@@ -1612,6 +1674,13 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         btn.addEventListener('click', e => {
           e.stopPropagation();
           window.open(driveDownloadUrl(`https://drive.google.com/file/d/${btn.dataset.driveId}/view`), '_blank', 'noopener');
+        });
+      });
+      grid.querySelectorAll('.ctrlp-resource-btn').forEach(btn => {
+        btn.addEventListener('click', async e => {
+          e.stopPropagation();
+          const item = (loadSems()[btn.dataset.sem] || []).find(x => x.id === btn.dataset.id);
+          if (item) await sendResourceToCtrlP(item, btn);
         });
       });
       grid.querySelectorAll('.civ-icon-action.edit-btn').forEach(btn => {
