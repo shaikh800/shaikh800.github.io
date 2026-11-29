@@ -1135,6 +1135,10 @@
         history.pushState('', document.title, window.location.pathname + window.location.search + '#' + tab);
       }
       activateTab(tab);
+      // pushState does not emit hashchange. Keep the shared header's selected
+      // submenu in step with this internal Research tab just as it is for a
+      // normal hash-link navigation elsewhere on the site.
+      if (typeof syncActiveNavSubLink === 'function') syncActiveNavSubLink();
     }
     document.querySelectorAll('.r-tab').forEach(btn => {
       btn.addEventListener('click', () => goToTab(btn.dataset.tab));
