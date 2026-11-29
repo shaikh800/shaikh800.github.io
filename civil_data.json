@@ -385,6 +385,30 @@
         "driveManaged": true
       },
       {
+        "id": "drv_19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
+        "desc": "",
+        "hidden": false,
+        "title": "Hibbler(8th Edition)",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF/preview?usp=sharing",
+        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
+        "driveFileId": "19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
+        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
+        "desc": "",
+        "hidden": false,
+        "title": "BNBC 2020 ( Uploaded by ComplianceBangladesh.Com )",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW/preview?usp=sharing",
+        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
+        "driveFileId": "1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
+        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
         "desc": "",
         "hidden": false,
@@ -2034,5 +2058,5 @@
       "live": false
     }
   ],
-  "updated": "2026-11-29T14:57:58.958Z"
+  "updated": "2026-11-29T15:03:02.192Z"
 }
