@@ -34,13 +34,86 @@
     ],
     "6": [
       {
+        "id": "drv_1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
+        "desc": "",
+        "hidden": false,
+        "title": "EE- Lab-1",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
+        "desc": "",
+        "hidden": false,
+        "title": "EE- Lab-1 - Copy",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
+        "desc": "",
+        "hidden": false,
+        "title": "EE-3 (Turbidity)",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
+        "desc": "",
+        "hidden": false,
+        "title": "EE-3 (Turbidity) - Copy",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
+        "id": "mww63lqbhbvk",
+        "title": "EE -Lab-4+5",
+        "desc": "",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd/preview?usp=sharing",
+        "thumb": null,
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "hidden": false,
+        "driveFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
+        "desc": "",
+        "hidden": false,
+        "title": "Foundation Engineering-1",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw/preview?usp=sharing",
+        "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
+        "driveFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
+        "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
+        "driveManaged": true
+      },
+      {
         "id": "mww5x5j0mmr4",
         "title": "Bearing capacity (single slide)",
         "desc": "",
         "type": "pdf",
         "src": "https://drive.google.com/file/d/11lwfiHORNWWQWl9H6eUWHz1rr9LJnW3M/preview?usp=sharing",
         "thumb": null,
-        "folder": "Semester 6/CE604 - Principles of Foundation Engineering",
+        "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
         "hidden": false,
         "driveFileId": "11lwfiHORNWWQWl9H6eUWHz1rr9LJnW3M",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
@@ -53,83 +126,10 @@
         "type": "pdf",
         "src": "https://drive.google.com/file/d/1nrZKJykndkh2IuFYbDLUuQIuLOysu83v/preview?usp=sharing",
         "thumb": null,
-        "folder": "Semester 6/CE604 - Principles of Foundation Engineering",
+        "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
         "hidden": false,
         "driveFileId": "1nrZKJykndkh2IuFYbDLUuQIuLOysu83v",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
-        "desc": "",
-        "hidden": false,
-        "title": "Foundation Engineering-1",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw/preview?usp=sharing",
-        "folder": "Semester 6/CE604 - Principles of Foundation Engineering",
-        "driveFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
-        "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
-      },
-      {
-        "id": "mww63lqbhbvk",
-        "title": "EE -Lab-4+5",
-        "desc": "",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd/preview?usp=sharing",
-        "thumb": null,
-        "folder": "Semester 6/CE608 - Environmental Engineering Sessional",
-        "hidden": false,
-        "driveFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
-        "desc": "",
-        "hidden": false,
-        "title": "EE-3 (Turbidity) - Copy",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO/preview?usp=sharing",
-        "folder": "Semester 6/CE608 - Environmental Engineering Sessional",
-        "driveFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
-        "desc": "",
-        "hidden": false,
-        "title": "EE-3 (Turbidity)",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI/preview?usp=sharing",
-        "folder": "Semester 6/CE608 - Environmental Engineering Sessional",
-        "driveFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
-        "desc": "",
-        "hidden": false,
-        "title": "EE- Lab-1 - Copy",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3/preview?usp=sharing",
-        "folder": "Semester 6/CE608 - Environmental Engineering Sessional",
-        "driveFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
-        "desc": "",
-        "hidden": false,
-        "title": "EE- Lab-1",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7/preview?usp=sharing",
-        "folder": "Semester 6/CE608 - Environmental Engineering Sessional",
-        "driveFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
         "driveManaged": true
       },
       {
@@ -2034,5 +2034,5 @@
       "live": false
     }
   ],
-  "updated": "2026-11-29T14:56:59.049Z"
+  "updated": "2026-11-29T14:57:58.958Z"
 }
