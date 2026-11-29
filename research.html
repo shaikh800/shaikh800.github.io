@@ -330,6 +330,8 @@
     .gate-checking { display: none; padding: 20px 0; }
     .gate-checking.show { display: block; }
     .gate-checking i { font-size: 22px; color: var(--blue); margin-bottom: 10px; display: block; }
+    /* The Google account chooser is waiting for a deliberate click, not loading. */
+    .gate-checking.choose-account i { display: none; }
     .gate-checking p { color: var(--muted); font-size: 13.5px; }
     .gate-denied { display: none; max-width: 360px; margin: 0 auto; text-align: left; }
     .gate-denied.show { display: block; }
@@ -1860,6 +1862,7 @@
         showGateDenied(`Use the Google account <strong>${esc(expectedEmail)}</strong> that was approved for Research.`);
         return;
       }
+      document.getElementById('gateChecking').classList.remove('choose-account');
       document.getElementById('gateCheckingText').textContent = 'Verifying your approved account…';
       if (!(await verifyApprovedResearchMember(credential))) {
         clearResearchIdentity();
@@ -1888,9 +1891,10 @@
         enterAs('pending');
         return;
       }
-      document.getElementById('gateCheckingText').textContent = `Continue with the approved Google account: ${email}`;
+      document.getElementById('gateCheckingText').textContent = `Choose the approved Google account: ${email}`;
       const ok = renderGoogleIdentityButton('gateGoogleButton', email, completeResearchSignIn);
-      if (!ok) showGateDenied("Google sign-in didn't load. Check your connection and try again.");
+      if (ok) document.getElementById('gateChecking').classList.add('choose-account');
+      else showGateDenied("Google sign-in didn't load. Check your connection and try again.");
     }
     async function trySilentReauth() {
       // Nothing to silently refresh until Drive consent has actually been granted once
@@ -2855,7 +2859,9 @@ Content-Type: ${file.type || 'application/octet-stream'}
     function showGateChecking(msg) {
       document.getElementById('gateMemberForm').classList.remove('open');
       document.getElementById('gateDenied').classList.remove('show');
-      document.getElementById('gateChecking').classList.add('show');
+      const checking = document.getElementById('gateChecking');
+      checking.classList.remove('choose-account');
+      checking.classList.add('show');
       document.getElementById('gateCheckingText').textContent = msg || 'Checking…';
     }
     function showGateDenied(msg) {
