@@ -819,7 +819,9 @@
     function workRouteUrl(id) {
       const params = new URLSearchParams();
       if (id) params.set('work', id);
-      return `${window.location.pathname}${params.toString() ? `?${params}` : '#works-title'}`;
+      // A shared work link must also name its visible section. This makes a
+      // refresh restore the same 3D context before opening the preview.
+      return `${window.location.pathname}${params.toString() ? `?${params}` : ''}#works-title`;
     }
     async function openWork(id, fromRoute) {
       const w = loadWorks().find(x => x.id === id);
