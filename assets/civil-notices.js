@@ -62,10 +62,6 @@
     } catch (_) { render(); }
   }
   ['civilNoticeStatus','civilNoticeYear','civilNoticeSource'].forEach((id) => byId(id).addEventListener('change', render));
-  byId('civilNoticeAlert').addEventListener('click', () => {
-    if (!('Notification' in window)) return;
-    Notification.requestPermission();
-  });
   loadCache(); render(); refresh();
   setInterval(refresh, 5 * 60 * 1000);
 })();

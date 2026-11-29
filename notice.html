@@ -276,7 +276,6 @@
 
       <div id="notice-panel-exam">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
-          <button class="btn secondary sm" id="exAlertBtn"><i class="fas fa-bell"></i> Alerts</button>
           <span id="exStatus" hidden></span>
         </div>
 
@@ -623,7 +622,6 @@
       document.getElementById('exFStatus').addEventListener('change', () => { exPage = 1; exRender(); });
       document.getElementById('exFYear').addEventListener('change', () => { exPage = 1; exRender(); });
       document.getElementById('exFSource').addEventListener('change', () => { exPage = 1; exRender(); });
-      document.getElementById('exAlertBtn').addEventListener('click', exEnableAlerts);
       document.getElementById('exParseBtn').addEventListener('click', exParseFromTextarea);
       document.getElementById('exSampleBtn').addEventListener('click', exLoadSample);
       document.getElementById('exClearBtn').addEventListener('click', exClearAll);
