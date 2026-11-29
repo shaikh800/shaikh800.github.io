@@ -86,11 +86,10 @@ if (navToggle && siteNav) {
    A group's own label (Civil, 3D, Academy, Research) only opens its
    sub-menu — it never jumps straight into the first sub-item. Picking
    where to go is always a second, deliberate tap on one of the sub-links
-   (the first of which is always an "overview" link to that page itself,
-   so the full page is still one tap away). On mobile this expands inline
-   inside the slide-in drawer; on desktop (>=901px) theme.css turns the
-   same .nav-sub markup into a floating dropdown panel instead — same
-   markup, same JS, different CSS presentation per breakpoint. */
+   On mobile this expands inline inside the slide-in drawer; on desktop
+   (>=901px) theme.css turns the same .nav-sub markup into a floating
+   dropdown panel instead — same markup, same JS, different CSS
+   presentation per breakpoint. */
 function closeNavGroup(group) {
   group.classList.remove("is-open");
   const caret = group.querySelector(".nav-caret");
