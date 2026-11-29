@@ -121,6 +121,29 @@ document.querySelectorAll(".nav-group-head > .nav-link").forEach((link) => {
     toggleNavGroup(link.closest(".nav-group"));
   });
 });
+
+/* Every grouped area gets the same first destination: its own overview.
+   The group label intentionally opens the menu, so this link is the clear,
+   consistent way to return to the top-level Civil, 3D, Academy or Research
+   screen.  Keeping it here (instead of copying markup into every page)
+   means a newly added page cannot accidentally get a different menu. */
+const navOverviewLabels = {
+  "civil.html": "Civil Overview",
+  "modeling.html": "3D Overview",
+  "academy.html": "Academy Overview",
+  "research.html": "Research Overview"
+};
+document.querySelectorAll(".nav-group").forEach((group) => {
+  const headLink = group.querySelector(".nav-group-head > .nav-link[data-page]");
+  const submenu = group.querySelector(".nav-sub");
+  const href = headLink?.getAttribute("href");
+  if (!submenu || !href || submenu.querySelector(`a[href="${href}"]`)) return;
+  const overview = document.createElement("a");
+  overview.href = href;
+  overview.className = "nav-overview";
+  overview.textContent = navOverviewLabels[href] || "Overview";
+  submenu.prepend(overview);
+});
 // Clicking anywhere outside an open group (its label, caret or dropdown)
 // closes it -- desktop only: that's the floating-dropdown presentation,
 // which has no scrim behind it the way the mobile drawer has. Inside the
@@ -237,7 +260,9 @@ function syncActiveNavSubLink() {
     const href = link.getAttribute("href") || "";
     const [hrefPage, hrefHash] = href.split("#");
     const linkPage = hrefPage || pagePath;
-    if (hash && linkPage === pagePath && hrefHash && hash === "#" + hrefHash) {
+    const isHashMatch = hash && linkPage === pagePath && hrefHash && hash === "#" + hrefHash;
+    const isOverviewMatch = !hash && linkPage === pagePath && !hrefHash;
+    if (isHashMatch || isOverviewMatch) {
       link.classList.add("is-active");
       link.setAttribute("aria-current", "location");
     }
