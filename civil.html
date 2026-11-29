@@ -1622,9 +1622,13 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         let thumbHtml = '';
         const fid = extractDriveId(it.src);
 
-        if (fid) thumbHtml = `<img src="https://drive.google.com/thumbnail?id=${fid}&sz=w400" alt="${esc(it.title)}" loading="lazy">`;
-        else if (!isPdf && it.thumb) thumbHtml = `<img src="${it.thumb}" alt="${esc(it.title)}" loading="lazy">`;
-        else thumbHtml = `<i class="rc-icon fas ${isPdf ? 'fa-file-pdf' : 'fa-image'}"></i>`;
+        // Some Drive PDFs do not provide a thumbnail (or provide it late).  Do
+        // not expose the broken-image alt text as a giant, empty preview card.
+        const fallbackIcon = `rc-icon fas ${isPdf ? 'fa-file-pdf' : 'fa-image'}`;
+        const fallback = `this.replaceWith(Object.assign(document.createElement('i'),{className:'${fallbackIcon}','aria-hidden':'true'}))`;
+        if (fid) thumbHtml = `<img src="https://drive.google.com/thumbnail?id=${fid}&sz=w400" alt="" loading="lazy" onerror="${fallback}">`;
+        else if (!isPdf && it.thumb) thumbHtml = `<img src="${it.thumb}" alt="" loading="lazy" onerror="${fallback}">`;
+        else thumbHtml = `<i class="${fallbackIcon}" aria-hidden="true"></i>`;
 
         finalHtml += `
           <div class="resource-card type-${it.type}" data-id="${it.id}" data-sem="${n}" style="position:relative;">
