@@ -51,6 +51,18 @@
     .notice-link-card { flex-direction:row; align-items:center; margin-bottom:20px; }
     .notice-link-card .qt-arrow { margin-top:0; }
 
+    .notice-section { padding:40px 0; border-top:1px solid var(--line); }
+    .notice-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:18px 0; }
+    .notice-list { display:grid; gap:12px; }
+    .civil-notice { display:flex; gap:14px; align-items:flex-start; padding:16px 20px; background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:var(--radius); box-shadow:var(--shadow); }
+    .civil-notice.is-upcoming { border-left-color:#f59e0b; } .civil-notice.is-ongoing { border-left-color:#10b981; } .civil-notice.is-past { opacity:.72; }
+    .notice-state { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; padding:4px 8px; border:1px solid var(--line); border-radius:999px; white-space:nowrap; }
+    .notice-main { flex:1; min-width:0; } .notice-title { font-size:14px; font-weight:700; line-height:1.45; }
+    .notice-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; } .notice-chip { font-size:10px; padding:2px 8px; border:1px solid var(--line); border-radius:999px; color:var(--muted); }
+    .notice-date { font-size:12px; color:var(--muted); text-align:right; white-space:nowrap; }
+    .notice-empty { text-align:center; padding:40px 20px; color:var(--muted); border:2px dashed var(--line); border-radius:var(--radius); }
+    @media (max-width:640px) { .notice-filters { grid-template-columns:1fr; } .civil-notice { flex-direction:column; gap:8px; } .notice-date { text-align:left; white-space:normal; } }
+
     /* ── SEMESTER TABS ─────────────────────────────────── */
     .sem-section { padding:40px 0; border-top:1px solid var(--line); }
     .sem-section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
@@ -452,7 +464,7 @@
           </div>
           <div class="nav-sub">
             <a href="civil.html#semester-section">Semester Resources</a>
-            <a href="notice.html#notice-section">Notices</a>
+            <a href="civil.html#notices">Notices</a>
             <a href="civil.html#quick-tools">Tools</a>
           </div>
         </div>
@@ -540,6 +552,19 @@
           <div class="qt-arrow"><i class="fas fa-arrow-right"></i> Open</div>
         </a>
       </div>
+    </section>
+
+    <section class="notice-section" data-focus-section data-focus-default="hidden" id="notices" aria-labelledby="notices-title">
+      <div class="sem-section-head reveal">
+        <div><h2 id="notices-title"><i class="fas fa-bell" style="color:var(--blue);font-size:20px;margin-right:8px;"></i>Notice Board</h2><p style="margin:7px 0 0;color:var(--muted);font-size:14px;">Live Civil exam and routine notices, updated automatically.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn secondary sm" id="civilNoticeAlert"><i class="fas fa-bell"></i> Alerts</button><a class="btn secondary sm admin-only" href="notice.html#notice-section"><i class="fas fa-sliders"></i> Advanced notice settings</a></div>
+      </div>
+      <div class="notice-filters reveal">
+        <div class="form-group" style="margin:0;"><label>Status</label><select id="civilNoticeStatus"><option value="all">All</option><option value="new">New notice</option><option value="past">Earlier</option></select></div>
+        <div class="form-group" style="margin:0;"><label>Year</label><select id="civilNoticeYear"><option value="all">All years</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option></select></div>
+        <div class="form-group" style="margin:0;"><label>Source</label><select id="civilNoticeSource"><option value="all">All sources</option><option value="api">DU feed</option><option value="paste">Saved</option></select></div>
+      </div>
+      <div id="civilNoticeList" class="notice-list"></div>
     </section>
 
     <section class="sem-section reveal" data-focus-section id="semester-section">
@@ -737,6 +762,7 @@
 
   <script src="assets/site.js?v=c4a9c12"></script>
   <script src="assets/site-auth.js"></script>
+  <script src="assets/civil-notices.js?v=1"></script>
   <script src="assets/site-data.js"></script>
   <script>
   (() => {
