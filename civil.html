@@ -760,9 +760,9 @@
     </div>
   </div>
 
-  <script src="assets/site.js?v=c4a9c12"></script>
+  <script src="assets/site.js?v=routefix1"></script>
   <script src="assets/site-auth.js"></script>
-  <script src="assets/civil-notices.js?v=1"></script>
+  <script src="assets/civil-notices.js?v=2"></script>
   <script src="assets/site-data.js"></script>
   <script>
   (() => {
@@ -1183,6 +1183,21 @@
         resource: (params.get('resource') || '').trim()
       };
     }
+
+    // Civil has shareable semester URLs as well as section hashes. Keep the
+    // rendered section tied to that address on refresh and browser history.
+    function syncCivilFocus() {
+      const sections = Array.from(document.querySelectorAll('main.page > section[data-focus-section]'));
+      const hash = (window.location.hash || '').slice(1);
+      const byHash = hash && sections.find(section => section.id === hash);
+      const semesterRoute = readCivilRoute().sem;
+      if (byHash) sections.forEach(section => { section.hidden = section !== byHash; });
+      else if (semesterRoute) sections.forEach(section => { section.hidden = section.id !== 'semester-section'; });
+      else sections.forEach(section => { section.hidden = section.getAttribute('data-focus-default') === 'hidden'; });
+    }
+    syncCivilFocus();
+    window.addEventListener('hashchange', syncCivilFocus);
+    window.addEventListener('popstate', syncCivilFocus);
     function civilState(sem, path, resourceId) {
       return { civil_view: sem ? 'semester' : 'list', civil_sem: sem || 0, civil_path: path || '', civil_resource: resourceId || '' };
     }
