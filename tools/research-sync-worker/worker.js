@@ -491,6 +491,45 @@ async function driveDownload(env, id) {
   if (!res.ok) throw new Error(`drive-download-${res.status}`);
   return res;
 }
+function base64Bytes(value) {
+  const raw = atob(String(value || ''));
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+async function findDriveFile(env, parentId, name) {
+  const q = `name='${String(name).replace(/'/g, "\\'")}' and '${parentId}' in parents and mimeType!='${DRIVE_FOLDER_MIME}' and trashed=false`;
+  const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(q)}&fields=files(id,name)&pageSize=10`);
+  return data.files && data.files[0];
+}
+async function uploadLocalFolderFile(env, payload) {
+  if (!env.LOCAL_SYNC_KEY || payload.syncKey !== env.LOCAL_SYNC_KEY) throw new Error('local-sync-unauthorized');
+  const semester = String(payload.semester || '');
+  const name = String(payload.name || '').trim();
+  const mimeType = String(payload.mimeType || '');
+  const relativePath = String(payload.relativePath || '').replace(/\\/g, '/');
+  if (!/^[1-8]$/.test(semester) || !name || /[\\/:*?"<>|]/.test(name) || !/^application\/pdf$|^image\//.test(mimeType)) throw new Error('bad-local-file');
+  if (relativePath.split('/').some(part => part === '..')) throw new Error('bad-local-path');
+  const bytes = base64Bytes(payload.fileBase64);
+  if (!bytes.length || bytes.byteLength > 50 * 1024 * 1024) throw new Error('local-file-too-large');
+
+  const parentId = await ensureResourceFolder(env, semester, relativePath || 'General');
+  const existing = await findDriveFile(env, parentId, name);
+  const metadata = JSON.stringify(existing ? { name } : { name, parents:[parentId] });
+  const boundary = '----shaikh-local-sync-' + Date.now();
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${mimeType}\r\n\r\n`,
+    bytes,
+    `\r\n--${boundary}--`,
+  ]);
+  const token = await getDriveAccessToken(env);
+  const target = existing
+    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existing.id)}?uploadType=multipart&fields=id,name`
+    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name';
+  const response = await fetch(target, { method: existing ? 'PATCH' : 'POST', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':`multipart/related; boundary=${boundary}` }, body });
+  const uploaded = await response.json().catch(() => null);
+  if (!response.ok || !uploaded || !uploaded.id) throw new Error(`local-upload-${response.status}`);
+  await makeDriveFilePublic(env, uploaded.id);
+  return uploaded;
+}
 function cleanSegments(folder, semester) {
   const parts = String(folder || '').split('/').map(s => s.trim()).filter(Boolean);
   while (parts.length && (/^my\s*drive$/i.test(parts[0]) || /^semester\s*resources$/i.test(parts[0]) || /^semester\s*\d+$/i.test(parts[0]))) parts.shift();
@@ -705,6 +744,7 @@ export default {
     try {
       if (action === 'adminRead' || action === 'adminWrite') return await handleAdmin(action, payload, env, origin);
       if (action === 'driveDelete' || action === 'driveDeleteBatch' || action === 'driveMove' || action === 'driveBootstrap' || action === 'driveSyncNow' || action === 'driveMakeCivilPublic') return await handleDriveAction(action, payload, env, origin);
+      if (action === 'localFolderUpload') return json({ ok:true, file:await uploadLocalFolderFile(env, payload) }, 200, origin);
       if (action === 'geminiRead' || action === 'geminiUpdate') return await handleGemini(action, payload, env, origin);
       if (action === 'researchVerify') return await handleResearchVerify(payload, env, origin);
       const { content, sha } = await ghFetchFile(env.GITHUB_TOKEN);
