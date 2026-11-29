@@ -34,18 +34,6 @@
     ],
     "6": [
       {
-        "id": "drv_1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC Question",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
         "id": "drv_1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
         "desc": "",
         "hidden": false,
@@ -54,54 +42,6 @@
         "src": "https://drive.google.com/file/d/1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T/preview?usp=sharing",
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1pfomG6G_juLMS27D05HzHFX577DuOKr2",
-        "desc": "",
-        "hidden": false,
-        "title": "13. CE3213_Week-10_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1pfomG6G_juLMS27D05HzHFX577DuOKr2/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
-        "desc": "",
-        "hidden": false,
-        "title": "5. CE3213_Week-5_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
-        "desc": "",
-        "hidden": false,
-        "title": "6. CE3213_Week-6_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
-        "desc": "",
-        "hidden": false,
-        "title": "7. CE3213_Week-7_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
         "driveManaged": true
       },
@@ -126,6 +66,66 @@
         "src": "https://drive.google.com/file/d/1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US/preview?usp=sharing",
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
+        "desc": "",
+        "hidden": false,
+        "title": "7. CE3213_Week-7_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
+        "desc": "",
+        "hidden": false,
+        "title": "6. CE3213_Week-6_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
+        "desc": "",
+        "hidden": false,
+        "title": "5. CE3213_Week-5_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1pfomG6G_juLMS27D05HzHFX577DuOKr2",
+        "desc": "",
+        "hidden": false,
+        "title": "13. CE3213_Week-10_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1pfomG6G_juLMS27D05HzHFX577DuOKr2/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC Question",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
         "driveManaged": true
       },
@@ -1974,5 +1974,5 @@
       "live": false
     }
   ],
-  "updated": "2026-11-27T16:25:00.302Z"
+  "updated": "2026-11-29T14:23:03.405Z"
 }
