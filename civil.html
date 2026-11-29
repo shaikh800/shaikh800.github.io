@@ -1168,7 +1168,11 @@
       if (sem) params.set('semester', String(sem));
       if (path) params.set('folder', path);
       if (resourceId) params.set('resource', resourceId);
-      return `${window.location.pathname}${params.toString() ? `?${params}` : '#semester-section'}`;
+      // Keep the visible Civil section in the address as well as the
+      // semester/folder query. A refresh can then restore both the content
+      // and the URL instead of leaving one view visible under another view's
+      // address.
+      return `${window.location.pathname}${params.toString() ? `?${params}` : ''}#semester-section`;
     }
     function readCivilRoute() {
       const params = new URLSearchParams(window.location.search);
@@ -2034,7 +2038,9 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
     const directCivilRoute = readCivilRoute();
     try {
       const _civilNav = sessionStorage.getItem('civil_nav');
-      if (!directCivilRoute.sem && _civilNav) {
+      // A deliberate section link such as #notices or #quick-tools must win
+      // over an older semester remembered from this browser session.
+      if (!directCivilRoute.sem && !window.location.hash && _civilNav) {
         const _nav = JSON.parse(_civilNav);
         if (_nav && _nav.sem >= 1 && _nav.sem <= 8) {
           restoredCivilNav = { sem: _nav.sem, path: _nav.path || '' };
