@@ -224,17 +224,27 @@ if (!activeTopLink && contextualNavGroups[pagePath]) {
 }
 markActiveNav(activeTopLink);
 
-/* ── ACTIVE NAV SUB-LINK (matches the current page + hash) ── */
-if (window.location.hash) {
+/* ── ACTIVE NAV SUB-LINK (matches the current page + hash) ──
+   Hash links swap sections without reloading the page, so this must run on
+   every hash change as well as on the first paint. Otherwise the item that
+   was selected first (for example, Exam Tools) stays highlighted after the
+   visitor moves to Access & Management. */
+function syncActiveNavSubLink() {
+  const hash = window.location.hash;
   document.querySelectorAll(".nav-sub a").forEach((link) => {
+    link.classList.remove("is-active");
+    link.removeAttribute("aria-current");
     const href = link.getAttribute("href") || "";
     const [hrefPage, hrefHash] = href.split("#");
     const linkPage = hrefPage || pagePath;
-    if (linkPage === pagePath && hrefHash && window.location.hash === "#" + hrefHash) {
+    if (hash && linkPage === pagePath && hrefHash && hash === "#" + hrefHash) {
       link.classList.add("is-active");
+      link.setAttribute("aria-current", "location");
     }
   });
 }
+window.addEventListener("hashchange", syncActiveNavSubLink);
+syncActiveNavSubLink();
 
 
 /* ── SCROLL REVEAL ───────────────────────────────────────── */
