@@ -1874,6 +1874,10 @@
       gateUser = { name: profile.name || existing.name || email.split('@')[0], email, picture: profile.picture || existing.photo || '', token: null, expiry: 0 };
       saveMemberProfile({ email, name: gateUser.name, picture: gateUser.picture || '' });
       enterAs('member');
+      // The identity credential that opened Research is also the proof needed
+      // by Gemini. Reuse it while it is valid instead of making the member
+      // select the same Google account a second time.
+      await unlockGeminiDashboard();
     }
     async function submitMemberForm() {
       const email = document.getElementById('memberEmail').value.trim().toLowerCase();
@@ -3037,7 +3041,11 @@ Content-Type: ${file.type || 'application/octet-stream'}
       const freshPromise = fetchFromGitHub().then(() => {
         renderDriveBrowser(); renderDriveStatus(); renderNotices(); renderMembers(); renderTeamTab(); renderGeminiTab(); renderPendingRequests(); renderAccountTab();
       });
-      if (siteIsAdmin()) { enterAs('admin'); return; } // already logged in elsewhere on the site this tab
+      if (siteIsAdmin()) {
+        enterAs('admin');
+        await unlockGeminiDashboard();
+        return;
+      } // already logged in elsewhere on the site this tab
       const cached = loadMemberProfile();
       if (cached && cached.email && isMemberEmail(cached.email)) {
         const credential = sessionStorage.getItem('research_google_credential_v1') || '';
@@ -3047,6 +3055,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
           gateUser = { name: profile.name || cached.name, email: cached.email.toLowerCase(), picture: profile.picture || cached.picture || '', token: null, expiry: 0 };
           _geminiMemberToken = credential; _geminiMemberTokenExpiry = expiry;
           enterAs('member');
+          await unlockGeminiDashboard();
           return;
         }
         clearResearchIdentity();
