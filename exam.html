@@ -40,20 +40,20 @@
     .qp-mark-stack { position: absolute; right: 0; bottom: 4mm; width: 54mm; display: grid; gap: 2mm; }
     .qp-mark-box { justify-content: space-between; }
     .qp-mark-box.empty { justify-content: flex-start; }
-    .qp-questions { columns: 2; column-gap: 16mm; column-fill: auto; padding-top: 5mm; font-size: 13px; line-height: 1.42; flex: 1; }
+    .qp-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 16mm; padding-top: 5mm; font-size: 13px; line-height: 1.42; flex: 1; align-content: start; }
+    .qp-column { min-width: 0; }
     .qp-question { break-inside: avoid; margin: 0 0 5mm; }
     .qp-question .q-text { font-weight: 700; margin-bottom: 2mm; }
     .qp-question .q-no { display: inline-block; min-width: 6mm; }
     .qp-question .q-stim, .qp-question .q-stmts { margin: 0 0 2mm 6mm; }
     .qp-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; margin-left: 6mm; }
-    .qp-option { min-width: 0; break-inside: avoid; }
-    .qp-answer-key { margin-top: auto; padding-top: 4mm; font-family: Inter, Arial, sans-serif; font-size: 10px; text-align: center; break-inside: avoid; }
-    .qp-key-rule { border: 0; border-top: 1px dotted #475569; margin: 0 0 2mm; }
-    .qp-answer-key h2 { margin: 0 0 1mm; font-size: 10px; font-weight: 600; letter-spacing: .05em; }
-    .qp-key-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #111827; border-left: 1px solid #111827; }
-    .qp-key-grid span { padding: 1.3mm 1mm; border-right: 1px solid #111827; border-bottom: 1px solid #111827; font-family: 'Noto Serif Bengali', Georgia, serif; }
-    .qp-key-grid .qp-key-number { font-weight: 700; }
-    .qp-footer { margin-top: 2mm; display: flex; justify-content: space-between; color: #64748b; font-size: 7px; }
+    .qp-option { min-width: 0; break-inside: avoid; display: flex; align-items: flex-start; gap: 1.5mm; }
+    .qp-choice-mark { width: 5.2mm; height: 5.2mm; flex: 0 0 5.2mm; border: 1px solid #111827; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font: 700 9px/1 Inter, Arial, sans-serif; margin-top: .4mm; }
+    .qp-choice-mark.is-correct { background: #15803d; border-color: #15803d; color: #fff; }
+    .qp-choice-mark.is-wrong { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .qp-choice-mark.is-neutral { color: #111827; }
+    .qp-choice-text { min-width: 0; }
+    .qp-footer { margin-top: auto; padding-top: 3mm; display: flex; justify-content: space-between; color: #64748b; font: 7px/1.2 Inter, Arial, sans-serif; }
 
     @page { size: A4; margin: 0; }
     @media print {
@@ -77,6 +77,7 @@
       <a href="index.html" data-page="index.html"><i class="fas fa-house"></i> Home</a>
       <a href="civil.html" data-page="civil.html"><i class="fas fa-helmet-safety"></i> Civil</a>
       <a href="modeling.html" data-page="modeling.html"><i class="fas fa-cube"></i> 3D</a>
+      <a href="academy.html" data-page="academy.html"><i class="fas fa-graduation-cap"></i> Academy</a>
       <a href="research.html" data-page="research.html"><i class="fas fa-flask"></i> Research</a>
       <div class="nav-actions"><a class="act-dark" href="student_portal.html"><i class="fas fa-user-graduate"></i> Student Portal</a></div>
     </nav>
@@ -438,15 +439,31 @@ function setFilter(f) { rvFilter = f; drawReview(); }
 function toBanglaNumber(value) {
   return String(value).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 }
+function splitOptionLabel(option, optionIndex) {
+  const raw = String(option || '');
+  const match = raw.match(/^\s*[\(\[]?\s*([কখগঘA-D])\s*[\)\].:-]?\s*/i);
+  const fallback = ['ক', 'খ', 'গ', 'ঘ'][optionIndex] || String(optionIndex + 1);
+  return { label: match ? match[1] : fallback, text: raw.slice(match ? match[0].length : 0) };
+}
 function questionPaperItem(q, index) {
   const stimulus = q.stim ? `<div class="q-stim">${sanitizeHtml(q.stim)}</div>` : '';
   const statements = (q.stmts && q.stmts.length)
     ? `<div class="q-stmts">${q.stmts.map((item, itemIndex) => ['i', 'ii', 'iii'][itemIndex] + '. ' + sanitizeHtml(item)).join('<br>')}<br>নিচের কোনটি সঠিক?</div>`
     : '';
+  const chosen = Number(reviewData?.answers?.[index]);
+  const correct = Number(q.ans);
+  const options = (q.opts || []).map((option, optionIndex) => {
+    const optionInfo = splitOptionLabel(option, optionIndex);
+    const isCorrect = optionIndex === correct;
+    const isChosen = optionIndex === chosen;
+    const markerClass = isCorrect ? 'is-correct' : (isChosen ? 'is-wrong' : 'is-neutral');
+    const markerText = isCorrect ? '✓' : (isChosen ? '✕' : esc(optionInfo.label));
+    return `<div class="qp-option"><span class="qp-choice-mark ${markerClass}">${markerText}</span><span class="qp-choice-text">${sanitizeHtml(optionInfo.text)}</span></div>`;
+  }).join('');
   return `<article class="qp-question">
     <div class="q-text"><span class="q-no">${toBanglaNumber(index + 1)}।</span><span class="q-body">${sanitizeHtml(q.q || '')}</span></div>
     ${stimulus}${statements}
-    <div class="qp-options">${(q.opts || []).map(option => `<div class="qp-option">${sanitizeHtml(option)}</div>`).join('')}</div>
+    <div class="qp-options">${options}</div>
   </article>`;
 }
 function buildQuestionPaper() {
@@ -460,8 +477,9 @@ function buildQuestionPaper() {
   const subject = d.exam?.subject || d.exam?.subjectLine || 'Online Model Test';
   const duration = Number(d.exam?.durationMin || d.exam?.duration || 0) || '—';
   const date = new Intl.DateTimeFormat('en-GB').format(new Date());
-  const questionNumbers = qs.map((_, index) => `<span class="qp-key-number">${toBanglaNumber(index + 1)}</span>`).join('');
-  const answers = qs.map(q => `<span>${['ক', 'খ', 'গ', 'ঘ'][q.ans] || '—'}</span>`).join('');
+  const splitAt = Math.ceil(qs.length / 2);
+  const leftColumn = qs.slice(0, splitAt).map((question, index) => questionPaperItem(question, index)).join('');
+  const rightColumn = qs.slice(splitAt).map((question, index) => questionPaperItem(question, index + splitAt)).join('');
 
   mount.innerHTML = `<section class="qp-page">
     <div class="qp-date">${esc(date)}</div>
@@ -474,13 +492,8 @@ function buildQuestionPaper() {
         <div class="qp-mark-box empty"><strong>প্রাপ্তমান</strong></div>
       </div>
     </header>
-    <section class="qp-questions">${qs.map(questionPaperItem).join('')}</section>
-    <footer class="qp-answer-key">
-      <hr class="qp-key-rule"><h2>ANSWER KEY</h2>
-      <div class="qp-key-grid">${questionNumbers}</div>
-      <div class="qp-key-grid">${answers}</div>
-      <div class="qp-footer"><span>${esc(subject)}</span><span>Prepared by ${esc(teacher)}</span><span>${esc(date)}</span></div>
-    </footer>
+    <section class="qp-questions"><div class="qp-column">${leftColumn}</div><div class="qp-column">${rightColumn}</div></section>
+    <footer class="qp-footer"><span>${esc(subject)}</span><span>Prepared by ${esc(teacher)}</span><span>${esc(date)}</span></footer>
   </section>`;
   return true;
 }

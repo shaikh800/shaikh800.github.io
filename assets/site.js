@@ -192,8 +192,7 @@ const topNavLinks = Array.from(document.querySelectorAll(".site-nav a[data-page]
 const contextualNavGroups = {
   "teacher_panel.html": "academy.html",
   "student_portal.html": "academy.html",
-  "admin_panel.html": "academy.html",
-  "exam.html": "academy.html"
+  "admin_panel.html": "academy.html"
 };
 function markActiveNav(link) {
   if (!link) return;
