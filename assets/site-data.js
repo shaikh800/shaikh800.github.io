@@ -72,11 +72,25 @@ function siteAdminTokens() {
 function siteHasAdminSession() { return siteAdminTokens().length > 0; }
 
 async function _sdWorker(action, payload) {
-  const res = await fetch(SITE_WORKER.url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Client-Key': SITE_WORKER.key },
-    body: JSON.stringify({ action, payload: Object.assign({ adminTokens: siteAdminTokens() }, payload) })
-  });
+  // Abort after 15 s so callers (e.g. "Verifying…") never hang forever when
+  // the Worker or GitHub is slow or temporarily unreachable.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  let res;
+  try {
+    res = await fetch(SITE_WORKER.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Client-Key': SITE_WORKER.key },
+      body: JSON.stringify({ action, payload: Object.assign({ adminTokens: siteAdminTokens() }, payload) }),
+      signal: controller.signal
+    });
+  } catch (e) {
+    const err = new Error(e.name === 'AbortError' ? 'Sync service timed out — check your connection and try again.' : (e.message || 'Network error'));
+    err.code = 'network-error'; err.status = 0;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
   let j = {};
   try { j = await res.json(); } catch (e) {}
   if (!res.ok || j.ok !== true) {
