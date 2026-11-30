@@ -4101,84 +4101,137 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
         });
       }
 
-      function renderFixedMcqPages(allMcq) {
-        const chunks = [];
-        for (let i = 0; i < allMcq.length; i += 30) {
-          chunks.push(allMcq.slice(i, i + 30));
-        }
-        chunks.forEach((chunk, pageIndex) => {
+      function updateMcqPageFooter(footer, items) {
+        if (!footer) return;
+        footer.innerHTML = `${renderAnswerTable(items)}<div class="footer-note">${esc(state.creditLine || "")}</div>`;
+      }
+
+      // Keep each question whole.  Questions always flow down the left column,
+      // then down the right column, before a new page is started.  The former
+      // fixed splitter only counted questions, so a long question could be cut
+      // by the bottom edge of a page.
+      function renderSequentialMcqPages(allMcq, maxPerPage = Infinity) {
+        let nextIndex = 0;
+        let pageIndex = 0;
+
+        while (nextIndex < allMcq.length) {
           pagesWrap.insertAdjacentHTML("beforeend", createMcqPageMarkup(pageIndex));
           const pageEl = pagesWrap.lastElementChild;
-          balanceColumns(pageEl, chunk);
-        });
+          const leftCol = pageEl.querySelector(".mcq-column-left");
+          const rightCol = pageEl.querySelector(".mcq-column-right");
+          const footer = pageEl.querySelector(".mcq-answer-footer");
+          let activeColumn = leftCol;
+          const pageItems = [];
+          let placed = 0;
+
+          while (nextIndex < allMcq.length && placed < maxPerPage) {
+            const question = allMcq[nextIndex];
+            activeColumn.insertAdjacentHTML("beforeend", renderQuestion(question));
+            pageItems.push(question);
+            updateMcqPageFooter(footer, pageItems);
+
+            if (pageContentOverflows(pageEl)) {
+              activeColumn.lastElementChild?.remove();
+              pageItems.pop();
+              updateMcqPageFooter(footer, pageItems);
+
+              if (activeColumn === leftCol) {
+                // The next serial belongs at the top of the right column.
+                activeColumn = rightCol;
+                continue;
+              }
+              // Both columns are full: continue the same serial on a new page.
+              break;
+            }
+
+            nextIndex += 1;
+            placed += 1;
+          }
+
+          // A single unusually tall question must still make progress instead
+          // of trapping the preview in a pagination loop.
+          if (!placed && nextIndex < allMcq.length) {
+            leftCol.insertAdjacentHTML("beforeend", renderQuestion(allMcq[nextIndex]));
+            pageItems.push(allMcq[nextIndex]);
+            updateMcqPageFooter(footer, pageItems);
+            nextIndex += 1;
+          }
+
+          pageIndex += 1;
+        }
+      }
+
+      function renderFixedMcqPages(allMcq) {
+        // "Fixed" remains a maximum of 30 questions, while still respecting
+        // real rendered height so no question is clipped.
+        renderSequentialMcqPages(allMcq, 30);
       }
 
       function renderAutoMcqPages(allMcq) {
-  let nextIndex = 0;
-  let pageIndex = 0;
-
-  while (nextIndex < allMcq.length) {
-    pagesWrap.insertAdjacentHTML("beforeend", createMcqPageMarkup(pageIndex));
-    const pageEl = pagesWrap.lastElementChild;
-    const leftCol = pageEl.querySelector(".mcq-column-left");
-    const rightCol = pageEl.querySelector(".mcq-column-right");
-    const footer = pageEl.querySelector(".mcq-answer-footer");
-
-    let pageItems = [];
-    let isLeftFull = false;
-    let isPageFull = false;
-
-    while (nextIndex < allMcq.length) {
-      const q = allMcq[nextIndex];
-      pageItems.push(q);
-      const qHtml = renderQuestion(q);
-
-      if (!isLeftFull) {
-        leftCol.insertAdjacentHTML("beforeend", qHtml);
-      } else {
-        rightCol.insertAdjacentHTML("beforeend", qHtml);
+        renderSequentialMcqPages(allMcq);
       }
 
-      footer.innerHTML = `${renderAnswerTable(pageItems)}<div class="footer-note">${esc(state.creditLine || "")}</div>`;
-      
-      // Header compress করার লজিক এখান থেকে সরিয়ে দেওয়া হয়েছে
+      function repackRenderedMcqPagesAfterTypeset() {
+        // MathJax and stacked long options can increase a card's height after
+        // the first layout pass. Reuse the already-typeset cards so their real
+        // heights decide the page break instead of allowing a clipped bottom.
+        if (document.querySelector(".cq-section, .only-question-section")) return false;
+        const mcqPages = [...pagesWrap.querySelectorAll(".mcq-page")];
+        if (!mcqPages.length || !mcqPages.some(pageContentOverflows)) return false;
 
-      if (pageContentOverflows(pageEl)) {
-        if (pageItems.length === 1) {
-          if (!isLeftFull) {
-            isLeftFull = true;
-            nextIndex++;
-          } else {
-            isPageFull = true;
-            nextIndex++;
-            break;
+        const nodes = mcqPages.flatMap((page) => [
+          ...page.querySelectorAll(".mcq-column-left > .q-item, .mcq-column-right > .q-item")
+        ]);
+        const questions = state.questions.filter(isMcqMeaningful);
+        if (!nodes.length || nodes.length !== questions.length) return false;
+
+        pagesWrap.innerHTML = "";
+        let nextIndex = 0;
+        let pageIndex = 0;
+        const limit = state.mcqPageFillMode === "auto" ? Infinity : 30;
+
+        while (nextIndex < nodes.length) {
+          pagesWrap.insertAdjacentHTML("beforeend", createMcqPageMarkup(pageIndex));
+          const pageEl = pagesWrap.lastElementChild;
+          const leftCol = pageEl.querySelector(".mcq-column-left");
+          const rightCol = pageEl.querySelector(".mcq-column-right");
+          const footer = pageEl.querySelector(".mcq-answer-footer");
+          let activeColumn = leftCol;
+          const pageItems = [];
+          let placed = 0;
+
+          while (nextIndex < nodes.length && placed < limit) {
+            const node = nodes[nextIndex];
+            activeColumn.appendChild(node);
+            pageItems.push(questions[nextIndex]);
+            updateMcqPageFooter(footer, pageItems);
+
+            if (pageContentOverflows(pageEl)) {
+              node.remove();
+              pageItems.pop();
+              updateMcqPageFooter(footer, pageItems);
+              if (activeColumn === leftCol) {
+                activeColumn = rightCol;
+                continue;
+              }
+              break;
+            }
+            nextIndex += 1;
+            placed += 1;
           }
-        } else {
-          if (!isLeftFull) {
-            leftCol.lastElementChild.remove();
-            isLeftFull = true; 
-            pageItems.pop(); 
-          } else {
-            rightCol.lastElementChild.remove();
-            isPageFull = true; 
-            pageItems.pop();
-            break; 
+
+          if (!placed && nextIndex < nodes.length) {
+            leftCol.appendChild(nodes[nextIndex]);
+            pageItems.push(questions[nextIndex]);
+            updateMcqPageFooter(footer, pageItems);
+            nextIndex += 1;
           }
+          pageIndex += 1;
         }
-      } else {
-        nextIndex++; 
+
+        applyPageNumbers();
+        return true;
       }
-    }
-
-    if (!isPageFull && pageItems.length > 1) {
-      balanceColumns(pageEl, pageItems);
-    } else if (isPageFull) {
-      footer.innerHTML = `${renderAnswerTable(pageItems)}<div class="footer-note">${esc(state.creditLine || "")}</div>`;
-    }
-
-    pageIndex++;
-  }
-}
 
       function renderPages() {
         const _preservedScrollTop = pagesWrap.scrollTop;
@@ -4385,7 +4438,10 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
         if (window.MathJax && MathJax.typesetPromise) {
           MathJax.typesetClear();
           MathJax.typesetPromise()
-            .then(() => adjustLongOptionLayouts())
+            .then(() => {
+              adjustLongOptionLayouts();
+              repackRenderedMcqPagesAfterTypeset();
+            })
             .catch((e) => console.warn("MathJax:", e));
         }
       }

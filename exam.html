@@ -28,7 +28,9 @@
 
     /* Downloaded exam paper: it intentionally excludes score, ranking and review UI. */
     #print-question-paper { display: none; }
-    .qp-page { width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 8mm 12mm 12mm; color: #111827; background: #fff; display: flex; flex-direction: column; font-family: 'Noto Serif Bengali', Georgia, serif; }
+    #print-question-paper.qp-measuring { display: block; position: fixed; top: 0; left: -100000px; width: 210mm; visibility: hidden; pointer-events: none; }
+    .qp-page { width: 210mm; height: 297mm; box-sizing: border-box; padding: 8mm 12mm 12mm; color: #111827; background: #fff; display: flex; flex-direction: column; overflow: hidden; break-after: page; page-break-after: always; font-family: 'Noto Serif Bengali', Georgia, serif; }
+    .qp-page:last-child { break-after: auto; page-break-after: auto; }
     .qp-date { font: 8px/1.2 Inter, Arial, sans-serif; color: #64748b; min-height: 9mm; }
     .qp-head { position: relative; min-height: 45mm; border-bottom: 1px solid #1f2937; padding-bottom: 4mm; }
     .qp-prepared { position: absolute; top: 2mm; left: 50%; transform: translateX(-50%); font: 9px/1.2 Inter, Arial, sans-serif; white-space: nowrap; color: #475569; }
@@ -40,8 +42,9 @@
     .qp-mark-stack { position: absolute; right: 0; bottom: 4mm; width: 54mm; display: grid; gap: 2mm; }
     .qp-mark-box { justify-content: space-between; }
     .qp-mark-box.empty { justify-content: flex-start; }
-    .qp-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 16mm; padding-top: 5mm; font-size: 13px; line-height: 1.42; flex: 1; align-content: start; }
-    .qp-column { min-width: 0; }
+    .qp-questions { display: grid; grid-template-columns: 1fr 1fr; gap: 16mm; box-sizing: border-box; height: 209mm; min-height: 0; overflow: hidden; padding-top: 5mm; font-size: 13px; line-height: 1.42; align-content: start; }
+    .qp-page.qp-continuation .qp-questions { height: 260mm; padding-top: 2mm; }
+    .qp-column { min-width: 0; height: 100%; overflow: hidden; }
     .qp-question { break-inside: avoid; margin: 0 0 5mm; }
     .qp-question .q-text { font-weight: 700; margin-bottom: 2mm; }
     .qp-question .q-no { display: inline-block; min-width: 6mm; }
@@ -53,7 +56,7 @@
     .qp-choice-mark.is-wrong { background: #dc2626; border-color: #dc2626; color: #fff; }
     .qp-choice-mark.is-neutral { color: #111827; }
     .qp-choice-text { min-width: 0; }
-    .qp-footer { margin-top: auto; padding-top: 3mm; display: flex; justify-content: space-between; color: #64748b; font: 7px/1.2 Inter, Arial, sans-serif; }
+    .qp-footer { min-height: 5mm; box-sizing: border-box; margin-top: auto; padding-top: 3mm; display: flex; justify-content: space-between; color: #64748b; font: 7px/1.2 Inter, Arial, sans-serif; }
 
     @page { size: A4; margin: 0; }
     @media print {
@@ -466,51 +469,108 @@ function questionPaperItem(q, index) {
     <div class="qp-options">${options}</div>
   </article>`;
 }
+function questionPaperPageMarkup(meta, pageNumber, firstPage) {
+  const header = firstPage ? `<header class="qp-head">
+      <div class="qp-prepared">Prepared by ${esc(meta.teacher)}</div>
+      <div class="qp-time-box"><strong>সময়</strong><span>${esc(meta.duration)} min</span></div>
+      <div class="qp-title"><h1>${esc(meta.title).toUpperCase()}</h1><p>${esc(meta.subject)}</p></div>
+      <div class="qp-mark-stack">
+        <div class="qp-mark-box"><strong>পূর্ণমান</strong><span>${toBanglaNumber(meta.total)}</span></div>
+        <div class="qp-mark-box empty"><strong>প্রাপ্তমান</strong></div>
+      </div>
+    </header>` : '';
+  return `<section class="qp-page ${firstPage ? '' : 'qp-continuation'}">
+    <div class="qp-date">${esc(meta.date)}</div>
+    ${header}
+    <section class="qp-questions"><div class="qp-column qp-column-left"></div><div class="qp-column qp-column-right"></div></section>
+    <footer class="qp-footer"><span>${esc(meta.subject)}</span><span>Prepared by ${esc(meta.teacher)}</span><span>পৃষ্ঠা ${toBanglaNumber(pageNumber)} · ${esc(meta.date)}</span></footer>
+  </section>`;
+}
+
+function repaginateQuestionPaper(meta) {
+  const mount = $('print-question-paper');
+  const questionNodes = [...mount.querySelectorAll('.qp-question')];
+  if (!questionNodes.length) return;
+
+  mount.innerHTML = '';
+  let nextIndex = 0;
+  let pageNumber = 1;
+
+  while (nextIndex < questionNodes.length) {
+    mount.insertAdjacentHTML('beforeend', questionPaperPageMarkup(meta, pageNumber, pageNumber === 1));
+    const page = mount.lastElementChild;
+    const left = page.querySelector('.qp-column-left');
+    const right = page.querySelector('.qp-column-right');
+    let column = left;
+    let placed = 0;
+
+    while (nextIndex < questionNodes.length) {
+      const question = questionNodes[nextIndex];
+      column.appendChild(question);
+      if (column.scrollHeight > column.clientHeight + 1) {
+        question.remove();
+        if (column === left) {
+          // Fill the current page's right column before opening another page.
+          column = right;
+          continue;
+        }
+        break;
+      }
+      nextIndex += 1;
+      placed += 1;
+    }
+
+    // A single unusually large question should never stall PDF generation.
+    if (!placed && nextIndex < questionNodes.length) {
+      left.appendChild(questionNodes[nextIndex]);
+      nextIndex += 1;
+    }
+    pageNumber += 1;
+  }
+}
+
 function buildQuestionPaper() {
   const d = reviewData;
   const qs = Array.isArray(d?.questions) ? d.questions : [];
   const mount = $('print-question-paper');
   if (!qs.length || !mount) return false;
 
-  const teacher = d.exam?.teacherName || 'Md. Shaikh Alam';
-  const title = d.exam?.title || 'Model Test';
-  const subject = d.exam?.subject || d.exam?.subjectLine || 'Online Model Test';
-  const duration = Number(d.exam?.durationMin || d.exam?.duration || 0) || '—';
-  const date = new Intl.DateTimeFormat('en-GB').format(new Date());
-  const splitAt = Math.ceil(qs.length / 2);
-  const leftColumn = qs.slice(0, splitAt).map((question, index) => questionPaperItem(question, index)).join('');
-  const rightColumn = qs.slice(splitAt).map((question, index) => questionPaperItem(question, index + splitAt)).join('');
+  const meta = {
+    teacher: d.exam?.teacherName || 'Md. Shaikh Alam',
+    title: d.exam?.title || 'Model Test',
+    subject: d.exam?.subject || d.exam?.subjectLine || 'Online Model Test',
+    duration: Number(d.exam?.durationMin || d.exam?.duration || 0) || '—',
+    total: qs.length,
+    date: new Intl.DateTimeFormat('en-GB').format(new Date())
+  };
 
-  mount.innerHTML = `<section class="qp-page">
-    <div class="qp-date">${esc(date)}</div>
-    <header class="qp-head">
-      <div class="qp-prepared">Prepared by ${esc(teacher)}</div>
-      <div class="qp-time-box"><strong>সময়</strong><span>${esc(duration)} min</span></div>
-      <div class="qp-title"><h1>${esc(title).toUpperCase()}</h1><p>${esc(subject)}</p></div>
-      <div class="qp-mark-stack">
-        <div class="qp-mark-box"><strong>পূর্ণমান</strong><span>${toBanglaNumber(qs.length)}</span></div>
-        <div class="qp-mark-box empty"><strong>প্রাপ্তমান</strong></div>
-      </div>
-    </header>
-    <section class="qp-questions"><div class="qp-column">${leftColumn}</div><div class="qp-column">${rightColumn}</div></section>
-    <footer class="qp-footer"><span>${esc(subject)}</span><span>Prepared by ${esc(teacher)}</span><span>${esc(date)}</span></footer>
-  </section>`;
-  return true;
+  // Typeset all math first, then move those finished question cards page by
+  // page.  This gives the same left-to-right, top-to-bottom serial order in
+  // the browser preview and in the downloaded PDF.
+  mount.innerHTML = questionPaperPageMarkup(meta, 1, true);
+  const left = mount.querySelector('.qp-column-left');
+  left.innerHTML = qs.map((question, index) => questionPaperItem(question, index)).join('');
+  return meta;
 }
 async function printQuestionPaper() {
-  if (!buildQuestionPaper()) {
+  const meta = buildQuestionPaper();
+  if (!meta) {
     acadToast('Question paper is not available for this old result.', 'err');
     return;
   }
   const paper = $('print-question-paper');
   paper.setAttribute('aria-hidden', 'false');
-  document.body.classList.add('printing-question-paper');
+  paper.classList.add('qp-measuring');
   const cleanup = () => {
     document.body.classList.remove('printing-question-paper');
+    paper.classList.remove('qp-measuring');
     paper.setAttribute('aria-hidden', 'true');
   };
   try {
     await acadTypeset(paper);
+    repaginateQuestionPaper(meta);
+    paper.classList.remove('qp-measuring');
+    document.body.classList.add('printing-question-paper');
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     window.addEventListener('afterprint', cleanup, { once: true });
     window.print();
