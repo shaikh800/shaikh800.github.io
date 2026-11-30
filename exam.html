@@ -25,6 +25,44 @@
     .facts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
     .facts .stat-box { min-width: 120px; }
     ul.rules { text-align: left; margin: 0 auto 20px; max-width: 420px; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
+
+    /* Downloaded exam paper: it intentionally excludes score, ranking and review UI. */
+    #print-question-paper { display: none; }
+    .qp-page { width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 8mm 12mm 12mm; color: #111827; background: #fff; display: flex; flex-direction: column; font-family: 'Noto Serif Bengali', Georgia, serif; }
+    .qp-date { font: 8px/1.2 Inter, Arial, sans-serif; color: #64748b; min-height: 9mm; }
+    .qp-head { position: relative; min-height: 45mm; border-bottom: 1px solid #1f2937; padding-bottom: 4mm; }
+    .qp-prepared { position: absolute; top: 2mm; left: 50%; transform: translateX(-50%); font: 9px/1.2 Inter, Arial, sans-serif; white-space: nowrap; color: #475569; }
+    .qp-time-box, .qp-mark-box { border: 1px solid #111827; min-height: 16mm; box-sizing: border-box; display: flex; align-items: center; padding: 3mm; font-size: 14px; }
+    .qp-time-box { position: absolute; left: 0; bottom: 4mm; width: 54mm; justify-content: space-between; }
+    .qp-title { position: absolute; left: 56mm; right: 56mm; top: 13mm; text-align: center; font-family: Inter, Arial, sans-serif; }
+    .qp-title h1 { margin: 0; font-size: 20px; letter-spacing: .07em; font-weight: 800; }
+    .qp-title p { margin: 3px 0 0; font-size: 12px; }
+    .qp-mark-stack { position: absolute; right: 0; bottom: 4mm; width: 54mm; display: grid; gap: 2mm; }
+    .qp-mark-box { justify-content: space-between; }
+    .qp-mark-box.empty { justify-content: flex-start; }
+    .qp-questions { columns: 2; column-gap: 16mm; column-fill: auto; padding-top: 5mm; font-size: 13px; line-height: 1.42; flex: 1; }
+    .qp-question { break-inside: avoid; margin: 0 0 5mm; }
+    .qp-question .q-text { font-weight: 700; margin-bottom: 2mm; }
+    .qp-question .q-no { display: inline-block; min-width: 6mm; }
+    .qp-question .q-stim, .qp-question .q-stmts { margin: 0 0 2mm 6mm; }
+    .qp-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; margin-left: 6mm; }
+    .qp-option { min-width: 0; break-inside: avoid; }
+    .qp-answer-key { margin-top: auto; padding-top: 4mm; font-family: Inter, Arial, sans-serif; font-size: 10px; text-align: center; break-inside: avoid; }
+    .qp-key-rule { border: 0; border-top: 1px dotted #475569; margin: 0 0 2mm; }
+    .qp-answer-key h2 { margin: 0 0 1mm; font-size: 10px; font-weight: 600; letter-spacing: .05em; }
+    .qp-key-grid { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #111827; border-left: 1px solid #111827; }
+    .qp-key-grid span { padding: 1.3mm 1mm; border-right: 1px solid #111827; border-bottom: 1px solid #111827; font-family: 'Noto Serif Bengali', Georgia, serif; }
+    .qp-key-grid .qp-key-number { font-weight: 700; }
+    .qp-footer { margin-top: 2mm; display: flex; justify-content: space-between; color: #64748b; font-size: 7px; }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      body.printing-question-paper { background: #fff !important; }
+      body.printing-question-paper > *:not(#print-question-paper) { display: none !important; }
+      body.printing-question-paper #print-question-paper { display: block !important; }
+      body.printing-question-paper .qp-page { display: flex !important; }
+      body.printing-question-paper mjx-container { color: #111827 !important; }
+    }
   </style>
 </head>
 <body class="portal-body">
@@ -33,13 +71,12 @@
 
 <header class="site-header">
   <div class="nav-shell">
-    <a class="brand" href="index.html"><img src="favicon.svg" alt="Logo"><span>Academy<small>Online Exam</small></span></a>
+    <a class="brand" href="student_portal.html"><img src="favicon.svg" alt="Logo"><span>Student Portal<small>Online Exam</small></span></a>
     <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
     <nav class="site-nav" aria-label="Main navigation">
       <a href="index.html" data-page="index.html"><i class="fas fa-house"></i> Home</a>
       <a href="civil.html" data-page="civil.html"><i class="fas fa-helmet-safety"></i> Civil</a>
       <a href="modeling.html" data-page="modeling.html"><i class="fas fa-cube"></i> 3D</a>
-      <a href="academy.html" data-page="academy.html" class="is-active"><i class="fas fa-graduation-cap"></i> Academy</a>
       <a href="research.html" data-page="research.html"><i class="fas fa-flask"></i> Research</a>
       <div class="nav-actions"><a class="act-dark" href="student_portal.html"><i class="fas fa-user-graduate"></i> Student Portal</a></div>
     </nav>
@@ -123,7 +160,7 @@
       <div class="stat-box"><b id="rs-time" style="font-size:16px;">—</b><small>Time</small></div>
     </div>
     <div class="row no-print" style="justify-content:center;">
-      <button class="btn secondary" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+      <button class="btn secondary" onclick="printQuestionPaper()"><i class="fas fa-file-pdf"></i> Question Paper PDF</button>
       <a class="btn secondary" href="student_portal.html"><i class="fas fa-arrow-left"></i> Back to portal</a>
     </div>
   </div>
@@ -142,6 +179,8 @@
   </div>
   <div id="rs-ranking" class="hide"></div>
 </main>
+
+<main id="print-question-paper" aria-hidden="true"></main>
 
 <div class="modal-overlay" id="modal-submit">
   <div class="modal-box" style="max-width:420px;text-align:center;">
@@ -395,6 +434,79 @@ function drawReview() {
   acadTypeset($('rv-list'));
 }
 function setFilter(f) { rvFilter = f; drawReview(); }
+
+function toBanglaNumber(value) {
+  return String(value).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+}
+function questionPaperItem(q, index) {
+  const stimulus = q.stim ? `<div class="q-stim">${sanitizeHtml(q.stim)}</div>` : '';
+  const statements = (q.stmts && q.stmts.length)
+    ? `<div class="q-stmts">${q.stmts.map((item, itemIndex) => ['i', 'ii', 'iii'][itemIndex] + '. ' + sanitizeHtml(item)).join('<br>')}<br>নিচের কোনটি সঠিক?</div>`
+    : '';
+  return `<article class="qp-question">
+    <div class="q-text"><span class="q-no">${toBanglaNumber(index + 1)}।</span><span class="q-body">${sanitizeHtml(q.q || '')}</span></div>
+    ${stimulus}${statements}
+    <div class="qp-options">${(q.opts || []).map(option => `<div class="qp-option">${sanitizeHtml(option)}</div>`).join('')}</div>
+  </article>`;
+}
+function buildQuestionPaper() {
+  const d = reviewData;
+  const qs = Array.isArray(d?.questions) ? d.questions : [];
+  const mount = $('print-question-paper');
+  if (!qs.length || !mount) return false;
+
+  const teacher = d.exam?.teacherName || 'Md. Shaikh Alam';
+  const title = d.exam?.title || 'Model Test';
+  const subject = d.exam?.subject || d.exam?.subjectLine || 'Online Model Test';
+  const duration = Number(d.exam?.durationMin || d.exam?.duration || 0) || '—';
+  const date = new Intl.DateTimeFormat('en-GB').format(new Date());
+  const questionNumbers = qs.map((_, index) => `<span class="qp-key-number">${toBanglaNumber(index + 1)}</span>`).join('');
+  const answers = qs.map(q => `<span>${['ক', 'খ', 'গ', 'ঘ'][q.ans] || '—'}</span>`).join('');
+
+  mount.innerHTML = `<section class="qp-page">
+    <div class="qp-date">${esc(date)}</div>
+    <header class="qp-head">
+      <div class="qp-prepared">Prepared by ${esc(teacher)}</div>
+      <div class="qp-time-box"><strong>সময়</strong><span>${esc(duration)} min</span></div>
+      <div class="qp-title"><h1>${esc(title).toUpperCase()}</h1><p>${esc(subject)}</p></div>
+      <div class="qp-mark-stack">
+        <div class="qp-mark-box"><strong>পূর্ণমান</strong><span>${toBanglaNumber(qs.length)}</span></div>
+        <div class="qp-mark-box empty"><strong>প্রাপ্তমান</strong></div>
+      </div>
+    </header>
+    <section class="qp-questions">${qs.map(questionPaperItem).join('')}</section>
+    <footer class="qp-answer-key">
+      <hr class="qp-key-rule"><h2>ANSWER KEY</h2>
+      <div class="qp-key-grid">${questionNumbers}</div>
+      <div class="qp-key-grid">${answers}</div>
+      <div class="qp-footer"><span>${esc(subject)}</span><span>Prepared by ${esc(teacher)}</span><span>${esc(date)}</span></div>
+    </footer>
+  </section>`;
+  return true;
+}
+async function printQuestionPaper() {
+  if (!buildQuestionPaper()) {
+    acadToast('Question paper is not available for this old result.', 'err');
+    return;
+  }
+  const paper = $('print-question-paper');
+  paper.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('printing-question-paper');
+  const cleanup = () => {
+    document.body.classList.remove('printing-question-paper');
+    paper.setAttribute('aria-hidden', 'true');
+  };
+  try {
+    await acadTypeset(paper);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    window.addEventListener('afterprint', cleanup, { once: true });
+    window.print();
+  } catch (err) {
+    console.error(err);
+    cleanup();
+    acadToast('Could not prepare the question paper PDF.', 'err');
+  }
+}
 
 async function loadRanking() {
   const box = $('rs-ranking');
