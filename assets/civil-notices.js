@@ -48,7 +48,7 @@
       <span class="notice-state">${safe(n.state === 'new' ? 'new notice' : n.state)}</span>
       <div class="notice-main"><div class="notice-title"><a href="${safe(fileUrl(n))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">${safe(n.title)}</a></div>
       <div class="notice-meta">${n.year ? `<span class="notice-chip">Year ${safe(n.year)}</span>` : ''}<span class="notice-chip">DU feed</span></div></div>
-      <div class="notice-date">${safe(displayDate(n.published))}<br><a href="${safe(fileUrl(n))}" target="_blank" rel="noopener" style="color:inherit;">Open PDF</a></div>
+      <div class="notice-date"><span>${safe(displayDate(n.published))}</span><a class="notice-open-pdf" href="${safe(fileUrl(n))}" target="_blank" rel="noopener"><i class="fas fa-file-pdf" aria-hidden="true"></i> Open PDF</a></div>
     </article>`).join('');
   }
   function loadCache() { try { notices = JSON.parse(localStorage.getItem(cacheKey) || '[]').map(normalise).filter(civilOnly); } catch (_) { notices = []; } }
