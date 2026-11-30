@@ -629,6 +629,7 @@
         <div id="driveEmpty" class="drive-empty">
           <i class="fab fa-google-drive"></i>
           <p id="driveEmptyText">No Drive folder connected yet — check back soon.</p>
+          <button type="button" class="btn primary sm" id="connectResearchDriveBtn" onclick="connectResearchDrive()" style="display:none;"><i class="fab fa-google"></i> Verify Drive access</button>
           <p class="drive-empty-admin admin-only-inline">Go to <b>Drive &amp; Access</b> to connect one.</p>
         </div>
 
@@ -894,28 +895,11 @@
             <label>Google Drive folder link</label>
             <input type="text" id="driveLink" placeholder="https://drive.google.com/drive/folders/...">
           </div>
-        </div>
-        <div class="drive-connect">
-          <div class="field">
-            <label>Google API key (lets this page browse the folder itself)</label>
-            <input type="text" id="apiKeyInput" placeholder="AIzaSy...">
-          </div>
           <button class="btn primary sm" onclick="saveDriveSettings()"><i class="fas fa-check"></i> Save</button>
         </div>
         <div class="drive-status" id="driveStatus"><span class="dot"></span><span id="driveStatusText">No folder connected yet</span></div>
-        <p class="drive-hint">In the real Drive folder's own Share settings, set it to <b>"Anyone with the link — Viewer"</b> — that's what actually controls who can open it. The member list below is just your own record of who you've given access to.</p>
-
-        <details class="gh-sync-details">
-          <summary><i class="fas fa-key" style="margin-right:6px;"></i>How to get the API key (free, 2 minutes)</summary>
-          <div>
-            <ol>
-              <li>Open <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Cloud Console → Drive API</a> (same project your Drive upload button already uses) and click <b>Enable</b>.</li>
-              <li>Go to <b>APIs &amp; Services → Credentials → Create Credentials → API key</b>.</li>
-              <li>Click the new key → <b>Restrict key</b>: under "API restrictions" pick <b>Google Drive API</b> only; under "Application restrictions" pick <b>Websites</b> and add <code>mdshaikh.me/*</code>.</li>
-              <li>Copy the key and paste it above, then Save.</li>
-            </ol>
-          </div>
-        </details>
+        <p class="drive-hint">Keep this Drive folder <b>Restricted</b>. When you add, remove, or turn off viewing for a Research member below, their Google Drive permission is updated too. Never set this folder to “Anyone with the link”.</p>
+        <button class="btn secondary sm" type="button" id="secureResearchDriveBtn" onclick="secureResearchDriveAccess()"><i class="fas fa-lock"></i> Lock folder &amp; sync approved members</button>
 
         <details class="gh-sync-details">
           <summary><i class="fas fa-code-branch" style="margin-right:6px;"></i>GitHub Sync Token (optional — makes your changes here visible to everyone, not just this browser)</summary>
@@ -997,7 +981,6 @@
 
     let driveLinkSaved = '';
     let driveId = '';
-    let apiKeySaved = '';
     let folderStack = []; // [{id,name}] — browsing history within the connected folder
 
     // Drive files are dynamic, so query parameters give each one a stable page
@@ -1168,7 +1151,6 @@
     /* ── GitHub shared storage (config + catalog — the files themselves live in Drive) ── */
     function applyData(data) {
       if (data.driveLink) { driveLinkSaved = data.driveLink; driveId = data.driveId || parseDriveFolderId(data.driveLink); }
-      if (data.apiKey) apiKeySaved = data.apiKey;
       if (Array.isArray(data.members) && data.members.length) members = data.members;
       if (Array.isArray(data.notices)) notices = data.notices;
       if (Array.isArray(data.uploads)) uploads = data.uploads;
@@ -1197,7 +1179,7 @@
     async function pushToGitHub() {
       // Gemini payments and its private roster live in the protected Worker/KV
       // state. Never copy them back into this public GitHub Pages data file.
-      const data = { driveLink: driveLinkSaved, driveId, apiKey: apiKeySaved, members, notices, uploads, pendingRequests, geminiManagers, updated: new Date().toISOString() };
+      const data = { driveLink: driveLinkSaved, driveId, members, notices, uploads, pendingRequests, geminiManagers, updated: new Date().toISOString() };
       localStorage.setItem(CACHE_KEY, JSON.stringify(data));
       const token = localStorage.getItem('site_gh_token');
       if (!token && !siteIsAdmin()) return { ok: false, reason: 'no-token' };
@@ -1324,13 +1306,67 @@
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
       return (bytes / 1024 / 1024).toFixed(1) + ' MB';
     }
+    const RESEARCH_VIEW_SCOPE = 'https://www.googleapis.com/auth/drive.readonly';
+    let _researchDriveTokenClient = null;
+    let _researchDriveToken = null;
+    let _researchDriveTokenExpiry = 0;
+
+    function initResearchDriveAuth() {
+      if (_researchDriveTokenClient || !window.google || !window.google.accounts?.oauth2) return;
+      _researchDriveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GDRIVE_CLIENT_ID,
+        scope: RESEARCH_VIEW_SCOPE,
+        callback: () => {},
+        error_callback: () => {}
+      });
+    }
+    function hasResearchDriveAccess() {
+      if (role === 'admin') return !!(_adminDriveToken && Date.now() < _adminDriveTokenExpiry - 5000);
+      return !!(_researchDriveToken && Date.now() < _researchDriveTokenExpiry - 5000);
+    }
+    async function getResearchDriveToken(interactive = false) {
+      if (role === 'admin') return getAdminDriveToken();
+      if (_researchDriveToken && Date.now() < _researchDriveTokenExpiry - 5000) return _researchDriveToken;
+      const expectedEmail = String((gateIdentity() || {}).email || '').toLowerCase();
+      if (!expectedEmail) throw new Error('drive-login-required');
+      initResearchDriveAuth();
+      if (!_researchDriveTokenClient) throw new Error('drive-login-required');
+      if (!interactive) throw new Error('drive-login-required');
+      return new Promise((resolve, reject) => {
+        _researchDriveTokenClient.callback = async (resp) => {
+          if (!resp || resp.error || !resp.access_token) { reject(new Error('drive-login-required')); return; }
+          try {
+            const info = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + resp.access_token } }).then(r => r.json());
+            if (String(info.email || '').toLowerCase() !== expectedEmail) throw new Error('wrong-drive-account');
+            _researchDriveToken = resp.access_token;
+            _researchDriveTokenExpiry = Date.now() + Math.max(60000, (Number(resp.expires_in) - 60) * 1000);
+            resolve(_researchDriveToken);
+          } catch (error) { reject(error); }
+        };
+        _researchDriveTokenClient.requestAccessToken({ prompt: 'consent', login_hint: expectedEmail });
+      });
+    }
+    async function connectResearchDrive() {
+      const button = document.getElementById('connectResearchDriveBtn');
+      if (button) { button.disabled = true; button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying…'; }
+      try {
+        await getResearchDriveToken(true);
+        renderDriveBrowser();
+      } catch (error) {
+        const msg = error.message === 'wrong-drive-account'
+          ? 'Use the same approved Google account you used to sign in to Research.'
+          : 'Drive access was not verified. Try again with your approved Google account.';
+        toast(msg, 'error', 4200);
+      } finally {
+        if (button) { button.disabled = false; button.innerHTML = '<i class="fab fa-google"></i> Verify Drive access'; }
+      }
+    }
     async function driveListFolder(folderId) {
-      const key = (apiKeySaved || '').trim();
-      if (!key) throw new Error('no-api-key');
+      const token = await getResearchDriveToken(false);
       const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
       const fields = encodeURIComponent('files(id,name,mimeType,webViewLink,webContentLink,thumbnailLink,modifiedTime,size)');
-      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=folder,name&pageSize=200&key=${key}`;
-      const res = await fetch(url);
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=folder,name&pageSize=200`;
+      const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message || 'drive-error');
       return data.files || [];
@@ -1447,21 +1483,32 @@
       } catch (e) {
         document.getElementById('driveLoading').style.display = 'none';
         document.getElementById('driveFolderEmpty').style.display = 'block';
-        document.getElementById('driveFolderEmpty').textContent = "Couldn't load this folder — check the API key, and make sure the Drive folder is shared as \"Anyone with the link.\"";
+        document.getElementById('driveFolderEmpty').textContent = e.message === 'drive-login-required'
+          ? 'Verify your approved Google account to view these private files.'
+          : "Couldn't load this private folder. Ask the admin to confirm your Drive access.";
       }
     }
     function renderDriveBrowser() {
       const empty = document.getElementById('driveEmpty');
       const browser = document.getElementById('driveBrowser');
       const openLink = document.getElementById('driveOpenLink');
-      if (!driveId || !(apiKeySaved || '').trim()) {
+      const connect = document.getElementById('connectResearchDriveBtn');
+      if (!driveId) {
         empty.style.display = 'block'; browser.style.display = 'none'; openLink.style.display = 'none';
-        document.getElementById('driveEmptyText').textContent = driveId
-          ? 'Drive folder connected, but it needs an API key to browse here — admin can add one in Drive & Access.'
-          : 'No Drive folder connected yet — check back soon.';
+        if (connect) connect.style.display = 'none';
+        document.getElementById('driveEmptyText').textContent = 'No Drive folder connected yet — check back soon.';
+        return;
+      }
+      if (!hasResearchDriveAccess()) {
+        empty.style.display = 'block'; browser.style.display = 'none'; openLink.style.display = 'none';
+        if (connect) connect.style.display = '';
+        document.getElementById('driveEmptyText').textContent = 'This private Drive requires a quick verification with your approved Google account.';
         return;
       }
       empty.style.display = 'none'; browser.style.display = 'block';
+      if (connect) connect.style.display = 'none';
+      openLink.href = `https://drive.google.com/drive/folders/${driveId}`;
+      openLink.style.display = '';
       const sortSel = document.getElementById('driveSortSelect');
       if (sortSel) sortSel.value = driveSortMode;
       folderStack = [{ id: driveId, name: 'All research files' }];
@@ -1494,7 +1541,7 @@
     // refresh is necessary.
     setInterval(() => {
       const filesPanel = document.getElementById('panel-files');
-      if (driveId && filesPanel && !filesPanel.hidden && !document.hidden) loadCurrentFolder();
+      if (driveId && hasResearchDriveAccess() && filesPanel && !filesPanel.hidden && !document.hidden) loadCurrentFolder();
     }, 30000);
 
     let _adminDriveTokenClient = null;
@@ -1523,6 +1570,63 @@
         };
         _adminDriveTokenClient.requestAccessToken({ prompt: _adminDriveToken ? '' : 'consent' });
       });
+    }
+    function approvedDriveMembers() {
+      return members.filter(member => member.role === 'admin' || (member.view !== false && !member.uploadOnly));
+    }
+    async function setResearchDrivePermission(email, allowed, token) {
+      if (!driveId || !email) return;
+      const perms = await driveApiCall('GET', `/files/${driveId}/permissions?fields=permissions(id,type,role,emailAddress)`, null, token);
+      if (perms.error) throw new Error(perms.error.message || 'Could not read Drive permissions');
+      const existing = (perms.permissions || []).find(permission =>
+        permission.type === 'user' && String(permission.emailAddress || '').toLowerCase() === String(email).toLowerCase()
+      );
+      if (allowed) {
+        if (!existing) {
+          const added = await driveApiCall('POST', `/files/${driveId}/permissions?sendNotificationEmail=false`, {
+            type: 'user', role: 'reader', emailAddress: email
+          }, token);
+          if (added.error) throw new Error(added.error.message || 'Could not grant Drive access');
+        }
+      } else if (existing && existing.role !== 'owner') {
+        const removed = await driveApiCall('DELETE', `/files/${driveId}/permissions/${existing.id}`, null, token);
+        if (removed && removed.error) throw new Error(removed.error.message || 'Could not remove Drive access');
+      }
+    }
+    async function removePublicDrivePermissions(folderId, token, seen = new Set()) {
+      if (!folderId || seen.has(folderId)) return 0;
+      seen.add(folderId);
+      let removed = 0;
+      const permResult = await driveApiCall('GET', `/files/${folderId}/permissions?fields=permissions(id,type)`, null, token);
+      if (permResult.error) throw new Error(permResult.error.message || 'Could not read sharing settings');
+      for (const permission of (permResult.permissions || []).filter(permission => permission.type === 'anyone')) {
+        const result = await driveApiCall('DELETE', `/files/${folderId}/permissions/${permission.id}`, null, token);
+        if (result && result.error) throw new Error(result.error.message || 'Could not remove public sharing');
+        removed += 1;
+      }
+      const query = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+      const childResult = await driveApiCall('GET', `/files?q=${query}&fields=files(id,mimeType)&pageSize=1000`, null, token);
+      if (childResult.error) throw new Error(childResult.error.message || 'Could not inspect folder contents');
+      for (const child of (childResult.files || [])) {
+        removed += await removePublicDrivePermissions(child.id, token, seen);
+      }
+      return removed;
+    }
+    async function secureResearchDriveAccess() {
+      if (role !== 'admin' || !driveId) { toast('Connect a Research Drive folder first.', 'error'); return; }
+      const button = document.getElementById('secureResearchDriveBtn');
+      const original = button.innerHTML;
+      button.disabled = true; button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Securing…';
+      try {
+        const token = await getAdminDriveToken();
+        const publicPermissionsRemoved = await removePublicDrivePermissions(driveId, token);
+        for (const member of approvedDriveMembers()) await setResearchDrivePermission(member.email, true, token);
+        toast(`Folder locked. ${publicPermissionsRemoved} public permission${publicPermissionsRemoved === 1 ? '' : 's'} removed; approved members synced.`, 'success', 5200);
+      } catch (error) {
+        toast('Could not complete Drive lock: ' + (error.message || 'try again'), 'error', 5200);
+      } finally {
+        button.disabled = false; button.innerHTML = original;
+      }
     }
     async function driveRenameItem(id, currentName) {
       const newName = await sitePrompt({ title: 'Rename item', message: 'Enter a new name for this item.', value: currentName, confirmLabel: 'Rename' });
@@ -1962,7 +2066,10 @@
         headers: { Authorization: 'Bearer ' + token, ...(body && !isUpload ? { 'Content-Type': 'application/json' } : {}) },
         body: body ? (isUpload ? body : JSON.stringify(body)) : undefined
       });
-      return res.json();
+      const text = await res.text();
+      if (!text) return res.ok ? { ok: true } : { error: { message: `Drive returned ${res.status}` } };
+      try { return JSON.parse(text); }
+      catch { return res.ok ? { ok: true } : { error: { message: `Drive returned ${res.status}` } }; }
     }
     async function findOrCreateFolder(name, parentId, token) {
       const safeName = name.replace(/'/g, "\\'");
@@ -2734,25 +2841,22 @@ Content-Type: ${file.type || 'application/octet-stream'}
       const status = document.getElementById('driveStatus');
       const text = document.getElementById('driveStatusText');
       status.classList.toggle('connected', !!driveId);
-      text.textContent = driveId ? 'Connected — everyone sees this folder now' : 'No folder connected yet';
+      text.textContent = driveId ? 'Connected — access is limited to approved Drive members' : 'No folder connected yet';
       document.getElementById('memberLocked').style.display = driveId ? 'none' : 'block';
       document.getElementById('memberUnlocked').style.display = driveId ? 'block' : 'none';
       const linkInput = document.getElementById('driveLink');
       if (driveLinkSaved && !linkInput.value) linkInput.value = driveLinkSaved;
-      const keyInput = document.getElementById('apiKeyInput');
-      if (apiKeySaved && !keyInput.value) keyInput.value = apiKeySaved;
     }
     async function saveDriveSettings() {
       const val = document.getElementById('driveLink').value.trim();
-      const key = document.getElementById('apiKeyInput').value.trim();
       if (!val) return;
       const id = parseDriveFolderId(val);
       if (!id) { document.getElementById('driveStatusText').textContent = "Couldn't read a folder ID from that link."; return; }
-      driveLinkSaved = val; driveId = id; apiKeySaved = key;
+      driveLinkSaved = val; driveId = id;
       renderDriveStatus(); renderDriveBrowser(); renderMembers(); renderGeminiTab();
       const result = await pushToGitHub();
       const text = document.getElementById('driveStatusText');
-      if (result.ok) text.textContent = 'Connected & synced — everyone sees this folder now ✓';
+      if (result.ok) text.textContent = 'Connected — now keep its Drive sharing set to Restricted ✓';
       else if (result.reason === 'bad-token') text.textContent = "Saved on this browser only — your GitHub token looks invalid, check it below.";
       else if (result.reason === 'no-token') text.textContent = 'Connected (this browser only — add a GitHub token above to sync for everyone)';
       else text.textContent = "Saved locally — couldn't reach GitHub to sync right now, try again.";
@@ -2802,6 +2906,14 @@ Content-Type: ${file.type || 'application/octet-stream'}
       const m = members.find(x => x.id === id);
       if (!m) return;
       const prev = m[field];
+      if (field === 'view' && driveId) {
+        try {
+          await setResearchDrivePermission(m.email, !prev, await getAdminDriveToken());
+        } catch (error) {
+          toast('Drive permission was not changed: ' + (error.message || 'try again'), 'error', 4200);
+          return;
+        }
+      }
       m[field] = !m[field];
       renderMembers(); renderGeminiTab();
       const result = await pushToGitHub();
@@ -2812,6 +2924,14 @@ Content-Type: ${file.type || 'application/octet-stream'}
       if (role !== 'admin') return;
       const removed = members.find(m => m.id === id);
       if (!removed) return;
+      if (driveId) {
+        try {
+          await setResearchDrivePermission(removed.email, false, await getAdminDriveToken());
+        } catch (error) {
+          toast('Member was kept because Drive access could not be removed: ' + (error.message || 'try again'), 'error', 5000);
+          return;
+        }
+      }
       members = members.filter(m => m.id !== id);
       renderMembers(); renderGeminiTab();
       const result = await pushToGitHub();
@@ -2822,6 +2942,14 @@ Content-Type: ${file.type || 'application/octet-stream'}
       if (role !== 'admin') return;
       const email = document.getElementById('inviteEmail').value.trim();
       if (!email) return;
+      if (driveId) {
+        try {
+          await setResearchDrivePermission(email, true, await getAdminDriveToken());
+        } catch (error) {
+          toast('Could not grant Drive access: ' + (error.message || 'try again'), 'error', 4200);
+          return;
+        }
+      }
       members.push({ id: Date.now(), name: email, email: email.toLowerCase(), initials: email.slice(0, 2).toUpperCase(), role: 'member', view: true, download: true });
       pendingRequests = pendingRequests.filter(r => r.email !== email.toLowerCase());
       document.getElementById('inviteEmail').value = '';
@@ -2868,6 +2996,14 @@ Content-Type: ${file.type || 'application/octet-stream'}
       if (role !== 'admin') return;
       const req = pendingRequests.find(r => r.email === email);
       if (!req) return;
+      if (driveId) {
+        try {
+          await setResearchDrivePermission(req.email, true, await getAdminDriveToken());
+        } catch (error) {
+          toast('Could not grant Drive access: ' + (error.message || 'try again'), 'error', 4200);
+          return;
+        }
+      }
       members.push({ id: Date.now(), name: req.name || req.email, email: req.email, initials: (req.name || req.email).slice(0, 2).toUpperCase(), role: 'member', view: true, download: true });
       pendingRequests = pendingRequests.filter(r => r.email !== email);
       renderMembers(); renderGeminiTab(); renderPendingRequests();
