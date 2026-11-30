@@ -937,7 +937,7 @@
         </div>
 
         <!-- ── Zone 1: Navigation ── -->
-        <div id="wizNavZone" data-wiz-step="6" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px;">
+        <div id="wizNavZone" data-wiz-step="9" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px;">
           <div class="zone-label" style="margin-bottom:8px;">📁 Navigation</div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
             <button type="button" onclick="saveAndBack()" style="background:#1e293b; color:#fff; border:none; border-radius:7px; padding:9px 6px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:background .15s;" onmouseover="this.style.background='#0f172a'" onmouseout="this.style.background='#1e293b'">↩ Save &amp; Back</button>
@@ -946,7 +946,7 @@
         </div>
 
         <!-- ── Zone 3: Export ── -->
-        <div id="wizExportZone" data-wiz-step="6" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:12px; margin-bottom:14px;">
+        <div id="wizExportZone" data-wiz-step="9" style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:12px; margin-bottom:14px;">
           <div class="zone-label" style="margin-bottom:8px; color:#0369a1;">📤 Export</div>
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-bottom:8px;">
             <button type="button" onclick="downloadPDFDirect(this)" style="background:#2563eb; color:#fff; border:none; border-radius:7px; padding:9px 4px; font-size:11px; font-weight:700; cursor:pointer; text-align:center; line-height:1.3; transition:background .15s;" onmouseover="this.style.background='#1d4ed8'" onmouseout="this.style.background='#2563eb'">↓ PDF</button>
@@ -956,9 +956,14 @@
           <button type="button" onclick="generateOnlineExamHTML()" style="width:100%; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; border-radius:8px; padding:10px 8px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:opacity .15s; box-shadow:0 2px 8px rgba(16,185,129,.25);" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
             🌐 Make Online Exam
           </button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px;">
+            <button type="button" onclick="downloadDraftBackup()" style="background:#fff; color:#334155; border:1px solid #cbd5e1; border-radius:7px; padding:8px 5px; font-size:11px; font-weight:700; cursor:pointer;">⇩ Backup draft</button>
+            <button type="button" onclick="document.getElementById('draftBackupInput').click()" style="background:#fff; color:#334155; border:1px solid #cbd5e1; border-radius:7px; padding:8px 5px; font-size:11px; font-weight:700; cursor:pointer;">↥ Restore draft</button>
+          </div>
+          <input id="draftBackupInput" type="file" accept="application/json,.json" hidden onchange="restoreDraftBackup(event)">
         </div>
 
-        <hr class="zone-divider" id="wizHr" data-wiz-step="6">
+        <hr class="zone-divider" id="wizHr" data-wiz-step="9">
 
         <div class="builder-section" id="basicExamInfoSection">
           <h2 class="section-title">Basic Exam Info</h2>
@@ -1342,9 +1347,9 @@
       <main class="page-wrap" id="pagesWrap"></main>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
     <script>
       function debounce(func, wait) {
         let timeout;
@@ -1453,6 +1458,8 @@
       const isHiddenMode = query.get("hidden") === "1";
       const isTeacherWorkspace = query.get("from") === "teacher-panel";
       const TEACHER_PANEL_RETURN_URL = "../teacher_panel.html#qbuilder";
+      const TRUSTED_MESSAGE_ORIGIN = window.location.origin;
+      let saveFailureNotified = false;
 
       const pagesWrap = document.getElementById("pagesWrap");
       const fitStatus = document.getElementById("fitStatus");
@@ -3076,7 +3083,7 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
           no: state.questions.length + 1,
           text: "",
           options: ["", "", "", ""],
-          answer: "A",
+          answer: "",
           images: [],
           type: "normal", 
           statements: [],  
@@ -4429,7 +4436,9 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
             q.options?.[2] || "",
             q.options?.[3] || "",
           ],
-          answer: q.answer || "A",
+          answer: ["A", "B", "C", "D"].includes(q.answer)
+            ? q.answer
+            : "",
           images: Array.isArray(q.images)
             ? q.images.map((img) => ({
                 src: img?.src || "",
@@ -4567,7 +4576,15 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
           return true;
         } catch (err) {
           console.error(err);
-          setSaveStatus("Save failed. Your draft is still in memory.", "status-warning", true);
+          setSaveStatus(
+            "Save failed. Your draft is still in memory — download a backup from Export before closing this page.",
+            "status-warning",
+            true
+          );
+          if (!saveFailureNotified) {
+            saveFailureNotified = true;
+            console.warn("Question Builder draft could not be saved locally. Use Export → Backup draft.");
+          }
           if (showAlert) alert("Could not save.");
           return false;
         }
@@ -4593,6 +4610,60 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
           setSaveStatus("Saved draft exists but could not be loaded.", "status-warning", true);
           return false;
         }
+      }
+      function downloadDraftBackup() {
+        try {
+          const exported = {
+            format: "question-builder-backup",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            state,
+          };
+          const safeName =
+            (state.examTitle || "question-builder-draft")
+              .replace(/[\\/:*?\"<>|]+/g, " ")
+              .trim() || "question-builder-draft";
+          downloadBlob(
+            new Blob([JSON.stringify(exported, null, 2)], {
+              type: "application/json",
+            }),
+            `${safeName}.question-builder.json`
+          );
+          setSaveStatus("Draft backup downloaded.", "status-save", false);
+        } catch (err) {
+          console.error(err);
+          alert("Could not create the draft backup.");
+        }
+      }
+      function restoreDraftBackup(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            const nextState = parsed?.state || parsed;
+            if (!nextState || typeof nextState !== "object") {
+              throw new Error("Invalid backup file");
+            }
+            if (!confirm("Restore this backup? Your current editor state will be replaced.")) {
+              return;
+            }
+            applyImportedState(nextState);
+            saveData(false);
+            setSaveStatus("Draft backup restored.", "status-save", true);
+          } catch (err) {
+            console.error(err);
+            alert("This file is not a valid Question Builder backup.");
+          } finally {
+            event.target.value = "";
+          }
+        };
+        reader.onerror = () => {
+          event.target.value = "";
+          alert("Could not read the backup file.");
+        };
+        reader.readAsText(file);
       }
       function importIncomingBuilderState(rawState, silent = true) {
         try {
@@ -4645,10 +4716,13 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
         }
       }
       window.addEventListener("keydown", (event) => {
-        const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(
-          document.activeElement?.tagName
-        );
+        const activeElement = document.activeElement;
+        const isTyping =
+          ["INPUT", "TEXTAREA", "SELECT"].includes(activeElement?.tagName) ||
+          !!activeElement?.isContentEditable;
         if (!(event.ctrlKey || event.metaKey)) return;
+        // Let the browser handle undo/redo while a person is editing text.
+        if (isTyping) return;
         if (event.key.toLowerCase() === "z" && !event.shiftKey) {
           event.preventDefault();
           undoState();
@@ -5338,7 +5412,11 @@ function splitIntoQuestionBlocks(text) {
         document.body.appendChild(stage);
         return { stage, clone, width: size.width, height: size.height };
       }
-      async function svgPageToJpegBytes(pageEl, scale = 2) {
+      async function svgPageToJpegBytes(
+        pageEl,
+        scale = 2,
+        mimeType = "image/jpeg"
+      ) {
         if (document.fonts && document.fonts.ready) {
           try {
             await document.fonts.ready;
@@ -5398,7 +5476,10 @@ function splitIntoQuestionBlocks(text) {
               }
 
               try {
-                const dataUrl = canvas.toDataURL("image/jpeg", 1.0);
+                const dataUrl = canvas.toDataURL(
+                  mimeType,
+                  mimeType === "image/jpeg" ? 1.0 : undefined
+                );
                 const parts = dataUrl.split(",");
 
                 if (parts.length < 2) {
@@ -5407,7 +5488,7 @@ function splitIntoQuestionBlocks(text) {
                 }
 
                 const mimeMatch = parts[0].match(/data:(.*?);base64/);
-                const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+                const mime = mimeMatch ? mimeMatch[1] : mimeType;
                 const bytes = atob(parts[1]);
                 const arr = new Uint8Array(bytes.length);
 
@@ -5420,8 +5501,8 @@ function splitIntoQuestionBlocks(text) {
                 reject(err);
               }
             },
-            "image/jpeg",
-            1.0
+            mimeType,
+            mimeType === "image/jpeg" ? 1.0 : undefined
           );
         });
 
@@ -5644,7 +5725,35 @@ function splitIntoQuestionBlocks(text) {
         }
       }
       async function sharePDFDirect(btnEl) {
-        alert("For the correct layout and best quality, click the '↓ Direct PDF' button, use Save as PDF, and share that file.");
+        const btn = btnEl || document.querySelector('[onclick*="sharePDFDirect"]');
+        setButtonLoading(btn, true, "⏳ Preparing…");
+        try {
+          const blob = await generatePdfBlob();
+          const baseName =
+            (state.examTitle || "sheet").replace(/[\\/:*?\"<>|]+/g, " ").trim() ||
+            "sheet";
+          const file = new File([blob], `${baseName}.pdf`, {
+            type: "application/pdf",
+          });
+          const shareData = {
+            title: state.examTitle || "Question Builder PDF",
+            text: state.examTitle || "Question Builder PDF",
+            files: [file],
+          };
+          if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+            await navigator.share(shareData);
+            return;
+          }
+          await downloadBlob(blob, file.name);
+          alert("This browser does not support direct sharing, so the PDF was downloaded instead.");
+        } catch (err) {
+          if (err?.name !== "AbortError") {
+            console.error(err);
+            alert("Could not prepare the PDF for sharing.");
+          }
+        } finally {
+          setButtonLoading(btn, false);
+        }
       }
       async function downloadAsImagesZipLike(btnEl) {
         const btn = btnEl || document.querySelector('[onclick*="downloadAsImagesZipLike"]');
@@ -5659,14 +5768,14 @@ function splitIntoQuestionBlocks(text) {
             if (btn) btn.innerHTML = `⏳ ${i + 1}/${pages.length}`;
             let data;
             try {
-              data = await svgPageToJpegBytes(pages[i], 2);
+              data = await svgPageToJpegBytes(pages[i], 2, "image/png");
             } catch (err) {
               console.warn("2x render failed, retrying at 1.5x:", err);
-              data = await svgPageToJpegBytes(pages[i], 1.5);
+              data = await svgPageToJpegBytes(pages[i], 1.5, "image/png");
             }
             await downloadBlob(
-              new Blob([data.bytes], { type: "image/jpeg" }),
-              `page-${i + 1}.jpg`
+              new Blob([data.bytes], { type: "image/png" }),
+              `page-${i + 1}.png`
             );
             if (pages.length > 1) await new Promise(r => setTimeout(r, 600));
           }
@@ -5736,6 +5845,10 @@ function splitIntoQuestionBlocks(text) {
 
       window.addEventListener("message", async (event) => {
         if (!event.data || event.data.type !== "EXPORT_BUILDER_FILE") return;
+        if (event.origin !== TRUSTED_MESSAGE_ORIGIN) {
+          console.warn("Ignored Question Builder export request from an untrusted origin.");
+          return;
+        }
 
         try {
           if (event.data.builderState) {
@@ -5758,7 +5871,7 @@ function splitIntoQuestionBlocks(text) {
               ok: true,
               attachment,
             },
-            "*"
+            TRUSTED_MESSAGE_ORIGIN
           );
         } catch (err) {
           console.error(err);
@@ -5768,7 +5881,7 @@ function splitIntoQuestionBlocks(text) {
               ok: false,
               error: err instanceof Error ? err.message : String(err),
             },
-            "*"
+            TRUSTED_MESSAGE_ORIGIN
           );
         }
       });
@@ -5931,12 +6044,57 @@ function switchStep(n) {
       // ==========================================
       // ONLINE EXAM GENERATOR INTEGRATION CODE
       // ==========================================
-      
+      function plainQuestionText(value) {
+        return String(value || "")
+          .replace(/<[^>]*>/g, " ")
+          .replace(/&nbsp;/gi, " ")
+          .trim();
+      }
+
+      function getOnlineExamDurationMinutes() {
+        const raw = String(state.durationLine || "").trim();
+        if (!raw) return 30;
+        const match = toAsciiDigits(raw).match(/\d+(?:\.\d+)?/);
+        if (!match) return null;
+        const minutes = Number(match[0]);
+        return Number.isFinite(minutes) && minutes > 0 ? Math.ceil(minutes) : null;
+      }
+
+      function validateMcqsForOnlineExam(mcqs) {
+        const issues = [];
+        mcqs.forEach((q, index) => {
+          const label = `MCQ ${index + 1}`;
+          if (!plainQuestionText(q.text)) issues.push(`${label}: question text is missing.`);
+          const missingOptions = (q.options || [])
+            .map((option, optionIndex) =>
+              plainQuestionText(option) ? null : optionIndex + 1
+            )
+            .filter(Boolean);
+          if (missingOptions.length) {
+            issues.push(`${label}: option ${missingOptions.join(", ")} is missing.`);
+          }
+          if (!["A", "B", "C", "D"].includes(q.answer)) {
+            issues.push(`${label}: select the correct answer.`);
+          }
+        });
+        return issues;
+      }
+
 function generateOnlineExamHTML() {
   const mcqs = state.questions.filter(isMcqMeaningful);
   if (mcqs.length === 0) {
       alert("No MCQs! Add an MCQ first.");
       return;
+  }
+
+  const issues = validateMcqsForOnlineExam(mcqs);
+  const duration = getOnlineExamDurationMinutes();
+  if (duration === null) {
+    issues.unshift("Header Time must contain a valid number of minutes.");
+  }
+  if (issues.length) {
+    alert(`Online exam was not created:\n\n• ${issues.slice(0, 7).join("\n• ")}${issues.length > 7 ? `\n• …and ${issues.length - 7} more.` : ""}`);
+    return;
   }
 
   // ── Step 1: stimulusGroup map তৈরি করো ──
@@ -6007,12 +6165,17 @@ function generateOnlineExamHTML() {
   
   const draftExam = {
       title: state.examTitle || "Online Exam",
-      duration: state.durationLine ? parseInt(state.durationLine) || 30 : 30,
+      duration,
       questions: quizData
   };
-  
-  localStorage.setItem("draft_exam_data", JSON.stringify(draftExam));
-  showOnlineExamModal();
+
+  try {
+    localStorage.setItem("draft_exam_data", JSON.stringify(draftExam));
+    showOnlineExamModal();
+  } catch (err) {
+    console.error(err);
+    alert("Could not save the online exam draft. Download a Question Builder backup and try again.");
+  }
 }
 
 function showOnlineExamModal() {
@@ -6027,7 +6190,7 @@ function showOnlineExamModal() {
 function goToExamController() {
   if (window.parent !== window) {
     // Embedded as a tab inside Teacher Panel — notify parent via postMessage
-    window.parent.postMessage({ type: 'qb-ready' }, '*');
+    window.parent.postMessage({ type: 'qb-ready' }, TRUSTED_MESSAGE_ORIGIN);
     // Close the modal
     const modal = document.getElementById("onlineExamModal");
     if (modal) modal.style.display = "none";
