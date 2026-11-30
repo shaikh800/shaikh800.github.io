@@ -1364,7 +1364,11 @@
     async function driveListFolder(folderId) {
       const token = await getResearchDriveToken(false);
       const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
-      const fields = encodeURIComponent('files(id,name,mimeType,webViewLink,webContentLink,thumbnailLink,modifiedTime,size)');
+      // Only request webContentLink (download URL) if this user is allowed to download.
+      const _myEmail = ((gateIdentity() || {}).email || '').toLowerCase();
+      const _myRecord = members.find(m => (m.email || '').toLowerCase() === _myEmail);
+      const _canDownload = (role === 'admin') || (_myRecord && _myRecord.download !== false);
+      const fields = encodeURIComponent(`files(id,name,mimeType,webViewLink,${_canDownload ? 'webContentLink,' : ''}thumbnailLink,modifiedTime,size)`);
       const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=folder,name&pageSize=200`;
       const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
       const data = await res.json();
@@ -1435,6 +1439,10 @@
         files = sortDriveList(files, driveSortMode);
         const fmtDate = t => t ? new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
         const isAdminView = (role === 'admin');
+        // Respect the per-member download toggle set in the admin panel.
+        const _dlEmail = ((gateIdentity() || {}).email || '').toLowerCase();
+        const _dlRecord = members.find(m => (m.email || '').toLowerCase() === _dlEmail);
+        const canDownload = isAdminView || (_dlRecord && _dlRecord.download !== false);
         const folderRows = folders.map(f => `
           <article class="drive-folder-card" onclick="openSubfolder('${f.id}', ${esc(JSON.stringify(f.name))})" role="button" tabindex="0" aria-label="Open ${esc(f.name)} folder">
             <div class="drive-folder-glyph" aria-hidden="true"><i class="fas fa-folder"></i></div>
@@ -1463,7 +1471,7 @@
               <span class="drive-file-type"><i class="fas ${fileIconClass(f.mimeType)}"></i> ${type}</span>
               <span class="drive-file-actions">
                 ${f.webViewLink ? `<a class="icon-action" title="Preview" href="${f.webViewLink}" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>` : ''}
-                ${f.webContentLink ? `<a class="icon-action" title="Download" href="${f.webContentLink}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
+                ${canDownload && f.webContentLink ? `<a class="icon-action" title="Download" href="${f.webContentLink}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
                 <button class="icon-action" title="Copy share link" onclick="driveShareItem('${f.id}',false)"><i class="fas fa-share-nodes"></i></button>
                 ${isAdminView ? driveAdminActions(f.id, f.name, false) : ''}
               </span>
