@@ -590,7 +590,7 @@
               <input type="range" id="thumb-zoom" min="1" max="2.5" step="0.05" value="1" aria-label="Thumbnail zoom">
               <span class="thumb-zoom-value" id="thumb-zoom-value">100%</span>
             </div>
-            <p class="thumb-adjust-hint">Drag the preview to move the image. Changes are saved with this project.</p>
+            <p class="thumb-adjust-hint">Drag or use arrows to move. Zoom increases automatically to keep the thumbnail filled.</p>
           </div>
         </div>
       </div>
@@ -1040,16 +1040,17 @@
     function normalizeThumbAdjust(value) {
       const source = value && typeof value === 'object' ? value : {};
       const adjust = {
-        zoom: clampThumbNumber(source.zoom, 1, 2.5, 1),
         x: clampThumbNumber(source.x, -50, 50, 0),
         y: clampThumbNumber(source.y, -50, 50, 0),
         rotate: Math.round(clampThumbNumber(source.rotate, -180, 180, 0)),
         flipX: source.flipX === true,
         flipY: source.flipY === true
       };
-      // A portrait rotation needs a larger crop to avoid blank bands. Moving
-      // also needs a little extra image beyond the crop edge.
-      if (Math.abs(adjust.rotate) % 180 !== 0) adjust.zoom = Math.max(adjust.zoom, 1.78);
+      // Keep the whole crop covered. The further the image is moved, the more
+      // we zoom automatically, so position never gets silently clipped.
+      const rotationZoom = Math.abs(adjust.rotate) % 180 !== 0 ? 1.78 : 1;
+      const movementZoom = 1 + Math.max(Math.abs(adjust.x), Math.abs(adjust.y)) / 45;
+      adjust.zoom = clampThumbNumber(source.zoom, Math.max(rotationZoom, movementZoom), 2.5, Math.max(rotationZoom, movementZoom));
       const moveLimit = Math.max(0, (adjust.zoom - 1) * 45);
       adjust.x = clampThumbNumber(adjust.x, -moveLimit, moveLimit, 0);
       adjust.y = clampThumbNumber(adjust.y, -moveLimit, moveLimit, 0);
@@ -1084,16 +1085,16 @@
     document.getElementById('thumb-adjustments').addEventListener('click', e => {
       const button = e.target.closest('[data-thumb-action]');
       if (!button) return;
-      const step = 5;
+      const step = 10;
       switch (button.dataset.thumbAction) {
         case 'rotate-left': activeThumbAdjust.rotate = Math.max(-180, activeThumbAdjust.rotate - 90); break;
         case 'rotate-right': activeThumbAdjust.rotate = Math.min(180, activeThumbAdjust.rotate + 90); break;
         case 'flip-x': activeThumbAdjust.flipX = !activeThumbAdjust.flipX; break;
         case 'flip-y': activeThumbAdjust.flipY = !activeThumbAdjust.flipY; break;
-        case 'up': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.y -= step; break;
-        case 'down': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.y += step; break;
-        case 'left': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.x -= step; break;
-        case 'right': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.x += step; break;
+        case 'up': activeThumbAdjust.y -= step; break;
+        case 'down': activeThumbAdjust.y += step; break;
+        case 'left': activeThumbAdjust.x -= step; break;
+        case 'right': activeThumbAdjust.x += step; break;
       }
       if (Math.abs(activeThumbAdjust.rotate) % 180 !== 0) activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.78);
       setActiveThumbAdjust(activeThumbAdjust);
@@ -1108,8 +1109,6 @@
       let dragStart = null;
       previewImage.addEventListener('pointerdown', e => {
         if (!previewImage.src) return;
-        activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15);
-        setActiveThumbAdjust(activeThumbAdjust);
         dragStart = { pointerX: e.clientX, pointerY: e.clientY, x: activeThumbAdjust.x, y: activeThumbAdjust.y };
         previewImage.classList.add('dragging');
         previewImage.setPointerCapture(e.pointerId);
