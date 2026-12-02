@@ -617,7 +617,7 @@
         <div class="r-toolbar">
           <div>
             <h2>Research Resources</h2>
-            <p>Open shared folders and files in Google Drive, where your approved-account access is enforced.</p>
+            <p>Browse shared folders and files here. Only approved Research members can view them.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
             <button class="btn secondary sm admin-only" type="button" onclick="openResearchDriveSharing()"><i class="fas fa-folder-plus"></i> Manage in Drive</button>
@@ -629,7 +629,7 @@
         <div id="driveEmpty" class="drive-empty">
           <i class="fab fa-google-drive"></i>
           <p id="driveEmptyText">No Drive folder connected yet — check back soon.</p>
-          <button type="button" class="btn primary sm" id="connectResearchDriveBtn" onclick="connectResearchDrive()" style="display:none;"><i class="fab fa-google-drive"></i> Open Research Drive</button>
+          <button type="button" class="btn primary sm" id="connectResearchDriveBtn" onclick="connectResearchDrive()" style="display:none;"><i class="fas fa-folder-open"></i> Open research files</button>
           <p class="drive-empty-admin admin-only-inline">Go to <b>Drive &amp; Access</b> to connect one.</p>
         </div>
 
@@ -1322,8 +1322,11 @@
       });
     }
     function hasResearchDriveAccess() {
-      if (role === 'admin') return !!(_adminDriveToken && Date.now() < _adminDriveTokenExpiry - 5000);
-      return !!(_researchDriveToken && Date.now() < _researchDriveTokenExpiry - 5000);
+      if (role === 'admin') return true;
+      try {
+        return !!sessionStorage.getItem('research_google_credential_v1') &&
+          Date.now() < Number(sessionStorage.getItem('research_google_credential_expiry_v1') || '0');
+      } catch (e) { return false; }
     }
     async function getResearchDriveToken(interactive = false) {
       if (role === 'admin') return getAdminDriveToken();
@@ -1348,21 +1351,24 @@
       });
     }
     async function connectResearchDrive() {
-      openResearchDriveSharing();
+      renderDriveBrowser();
     }
     async function driveListFolder(folderId) {
-      const token = await getResearchDriveToken(false);
-      const q = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
-      // Only request webContentLink (download URL) if this user is allowed to download.
-      const _myEmail = ((gateIdentity() || {}).email || '').toLowerCase();
-      const _myRecord = members.find(m => (m.email || '').toLowerCase() === _myEmail);
-      const _canDownload = (role === 'admin') || (_myRecord && _myRecord.download !== false);
-      const fields = encodeURIComponent(`files(id,name,mimeType,webViewLink,${_canDownload ? 'webContentLink,' : ''}thumbnailLink,modifiedTime,size)`);
-      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=${fields}&orderBy=folder,name&pageSize=200`;
-      const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error.message || 'drive-error');
-      return data.files || [];
+      const credential = sessionStorage.getItem('research_google_credential_v1') || '';
+      if (role !== 'admin' && !credential) throw new Error('drive-login-required');
+      const result = await geminiLiveRequest('researchDriveList', { googleToken: credential, folderId });
+      if (!result.ok) throw new Error(result.reason || 'drive-error');
+      return result.files || [];
+    }
+    function openResearchFilePreview(id, name) {
+      const modal = document.getElementById('modalResearchPreview');
+      document.getElementById('researchPreviewTitle').textContent = name || 'File preview';
+      document.getElementById('researchPreviewFrame').src = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
+      openModal('modalResearchPreview');
+    }
+    function closeResearchFilePreview() {
+      document.getElementById('researchPreviewFrame').src = 'about:blank';
+      closeModal('modalResearchPreview');
     }
     function renderBreadcrumb() {
       const bc = document.getElementById('breadcrumb');
@@ -1411,19 +1417,6 @@
       </details>`;
     }
     async function loadCurrentFolder() {
-      // Drive's own sharing screen is the security boundary. Keeping the file
-      // browser there avoids an unverified OAuth popup on the public website.
-      const direct = document.getElementById('driveOpenLink');
-      if (driveId) {
-        direct.href = `https://drive.google.com/drive/folders/${driveId}`;
-        direct.style.display = '';
-        document.getElementById('driveEmpty').style.display = 'block';
-        document.getElementById('driveBrowser').style.display = 'none';
-        document.getElementById('driveEmptyText').textContent = 'Research files open securely in Google Drive. Sign in there with your approved account.';
-        const connect = document.getElementById('connectResearchDriveBtn');
-        if (connect) connect.style.display = '';
-        return;
-      }
       renderBreadcrumb();
       const current = folderStack[folderStack.length - 1];
       const openLink = document.getElementById('driveOpenLink');
@@ -1460,9 +1453,8 @@
           </article>`).join('');
         const fileRows = files.map(f => {
           const type = (f.mimeType || '').includes('pdf') ? 'PDF' : ((f.mimeType || '').includes('image') ? 'Image' : 'File');
-          const thumb = f.thumbnailLink
-            ? `<img src="${esc(f.thumbnailLink)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.querySelector('.file-fallback').style.display='block'">`
-            : '';
+          const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(f.id)}`;
+          const thumb = '';
           return `<article class="drive-file-card" data-drive-file-id="${esc(f.id)}">
             <div class="drive-file-thumb">${thumb}<i class="fas ${fileIconClass(f.mimeType)} file-fallback"${thumb ? ' style="display:none"' : ''}></i></div>
             <div class="drive-file-body">
@@ -1472,8 +1464,8 @@
             <div class="drive-file-footer">
               <span class="drive-file-type"><i class="fas ${fileIconClass(f.mimeType)}"></i> ${type}</span>
               <span class="drive-file-actions">
-                ${f.webViewLink ? `<a class="icon-action" title="Preview" href="${f.webViewLink}" target="_blank" rel="noopener"><i class="fas fa-eye"></i></a>` : ''}
-                ${canDownload && f.webContentLink ? `<a class="icon-action" title="Download" href="${f.webContentLink}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
+                <button class="icon-action" title="Preview" onclick="openResearchFilePreview('${esc(f.id)}',${esc(JSON.stringify(f.name))})"><i class="fas fa-eye"></i></button>
+                ${canDownload ? `<a class="icon-action" title="Download" href="${downloadUrl}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
                 <button class="icon-action" title="Copy share link" onclick="driveShareItem('${f.id}',false)"><i class="fas fa-share-nodes"></i></button>
                 ${isAdminView ? driveAdminActions(f.id, f.name, false) : ''}
               </span>
@@ -1493,9 +1485,16 @@
       } catch (e) {
         document.getElementById('driveLoading').style.display = 'none';
         document.getElementById('driveFolderEmpty').style.display = 'block';
-        document.getElementById('driveFolderEmpty').textContent = e.message === 'drive-login-required'
-          ? 'Verify your approved Google account to view these private files.'
-          : "Couldn't load this private folder. Ask the admin to confirm your Drive access.";
+        const emptyText = document.getElementById('driveFolderEmpty');
+        if (e.message === 'drive-login-required') {
+          emptyText.textContent = 'Verify your approved Google account to view these private files.';
+        } else if (e.message === 'research-drive-not-configured') {
+          emptyText.textContent = 'The secure Research file browser is being connected. Please try again shortly.';
+        } else if (e.message === 'not-approved-research-member') {
+          emptyText.textContent = 'This Google account is not approved to view Research files.';
+        } else {
+          emptyText.textContent = "Couldn't load this private folder. Ask the admin to confirm your Drive access.";
+        }
       }
     }
     function renderDriveBrowser() {
@@ -1509,16 +1508,10 @@
         document.getElementById('driveEmptyText').textContent = 'No Drive folder connected yet — check back soon.';
         return;
       }
-      empty.style.display = 'block'; browser.style.display = 'none';
-      if (connect) connect.style.display = '';
-      document.getElementById('driveEmptyText').textContent = 'Research files open securely in Google Drive. Sign in there with your approved account.';
-      openLink.href = `https://drive.google.com/drive/folders/${driveId}`;
-      openLink.style.display = '';
-      return;
       if (!hasResearchDriveAccess()) {
         empty.style.display = 'block'; browser.style.display = 'none'; openLink.style.display = 'none';
         if (connect) connect.style.display = '';
-        document.getElementById('driveEmptyText').textContent = 'This private Drive requires a quick verification with your approved Google account.';
+        document.getElementById('driveEmptyText').textContent = 'Sign in to Research with your approved Google account to view these private files.';
         return;
       }
       empty.style.display = 'none'; browser.style.display = 'block';
@@ -3228,6 +3221,13 @@ Content-Type: ${file.type || 'application/octet-stream'}
     }
     boot();
   </script>
+
+  <div class="modal-overlay" id="modalResearchPreview">
+    <div class="modal-box" style="max-width:1080px;width:min(1080px,96vw);height:min(760px,88vh);display:flex;flex-direction:column;">
+      <div class="modal-head"><h3 id="researchPreviewTitle">File preview</h3><button class="modal-close" onclick="closeResearchFilePreview()" aria-label="Close preview"><i class="fas fa-times"></i></button></div>
+      <div style="flex:1;min-height:0;background:#1f2937;"><iframe id="researchPreviewFrame" title="Research file preview" style="display:block;width:100%;height:100%;border:0;"></iframe></div>
+    </div>
+  </div>
 
   <!-- Add notice modal -->
   <div class="modal-overlay" id="modalNotice">

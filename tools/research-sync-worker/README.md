@@ -78,6 +78,27 @@ the Drive tree every five minutes. Additions, moves and deletes from the site
 are applied to Drive immediately, while Drive-originated changes appear on the
 site on the next check.
 
+## Private Research Files in the site
+
+Research Files can appear inside `mdshaikh.me` without triggering the
+unverified Google Drive OAuth popup. Reuse the same service account above:
+
+1. Share the **Research Papers** root folder with the service-account email as
+   **Viewer** (or **Editor** if the worker will later manage files).
+2. Add its folder ID as a Worker secret:
+   ```
+   npx wrangler secret put RESEARCH_DRIVE_ROOT_FOLDER_ID
+   ```
+3. Redeploy the Worker:
+   ```
+   npx wrangler deploy
+   ```
+
+The Worker lists only folders and files below this root, and checks each
+visitor's Google identity against the approved Research member list before
+returning anything. Drive itself remains `Restricted`; direct file access is
+still enforced by Google Drive.
+
 ## Admin saves without a GitHub token (adminRead / adminWrite)
 
 The same Worker also lets the **logged-in admin** save Civil resources, notices,

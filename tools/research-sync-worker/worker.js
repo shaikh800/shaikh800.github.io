@@ -295,6 +295,41 @@ async function handleResearchVerify(payload, env, origin) {
   return json({ ok: true, email }, 200, origin);
 }
 
+// Research Files are listed through this Worker, not the visitor's Drive OAuth
+// grant. The service account is shared only with the Research root folder and
+// every request must carry a Google identity token for an approved member.
+async function isApprovedResearchMember(payload, env) {
+  const latest = await ghFetchFile(env.GITHUB_TOKEN, GITHUB_FILE);
+  const adminTokens = Array.isArray(payload.adminTokens) ? payload.adminTokens.filter(Boolean) : [];
+  if (adminTokens.length && await verifyAdmin(env, adminTokens)) return { admin: true, email: '' };
+  const email = await googleEmailForToken(payload.googleToken);
+  if (!canAccessResearch(latest.content, email)) throw new Error('not-approved-research-member');
+  return { admin: false, email };
+}
+async function isResearchDescendant(env, folderId) {
+  const rootId = String(env.RESEARCH_DRIVE_ROOT_FOLDER_ID || '');
+  let current = String(folderId || rootId);
+  if (!rootId || !current) return false;
+  for (let hops = 0; hops < 20; hops += 1) {
+    if (current === rootId) return true;
+    const meta = await driveRequest(env, 'GET', `/files/${encodeURIComponent(current)}?fields=parents`);
+    current = (meta.parents || [])[0] || '';
+    if (!current) return false;
+  }
+  return false;
+}
+async function handleResearchDriveList(payload, env, origin) {
+  await isApprovedResearchMember(payload, env);
+  const rootId = String(env.RESEARCH_DRIVE_ROOT_FOLDER_ID || '');
+  if (!rootId) return json({ ok: false, error: 'research-drive-not-configured' }, 503, origin);
+  const folderId = String(payload.folderId || rootId);
+  if (!(await isResearchDescendant(env, folderId))) return json({ ok: false, error: 'research-folder-not-allowed' }, 403, origin);
+  const query = encodeURIComponent(`'${folderId}' in parents and trashed=false`);
+  const fields = encodeURIComponent('files(id,name,mimeType,modifiedTime,size)');
+  const data = await driveRequest(env, 'GET', `/files?q=${query}&fields=${fields}&orderBy=folder,name&pageSize=200`);
+  return json({ ok: true, rootId, folderId, files: data.files || [] }, 200, origin);
+}
+
 function applyAction(data, action, payload) {
   data.members = data.members || [];
   data.uploads = data.uploads || [];
@@ -462,7 +497,7 @@ function pemBytes(pem) {
 }
 async function getDriveAccessToken(env) {
   if (driveAccessToken && Date.now() < driveAccessTokenExpiry) return driveAccessToken;
-  if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || !env.DRIVE_ROOT_FOLDER_ID) throw new Error('drive-not-configured');
+  if (!env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY || (!env.DRIVE_ROOT_FOLDER_ID && !env.RESEARCH_DRIVE_ROOT_FOLDER_ID)) throw new Error('drive-not-configured');
   const now = Math.floor(Date.now() / 1000);
   const unsigned = `${b64url({ alg: 'RS256', typ: 'JWT' })}.${b64url({ iss: env.GOOGLE_SERVICE_ACCOUNT_EMAIL, scope: DRIVE_SCOPE, aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3500 })}`;
   const key = await crypto.subtle.importKey('pkcs8', pemBytes(env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
@@ -707,6 +742,7 @@ export default {
       if (action === 'driveDelete' || action === 'driveDeleteBatch' || action === 'driveMove' || action === 'driveBootstrap' || action === 'driveSyncNow' || action === 'driveMakeCivilPublic') return await handleDriveAction(action, payload, env, origin);
       if (action === 'geminiRead' || action === 'geminiUpdate') return await handleGemini(action, payload, env, origin);
       if (action === 'researchVerify') return await handleResearchVerify(payload, env, origin);
+      if (action === 'researchDriveList') return await handleResearchDriveList(payload, env, origin);
       const { content, sha } = await ghFetchFile(env.GITHUB_TOKEN);
       const updated = applyAction(content, action, payload);
       updated.updated = new Date().toISOString();
