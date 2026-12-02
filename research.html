@@ -443,7 +443,7 @@
 
       <div class="gate-pw-step open" id="gateMemberForm">
         <div class="gate-err" id="memberFormErr"></div>
-        <button class="btn primary" style="width:100%;justify-content:center;" id="memberFormBtn"><i class="fab fa-google"></i> Continue with Google</button>
+        <div id="gateGoogleStartButton" style="display:flex;justify-content:center;min-height:40px;"><button class="btn primary" type="button" onclick="renderResearchGateButton()" style="width:100%;justify-content:center;"><i class="fab fa-google"></i> Continue with Google</button></div>
         <p style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5;">Use your approved Google account. New accounts can request access after one sign-in.</p>
       </div>
 
@@ -2110,16 +2110,18 @@
       // select the same Google account a second time.
       await unlockGeminiDashboard();
     }
-    async function submitMemberForm() {
-      const errEl = document.getElementById('memberFormErr');
-      errEl.textContent = '';
-      showGateChecking('Loading Google sign-in…');
+    async function renderResearchGateButton() {
+      const host = document.getElementById('gateGoogleStartButton');
+      if (!host) return;
+      host.innerHTML = '<i class="fas fa-circle-notch fa-spin" style="color:var(--muted);margin:10px 0;"></i>';
       const ready = await waitForGoogleIdentity();
-      if (!ready) { showGateDenied("Google sign-in didn't load. Check your connection and try again."); return; }
-      document.getElementById('gateCheckingText').textContent = 'Choose your Google account';
-      const ok = renderGoogleIdentityButton('gateGoogleButton', '', completeResearchSignIn);
-      if (ok) document.getElementById('gateChecking').classList.add('choose-account');
-      else showGateDenied("Google sign-in didn't load. Check your connection and try again.");
+      if (!ready) {
+        host.innerHTML = '<button class="btn primary" type="button" onclick="renderResearchGateButton()" style="width:100%;justify-content:center;"><i class="fab fa-google"></i> Continue with Google</button>';
+        return;
+      }
+      if (!renderGoogleIdentityButton('gateGoogleStartButton', '', completeResearchSignIn)) {
+        host.innerHTML = '<button class="btn primary" type="button" onclick="renderResearchGateButton()" style="width:100%;justify-content:center;"><i class="fab fa-google"></i> Continue with Google</button>';
+      }
     }
     async function trySilentReauth() {
       // Nothing to silently refresh until Drive consent has actually been granted once
@@ -3081,6 +3083,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
       document.getElementById('gateChecking').classList.remove('show');
       document.getElementById('gateDenied').classList.remove('show');
       document.getElementById('memberFormErr').textContent = '';
+      renderResearchGateButton();
     }
     function showGateChecking(msg) {
       document.getElementById('gateMemberForm').classList.remove('open');
@@ -3097,7 +3100,6 @@ Content-Type: ${file.type || 'application/octet-stream'}
       document.getElementById('gateDeniedText').innerHTML = msg;
     }
     document.getElementById('gateDeniedBackBtn').addEventListener('click', showGateOptions);
-    document.getElementById('memberFormBtn').addEventListener('click', submitMemberForm);
 
     /* ── Admin mode — shared, server-checked session (assets/site-auth.js).
        Logging in/out happens on admin_panel.html (linked from the footer);
@@ -3163,7 +3165,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
       const chip = document.getElementById('pendingChip');
       chip.innerHTML = `${gateIdentity().picture ? `<img src="${esc(gateIdentity().picture)}" alt="${esc(gateIdentity().name || 'Google account')}" onerror="this.style.display='none'">` : ''}
         <div><div class="tu-name">${esc(gateIdentity().name)}</div><div class="tu-email">${esc(gateIdentity().email)}</div></div>`;
-      // The request is already queued automatically (see submitMemberForm ->
+      // The request is already queued automatically (after Google sign-in ->
       // addPendingRequest -> syncChange) and shows up for the admin under
       // Drive & Access with a one-click Approve/Reject -- no email required.
       // The link above is only a manual fallback for the rare case the
