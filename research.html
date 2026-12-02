@@ -617,11 +617,11 @@
         <div class="r-toolbar">
           <div>
             <h2>Research Resources</h2>
-            <p>Browse shared team folders and files in the same resource view used across the site.</p>
+            <p>Open shared folders and files in Google Drive, where your approved-account access is enforced.</p>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
-            <button class="btn secondary sm admin-only" type="button" onclick="driveCreateNewFolder()"><i class="fas fa-folder-plus"></i> New Folder</button>
-            <button class="btn primary sm admin-only" type="button" onclick="goToTab('uploads')"><i class="fas fa-upload"></i> Upload files</button>
+            <button class="btn secondary sm admin-only" type="button" onclick="openResearchDriveSharing()"><i class="fas fa-folder-plus"></i> Manage in Drive</button>
+            <button class="btn primary sm admin-only" type="button" onclick="openResearchDriveSharing()"><i class="fas fa-upload"></i> Upload in Drive</button>
             <a class="btn secondary sm" id="driveOpenLink" target="_blank" rel="noopener" style="display:none;"><i class="fas fa-up-right-from-square"></i> Open in Drive</a>
           </div>
         </div>
@@ -629,7 +629,7 @@
         <div id="driveEmpty" class="drive-empty">
           <i class="fab fa-google-drive"></i>
           <p id="driveEmptyText">No Drive folder connected yet — check back soon.</p>
-          <button type="button" class="btn primary sm" id="connectResearchDriveBtn" onclick="connectResearchDrive()" style="display:none;"><i class="fab fa-google"></i> Verify Drive access</button>
+          <button type="button" class="btn primary sm" id="connectResearchDriveBtn" onclick="connectResearchDrive()" style="display:none;"><i class="fab fa-google-drive"></i> Open Research Drive</button>
           <p class="drive-empty-admin admin-only-inline">Go to <b>Drive &amp; Access</b> to connect one.</p>
         </div>
 
@@ -1348,19 +1348,7 @@
       });
     }
     async function connectResearchDrive() {
-      const button = document.getElementById('connectResearchDriveBtn');
-      if (button) { button.disabled = true; button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Verifying…'; }
-      try {
-        await getResearchDriveToken(true);
-        renderDriveBrowser();
-      } catch (error) {
-        const msg = error.message === 'wrong-drive-account'
-          ? 'Use the same approved Google account you used to sign in to Research.'
-          : 'Drive access was not verified. Try again with your approved Google account.';
-        toast(msg, 'error', 4200);
-      } finally {
-        if (button) { button.disabled = false; button.innerHTML = '<i class="fab fa-google"></i> Verify Drive access'; }
-      }
+      openResearchDriveSharing();
     }
     async function driveListFolder(folderId) {
       const token = await getResearchDriveToken(false);
@@ -1423,6 +1411,19 @@
       </details>`;
     }
     async function loadCurrentFolder() {
+      // Drive's own sharing screen is the security boundary. Keeping the file
+      // browser there avoids an unverified OAuth popup on the public website.
+      const direct = document.getElementById('driveOpenLink');
+      if (driveId) {
+        direct.href = `https://drive.google.com/drive/folders/${driveId}`;
+        direct.style.display = '';
+        document.getElementById('driveEmpty').style.display = 'block';
+        document.getElementById('driveBrowser').style.display = 'none';
+        document.getElementById('driveEmptyText').textContent = 'Research files open securely in Google Drive. Sign in there with your approved account.';
+        const connect = document.getElementById('connectResearchDriveBtn');
+        if (connect) connect.style.display = '';
+        return;
+      }
       renderBreadcrumb();
       const current = folderStack[folderStack.length - 1];
       const openLink = document.getElementById('driveOpenLink');
@@ -1508,6 +1509,12 @@
         document.getElementById('driveEmptyText').textContent = 'No Drive folder connected yet — check back soon.';
         return;
       }
+      empty.style.display = 'block'; browser.style.display = 'none';
+      if (connect) connect.style.display = '';
+      document.getElementById('driveEmptyText').textContent = 'Research files open securely in Google Drive. Sign in there with your approved account.';
+      openLink.href = `https://drive.google.com/drive/folders/${driveId}`;
+      openLink.style.display = '';
+      return;
       if (!hasResearchDriveAccess()) {
         empty.style.display = 'block'; browser.style.display = 'none'; openLink.style.display = 'none';
         if (connect) connect.style.display = '';
