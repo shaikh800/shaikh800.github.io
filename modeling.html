@@ -257,6 +257,9 @@
       font:700 13px/1 inherit;
     }
     .thumb-adjust-btn:hover, .thumb-adjust-btn.active { border-color:var(--blue); color:var(--blue); background:rgba(23,22,15,0.05); }
+    .thumb-image-actions { display:flex; gap:7px; margin-top:10px; }
+    .thumb-image-actions .thumb-adjust-btn { flex:1; }
+    .thumb-adjust-btn.danger:hover { border-color:#c73e3e; color:#b82d2d; background:#fff4f3; }
     .thumb-zoom-row { display:flex; align-items:center; gap:10px; margin-top:12px; }
     .thumb-zoom-row label { margin:0; white-space:nowrap; font-size:12px; }
     .thumb-zoom-row input { flex:1; padding:0; accent-color:var(--blue); }
@@ -578,9 +581,13 @@
               <button type="button" class="thumb-adjust-btn" data-thumb-action="right" title="Move right" aria-label="Move right"><i class="fas fa-arrow-right"></i></button>
               <button type="button" class="thumb-adjust-btn" data-thumb-action="down" title="Move down" aria-label="Move down"><i class="fas fa-arrow-down"></i></button>
             </div>
+            <div class="thumb-image-actions">
+              <button type="button" class="thumb-adjust-btn" id="thumb-replace"><i class="fas fa-image"></i> Replace image</button>
+              <button type="button" class="thumb-adjust-btn danger" id="thumb-remove"><i class="fas fa-trash"></i> Remove image</button>
+            </div>
             <div class="thumb-zoom-row">
               <label for="thumb-zoom">Zoom</label>
-              <input type="range" id="thumb-zoom" min="0.75" max="2.5" step="0.05" value="1" aria-label="Thumbnail zoom">
+              <input type="range" id="thumb-zoom" min="1" max="2.5" step="0.05" value="1" aria-label="Thumbnail zoom">
               <span class="thumb-zoom-value" id="thumb-zoom-value">100%</span>
             </div>
             <p class="thumb-adjust-hint">Drag the preview to move the image. Changes are saved with this project.</p>
@@ -1022,6 +1029,7 @@
 
     /* ── THUMBNAIL SOURCE & ADJUSTMENTS ── */
     let pendingThumb = null; // { dataUrl }
+    let removeThumbnail = false;
     const defaultThumbAdjust = () => ({ zoom: 1, x: 0, y: 0, rotate: 0, flipX: false, flipY: false });
     let activeThumbAdjust = defaultThumbAdjust();
 
@@ -1031,14 +1039,21 @@
     }
     function normalizeThumbAdjust(value) {
       const source = value && typeof value === 'object' ? value : {};
-      return {
-        zoom: clampThumbNumber(source.zoom, 0.75, 2.5, 1),
+      const adjust = {
+        zoom: clampThumbNumber(source.zoom, 1, 2.5, 1),
         x: clampThumbNumber(source.x, -50, 50, 0),
         y: clampThumbNumber(source.y, -50, 50, 0),
         rotate: Math.round(clampThumbNumber(source.rotate, -180, 180, 0)),
         flipX: source.flipX === true,
         flipY: source.flipY === true
       };
+      // A portrait rotation needs a larger crop to avoid blank bands. Moving
+      // also needs a little extra image beyond the crop edge.
+      if (Math.abs(adjust.rotate) % 180 !== 0) adjust.zoom = Math.max(adjust.zoom, 1.78);
+      const moveLimit = Math.max(0, (adjust.zoom - 1) * 45);
+      adjust.x = clampThumbNumber(adjust.x, -moveLimit, moveLimit, 0);
+      adjust.y = clampThumbNumber(adjust.y, -moveLimit, moveLimit, 0);
+      return adjust;
     }
     function getThumbTransform(value) {
       const adjust = normalizeThumbAdjust(value);
@@ -1075,11 +1090,12 @@
         case 'rotate-right': activeThumbAdjust.rotate = Math.min(180, activeThumbAdjust.rotate + 90); break;
         case 'flip-x': activeThumbAdjust.flipX = !activeThumbAdjust.flipX; break;
         case 'flip-y': activeThumbAdjust.flipY = !activeThumbAdjust.flipY; break;
-        case 'up': activeThumbAdjust.y -= step; break;
-        case 'down': activeThumbAdjust.y += step; break;
-        case 'left': activeThumbAdjust.x -= step; break;
-        case 'right': activeThumbAdjust.x += step; break;
+        case 'up': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.y -= step; break;
+        case 'down': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.y += step; break;
+        case 'left': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.x -= step; break;
+        case 'right': activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15); activeThumbAdjust.x += step; break;
       }
+      if (Math.abs(activeThumbAdjust.rotate) % 180 !== 0) activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.78);
       setActiveThumbAdjust(activeThumbAdjust);
     });
     document.getElementById('thumb-adjust-reset').addEventListener('click', () => setActiveThumbAdjust(defaultThumbAdjust()));
@@ -1092,6 +1108,8 @@
       let dragStart = null;
       previewImage.addEventListener('pointerdown', e => {
         if (!previewImage.src) return;
+        activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.15);
+        setActiveThumbAdjust(activeThumbAdjust);
         dragStart = { pointerX: e.clientX, pointerY: e.clientY, x: activeThumbAdjust.x, y: activeThumbAdjust.y };
         previewImage.classList.add('dragging');
         previewImage.setPointerCapture(e.pointerId);
@@ -1127,6 +1145,8 @@
       // Compress before showing/saving
       compressImage(f, 600, (compressedDataUrl) => {
         pendingThumb = compressedDataUrl;
+        removeThumbnail = false;
+        setActiveThumbAdjust(defaultThumbAdjust());
         showThumbPreview(pendingThumb);
         document.getElementById('w-img-url').value = '';
       });
@@ -1136,12 +1156,28 @@
     document.getElementById('w-img-url').addEventListener('input', function() {
       const v = this.value.trim();
       if (v) {
+        setActiveThumbAdjust(defaultThumbAdjust());
         showThumbPreview(v);
         pendingThumb = null;
+        removeThumbnail = false;
       } else {
         document.getElementById('thumb-preview').classList.remove('show');
         document.getElementById('thumb-adjustments').classList.remove('show');
       }
+    });
+    document.getElementById('thumb-replace').addEventListener('click', () => {
+      document.querySelector('#thumb-src-tabs [data-panel="thumb-upload-panel"]').click();
+      thumbFile.click();
+    });
+    document.getElementById('thumb-remove').addEventListener('click', () => {
+      pendingThumb = null;
+      removeThumbnail = true;
+      document.getElementById('w-img-url').value = '';
+      thumbFile.value = '';
+      document.getElementById('thumb-preview-img').src = '';
+      document.getElementById('thumb-preview').classList.remove('show');
+      document.getElementById('thumb-adjustments').classList.remove('show');
+      setActiveThumbAdjust(defaultThumbAdjust());
     });
 
     /* ── PROJECT FILE SOURCE TABS (own tab group — never toggles the thumbnail tabs above) ── */
@@ -1235,6 +1271,7 @@
       document.getElementById('thumb-preview-img').src = '';
       document.getElementById('thumb-adjustments').classList.remove('show');
       pendingThumb = null;
+      removeThumbnail = false;
       setActiveThumbAdjust(defaultThumbAdjust());
       // reset to URL tab
       document.querySelectorAll('.src-tab').forEach((t,i) => t.classList.toggle('active', i===0));
@@ -1308,7 +1345,9 @@
       const id = editId || uid();
       let imgSrc = '', img = '';
 
-      if (useUpload && pendingThumb) {
+      if (removeThumbnail) {
+        if (editId && loadWorks().find(w => w.id === editId)?.imgSrc === 'idb') await delThumb(editId);
+      } else if (useUpload && pendingThumb) {
         // Keep the thumbnail inside the synced data so every device can show it.
         imgSrc = 'data'; img = pendingThumb;
       } else if (urlVal) {
