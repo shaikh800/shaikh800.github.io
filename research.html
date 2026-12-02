@@ -439,13 +439,12 @@
     <div class="gate-card">
       <i class="fab fa-google-drive" style="font-size:30px;color:#0f9d58;margin-bottom:14px;display:block;"></i>
       <h1>Research Hub</h1>
-      <p class="sub">Sign in or request to join with your Google email.</p>
+      <p class="sub">Continue once with your Google account.</p>
 
       <div class="gate-pw-step open" id="gateMemberForm">
-        <input type="email" id="memberEmail" placeholder="Your approved Google email" autocomplete="email">
         <div class="gate-err" id="memberFormErr"></div>
-        <button class="btn primary" style="width:100%;justify-content:center;" id="memberFormBtn"><i class="fas fa-right-to-bracket"></i> Continue</button>
-        <p style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5;">New here? Send your request once. After admin approval, sign in with this exact Google email on any device.</p>
+        <button class="btn primary" style="width:100%;justify-content:center;" id="memberFormBtn"><i class="fab fa-google"></i> Continue with Google</button>
+        <p style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5;">Use your approved Google account. New accounts can request access after one sign-in.</p>
       </div>
 
       <div class="gate-checking" id="gateChecking">
@@ -2082,19 +2081,26 @@
       return result && result.ok;
     }
     async function completeResearchSignIn(credential, profile) {
-      const expectedEmail = document.getElementById('memberEmail').value.trim().toLowerCase();
+      const email = String(profile && profile.email || '').toLowerCase();
       if (!credential) {
-        showGateDenied(`Use the Google account <strong>${esc(expectedEmail)}</strong> that was approved for Research.`);
+        showGateDenied('Choose a Google account to continue.');
         return;
       }
       document.getElementById('gateChecking').classList.remove('choose-account');
       document.getElementById('gateCheckingText').textContent = 'Verifying your approved account…';
+      await fetchFromGitHub();
       if (!(await verifyApprovedResearchMember(credential))) {
         clearResearchIdentity();
-        showGateDenied('This Google account is not approved for Research yet. Ask the admin to approve the same Gmail address.');
+        if (!isMemberEmail(email)) {
+          gateUser = { name: profile.name || email.split('@')[0], email, picture: profile.picture || '', token: null, expiry: 0 };
+          saveMemberProfile({ email, name: gateUser.name, picture: gateUser.picture || '' });
+          addPendingRequest(gateUser.name, email);
+          enterAs('pending');
+          return;
+        }
+        showGateDenied('This Google account is not currently allowed to enter Research. Ask the admin to restore its access.');
         return;
       }
-      const email = String(profile.email || expectedEmail).toLowerCase();
       const existing = members.find(m => String(m.email || '').toLowerCase() === email) || {};
       gateUser = { name: profile.name || existing.name || email.split('@')[0], email, picture: profile.picture || existing.photo || '', token: null, expiry: 0 };
       saveMemberProfile({ email, name: gateUser.name, picture: gateUser.picture || '' });
@@ -2105,23 +2111,13 @@
       await unlockGeminiDashboard();
     }
     async function submitMemberForm() {
-      const email = document.getElementById('memberEmail').value.trim().toLowerCase();
-      const name = email.split('@')[0];
       const errEl = document.getElementById('memberFormErr');
       errEl.textContent = '';
-      if (!email || !email.includes('@')) { errEl.textContent = 'Enter a valid email.'; return; }
-      showGateChecking('Checking access…');
-      await fetchFromGitHub(); // make sure we have the freshest member list before deciding
-      const alreadyMember = isMemberEmail(email);
-      if (!alreadyMember) {
-        gateUser = { name, email, picture: '', token: null, expiry: 0 };
-        saveMemberProfile({ email, name, picture: '' });
-        addPendingRequest(name, email);
-        enterAs('pending');
-        return;
-      }
-      document.getElementById('gateCheckingText').textContent = `Choose the approved Google account: ${email}`;
-      const ok = renderGoogleIdentityButton('gateGoogleButton', email, completeResearchSignIn);
+      showGateChecking('Loading Google sign-in…');
+      const ready = await waitForGoogleIdentity();
+      if (!ready) { showGateDenied("Google sign-in didn't load. Check your connection and try again."); return; }
+      document.getElementById('gateCheckingText').textContent = 'Choose your Google account';
+      const ok = renderGoogleIdentityButton('gateGoogleButton', '', completeResearchSignIn);
       if (ok) document.getElementById('gateChecking').classList.add('choose-account');
       else showGateDenied("Google sign-in didn't load. Check your connection and try again.");
     }
@@ -3085,11 +3081,6 @@ Content-Type: ${file.type || 'application/octet-stream'}
       document.getElementById('gateChecking').classList.remove('show');
       document.getElementById('gateDenied').classList.remove('show');
       document.getElementById('memberFormErr').textContent = '';
-      // returning visitor on this device — prefill so they don't retype
-      const cached = loadMemberProfile();
-      if (cached) {
-        document.getElementById('memberEmail').value = cached.email || '';
-      }
     }
     function showGateChecking(msg) {
       document.getElementById('gateMemberForm').classList.remove('open');
@@ -3107,7 +3098,6 @@ Content-Type: ${file.type || 'application/octet-stream'}
     }
     document.getElementById('gateDeniedBackBtn').addEventListener('click', showGateOptions);
     document.getElementById('memberFormBtn').addEventListener('click', submitMemberForm);
-    document.getElementById('memberEmail').addEventListener('keydown', e => { if (e.key === 'Enter') submitMemberForm(); });
 
     /* ── Admin mode — shared, server-checked session (assets/site-auth.js).
        Logging in/out happens on admin_panel.html (linked from the footer);
