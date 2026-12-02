@@ -901,6 +901,14 @@
         <p class="drive-hint">Keep this Drive folder <b>Restricted</b>. Google blocks automatic sharing changes until this site completes its OAuth verification, so use the Drive sharing window below to apply the same member changes. Never set this folder to “Anyone with the link”.</p>
         <button class="btn secondary sm" type="button" onclick="openResearchDriveSharing()"><i class="fas fa-arrow-up-right-from-square"></i> Open Google Drive sharing</button>
         <p class="drive-hint" style="margin-top:8px;">In Google Drive, choose <b>Share</b> → <b>General access</b> → <b>Restricted</b>, then add or remove the approved member emails listed below. No Google sign-in popup from this website is needed.</p>
+        <div class="drive-connect" style="margin-top:14px;align-items:center;">
+          <div style="flex:1;min-width:220px;">
+            <b style="font-size:13px;">Research browser sync address</b>
+            <p class="drive-hint" style="margin:4px 0 0;">Copy this once, then add it as a <b>Viewer</b> in the Research Papers folder's Share window.</p>
+            <code id="researchSyncAddress" style="display:none;margin-top:7px;word-break:break-all;"></code>
+          </div>
+          <button class="btn secondary sm" type="button" id="copyResearchSyncAddressBtn" onclick="copyResearchSyncAddress()"><i class="fas fa-copy"></i> Copy sync address</button>
+        </div>
 
         <details class="gh-sync-details">
           <summary><i class="fas fa-code-branch" style="margin-right:6px;"></i>GitHub Sync Token (optional — makes your changes here visible to everyone, not just this browser)</summary>
@@ -1359,6 +1367,27 @@
       const result = await geminiLiveRequest('researchDriveList', { googleToken: credential, folderId });
       if (!result.ok) throw new Error(result.reason || 'drive-error');
       return result.files || [];
+    }
+    async function copyResearchSyncAddress() {
+      const button = document.getElementById('copyResearchSyncAddressBtn');
+      const address = document.getElementById('researchSyncAddress');
+      const original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Loading…';
+      try {
+        const result = await geminiLiveRequest('researchDriveSetup', {});
+        const email = String(result && result.serviceAccountEmail || '').trim();
+        if (!result.ok || !email) throw new Error((result && (result.reason || result.message)) || 'setup-address-unavailable');
+        address.textContent = email;
+        address.style.display = 'block';
+        try { await navigator.clipboard.writeText(email); } catch (e) {}
+        toast('Sync address copied. Add it as Viewer in Google Drive.', 'success', 4600);
+      } catch (error) {
+        toast('Could not load the sync address. Sign in as site admin and try again.', 'error', 4600);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = original;
+      }
     }
     function openResearchFilePreview(id, name) {
       const modal = document.getElementById('modalResearchPreview');

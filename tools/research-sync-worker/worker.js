@@ -329,6 +329,12 @@ async function handleResearchDriveList(payload, env, origin) {
   const data = await driveRequest(env, 'GET', `/files?q=${query}&fields=${fields}&orderBy=folder,name&pageSize=200`);
   return json({ ok: true, rootId, folderId, files: data.files || [] }, 200, origin);
 }
+async function handleResearchDriveSetup(payload, env, origin) {
+  if (!(await verifyAdmin(env, payload.adminTokens))) return json({ ok: false, error: 'not-admin' }, 401, origin);
+  const serviceAccountEmail = String(env.GOOGLE_SERVICE_ACCOUNT_EMAIL || '').trim();
+  if (!serviceAccountEmail) return json({ ok: false, error: 'service-account-not-configured' }, 503, origin);
+  return json({ ok: true, serviceAccountEmail }, 200, origin);
+}
 
 function applyAction(data, action, payload) {
   data.members = data.members || [];
@@ -743,6 +749,7 @@ export default {
       if (action === 'geminiRead' || action === 'geminiUpdate') return await handleGemini(action, payload, env, origin);
       if (action === 'researchVerify') return await handleResearchVerify(payload, env, origin);
       if (action === 'researchDriveList') return await handleResearchDriveList(payload, env, origin);
+      if (action === 'researchDriveSetup') return await handleResearchDriveSetup(payload, env, origin);
       const { content, sha } = await ghFetchFile(env.GITHUB_TOKEN);
       const updated = applyAction(content, action, payload);
       updated.updated = new Date().toISOString();
