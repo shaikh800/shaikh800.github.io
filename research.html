@@ -1389,14 +1389,60 @@
         button.innerHTML = original;
       }
     }
-    function openResearchFilePreview(id, name) {
+    let _researchPreviewUrl = '';
+    async function fetchResearchFile(id, forDownload) {
+      const credential = sessionStorage.getItem('research_google_credential_v1') || '';
+      if (role !== 'admin' && !credential) throw new Error('drive-login-required');
+      const res = await fetch(SYNC_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client-Key': SYNC_CLIENT_KEY },
+        body: JSON.stringify({
+          action: 'researchDriveFile',
+          payload: {
+            googleToken: credential,
+            fileId: id,
+            download: !!forDownload,
+            adminTokens: typeof siteAdminTokens === 'function' ? siteAdminTokens() : []
+          }
+        })
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'file-preview-failed');
+      }
+      return res.blob();
+    }
+    async function openResearchFilePreview(id, name) {
       const modal = document.getElementById('modalResearchPreview');
+      const frame = document.getElementById('researchPreviewFrame');
       document.getElementById('researchPreviewTitle').textContent = name || 'File preview';
-      document.getElementById('researchPreviewFrame').src = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
+      frame.src = 'about:blank';
       openModal('modalResearchPreview');
+      try {
+        const blob = await fetchResearchFile(id, false);
+        if (_researchPreviewUrl) URL.revokeObjectURL(_researchPreviewUrl);
+        _researchPreviewUrl = URL.createObjectURL(blob);
+        frame.src = _researchPreviewUrl;
+      } catch (error) {
+        frame.srcdoc = '<p style="font:14px system-ui;color:#fff;padding:24px">This file could not be opened. Please refresh Research and try again.</p>';
+      }
+    }
+    async function downloadResearchFile(id, name) {
+      try {
+        toast('Preparing download…', 'info');
+        const blob = await fetchResearchFile(id, true);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url; link.download = name || 'research-file';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        toast('This account is not allowed to download that file.', 'error', 4200);
+      }
     }
     function closeResearchFilePreview() {
       document.getElementById('researchPreviewFrame').src = 'about:blank';
+      if (_researchPreviewUrl) { URL.revokeObjectURL(_researchPreviewUrl); _researchPreviewUrl = ''; }
       closeModal('modalResearchPreview');
     }
     function renderBreadcrumb() {
@@ -1482,7 +1528,6 @@
           </article>`).join('');
         const fileRows = files.map(f => {
           const type = (f.mimeType || '').includes('pdf') ? 'PDF' : ((f.mimeType || '').includes('image') ? 'Image' : 'File');
-          const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(f.id)}`;
           const thumb = '';
           return `<article class="drive-file-card" data-drive-file-id="${esc(f.id)}">
             <div class="drive-file-thumb">${thumb}<i class="fas ${fileIconClass(f.mimeType)} file-fallback"${thumb ? ' style="display:none"' : ''}></i></div>
@@ -1494,7 +1539,7 @@
               <span class="drive-file-type"><i class="fas ${fileIconClass(f.mimeType)}"></i> ${type}</span>
               <span class="drive-file-actions">
                 <button class="icon-action" title="Preview" onclick="openResearchFilePreview('${esc(f.id)}',${esc(JSON.stringify(f.name))})"><i class="fas fa-eye"></i></button>
-                ${canDownload ? `<a class="icon-action" title="Download" href="${downloadUrl}" target="_blank" rel="noopener"><i class="fas fa-download"></i></a>` : ''}
+                ${canDownload ? `<button class="icon-action" title="Download" onclick="downloadResearchFile('${esc(f.id)}',${esc(JSON.stringify(f.name))})"><i class="fas fa-download"></i></button>` : ''}
                 <button class="icon-action" title="Copy share link" onclick="driveShareItem('${f.id}',false)"><i class="fas fa-share-nodes"></i></button>
                 ${isAdminView ? driveAdminActions(f.id, f.name, false) : ''}
               </span>

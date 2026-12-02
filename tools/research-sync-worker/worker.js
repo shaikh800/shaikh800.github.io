@@ -303,8 +303,9 @@ async function isApprovedResearchMember(payload, env) {
   const adminTokens = Array.isArray(payload.adminTokens) ? payload.adminTokens.filter(Boolean) : [];
   if (adminTokens.length && await verifyAdmin(env, adminTokens)) return { admin: true, email: '' };
   const email = await googleEmailForToken(payload.googleToken);
-  if (!canAccessResearch(latest.content, email)) throw new Error('not-approved-research-member');
-  return { admin: false, email };
+  const member = (latest.content.members || []).find((entry) => String(entry.email || '').toLowerCase() === email);
+  if (!member || member.view === false || member.uploadOnly) throw new Error('not-approved-research-member');
+  return { admin: false, email, canDownload: member.download !== false };
 }
 async function isResearchDescendant(env, folderId) {
   const rootId = String(env.RESEARCH_DRIVE_ROOT_FOLDER_ID || '');
@@ -328,6 +329,23 @@ async function handleResearchDriveList(payload, env, origin) {
   const fields = encodeURIComponent('files(id,name,mimeType,modifiedTime,size)');
   const data = await driveRequest(env, 'GET', `/files?q=${query}&fields=${fields}&orderBy=folder,name&pageSize=200`);
   return json({ ok: true, rootId, folderId, files: data.files || [] }, 200, origin);
+}
+async function handleResearchDriveFile(payload, env, origin) {
+  const access = await isApprovedResearchMember(payload, env);
+  const rootId = String(env.RESEARCH_DRIVE_ROOT_FOLDER_ID || '');
+  if (!rootId) return json({ ok: false, error: 'research-drive-not-configured' }, 503, origin);
+  const fileId = String(payload.fileId || '');
+  if (!fileId || !(await isResearchDescendant(env, fileId))) return json({ ok: false, error: 'research-file-not-allowed' }, 403, origin);
+  if (payload.download && !access.admin && !access.canDownload) return json({ ok: false, error: 'research-download-not-allowed' }, 403, origin);
+  const meta = await driveRequest(env, 'GET', `/files/${encodeURIComponent(fileId)}?fields=id,name,mimeType`);
+  if (meta.mimeType === 'application/vnd.google-apps.folder') return json({ ok: false, error: 'research-file-is-folder' }, 400, origin);
+  const token = await getDriveAccessToken(env);
+  const upstream = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!upstream.ok) return json({ ok: false, error: 'research-file-unavailable' }, upstream.status, origin);
+  return new Response(upstream.body, {
+    status: 200,
+    headers: { ...corsHeaders(origin), 'Content-Type': meta.mimeType || upstream.headers.get('Content-Type') || 'application/octet-stream', 'Cache-Control': 'private, no-store' },
+  });
 }
 async function handleResearchDriveSetup(payload, env, origin) {
   if (!(await verifyAdmin(env, payload.adminTokens))) return json({ ok: false, error: 'not-admin' }, 401, origin);
@@ -749,6 +767,7 @@ export default {
       if (action === 'geminiRead' || action === 'geminiUpdate') return await handleGemini(action, payload, env, origin);
       if (action === 'researchVerify') return await handleResearchVerify(payload, env, origin);
       if (action === 'researchDriveList') return await handleResearchDriveList(payload, env, origin);
+      if (action === 'researchDriveFile') return await handleResearchDriveFile(payload, env, origin);
       if (action === 'researchDriveSetup') return await handleResearchDriveSetup(payload, env, origin);
       const { content, sha } = await ghFetchFile(env.GITHUB_TOKEN);
       const updated = applyAction(content, action, payload);
