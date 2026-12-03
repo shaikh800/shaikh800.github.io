@@ -18,8 +18,8 @@
     {
       "id": "mviguz6zdxr5",
       "title": "Car animation",
-      "desc": "An orange supercar seen from behind, driving across a city bridge at night. Street lamps and tail lights light up the scene, and the number plate shows a Dhaka Metro design. Animated and rendered in Blender.",
-      "cat": "Render",
+      "desc": "A cinematic 3D animation of an orange supercar driving across a modern city bridge at night. The scene was modeled, lit, animated, and rendered in Blender, with glowing street lamps, reflective road surfaces, and a Dhaka Metro-inspired number plate creating a moody urban atmosphere. Blender 4.0 · 5-second HD animation · 1920×1080 at 24 fps.",
+      "cat": "Animation",
       "tool": "Blender 4.0",
       "link": "",
       "marketLink": "",
@@ -28,7 +28,10 @@
       "driveLink": "",
       "driveFileId": "",
       "driveFileName": "",
-      "driveAccess": "preview"
+      "driveAccess": "preview",
+      "videoDriveLink": "https://drive.google.com/file/d/1BCq0bq7K-PSMc8sIPgP1H3GSB41gfkvT/view?usp=sharing",
+      "videoFileId": "1BCq0bq7K-PSMc8sIPgP1H3GSB41gfkvT",
+      "videoFileName": "Car on Bridge — Blender Animation.mp4"
     },
     {
       "id": "mvigtbgbgw35",
