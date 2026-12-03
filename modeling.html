@@ -879,6 +879,12 @@
       // refresh restore the same 3D context before opening the preview.
       return `${window.location.pathname}${params.toString() ? `?${params}` : ''}#works-title`;
     }
+    function returnToWorksAfterEdit() {
+      // Saving an edit should leave the visitor at the project list, not jump
+      // back to the introductory 3D Portfolio hero.
+      history.replaceState(history.state, '', `${window.location.pathname}#works-title`);
+      requestAnimationFrame(() => document.getElementById('works-title').scrollIntoView({ block: 'start' }));
+    }
     async function openWork(id, fromRoute) {
       const w = loadWorks().find(x => x.id === id);
       if (!w) return;
@@ -1399,7 +1405,8 @@
       else works.unshift(work);
       saveWorks(works);
       closeModal('modal-work');
-      renderWorks();
+      await renderWorks();
+      returnToWorksAfterEdit();
     });
 
     /* ── UTIL ── */
