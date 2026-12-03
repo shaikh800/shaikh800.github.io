@@ -75,6 +75,8 @@ function doPost(e) {
       case 'teacherExamLive':      result = teacherExamLive(body);      break;
       case 'teacherExamDelete':    result = teacherExamDelete(body);    break;
       case 'teacherDeleteResult':  result = teacherDeleteResult(body);  break;
+      case 'teacherSpecialData':   result = teacherSpecialData(body);   break;
+      case 'teacherSpecialCreate': result = teacherSpecialCreate(body); break;
       case 'studentExams':         result = studentExams(body);         break;
       case 'examInfo':             result = examInfo(body);             break;
       case 'examStart':            result = examStart(body);            break;
@@ -659,6 +661,7 @@ const EXAMS_SHEET    = 'Exams';
 const EXAMQ_SHEET    = 'ExamQ';
 const ATTEMPTS_SHEET = 'Attempts';
 const RETAKES_SHEET  = 'Retake Grants';
+const MISTAKES_SHEET = 'Mistake History';
 
 const TEACHER_HEADER = ['ID', 'Name', 'Mobile', 'PassHash', 'Subject', 'Institution', 'Status', 'Time', 'ResetRequest'];
 const LINK_HEADER    = ['StudentID', 'TeacherID', 'Status', 'Time'];
@@ -666,6 +669,7 @@ const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', '
 const EXAMQ_HEADER   = ['ExamID', 'Chunk', 'Json'];
 const ATTEMPT_HEADER = ['ExamID', 'StudentID', 'StartedAt', 'Status', 'AnswersJson', 'SavedAt', 'LayoutJson'];
 const RETAKE_HEADER  = ['ExamID', 'StudentID', 'GrantedAt', 'TeacherID'];
+const MISTAKE_HEADER = ['StudentID', 'ExamID', 'QuestionIndex', 'WrongCount', 'CorrectCount', 'LastAttemptAt', 'LastWrongAt'];
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;   // student / teacher login lasts 7 days
 const SUBMIT_GRACE_MS = 2 * 60 * 1000;            // network slack after the timer hits zero
@@ -701,6 +705,7 @@ function attemptsSheet_() {
   return sh;
 }
 function retakesSheet_() { return v4Sheet_(RETAKES_SHEET, RETAKE_HEADER).sh; }
+function mistakesSheet_() { return v4Sheet_(MISTAKES_SHEET, MISTAKE_HEADER).sh; }
 function linksSheet_() {
   const r = v4Sheet_(LINKS_SHEET, LINK_HEADER);
   if (r.created) {
@@ -1207,6 +1212,131 @@ function teacherExamSave(body) {
     return { status: 'success', exam: examMetaOut_(getExam_(id)) };
   });
 }
+function specialStudent_(teacher, studentId) {
+  const sid = String(studentId || '');
+  const linked = allLinks_().some(function (l) { return l.studentId === sid && l.teacherId === teacher.id && l.status === 'approved'; });
+  return linked ? findStudent_(sid) : null;
+}
+function specialHistoryMap_(studentId, sourceIds) {
+  const wanted = {};
+  sourceIds.forEach(function (id) { wanted[String(id)] = true; });
+  const out = {};
+  rows_(mistakesSheet_()).forEach(function (r) {
+    if (String(r[0]) !== String(studentId) || !wanted[String(r[1])]) return;
+    out[String(r[1]) + ':' + String(r[2])] = { wrong: Number(r[3]) || 0, correct: Number(r[4]) || 0 };
+  });
+  return out;
+}
+function specialCandidates_(studentId, sourceIds) {
+  const history = specialHistoryMap_(studentId, sourceIds);
+  const results = {};
+  resultRows_().forEach(function (r) { if (r.id === String(studentId)) results[r.examId] = r; });
+  const seen = {};
+  const focused = [], fallback = [];
+  sourceIds.forEach(function (sourceId) {
+    const qs = loadQuestions_(sourceId);
+    const result = results[String(sourceId)];
+    const resultAnswers = result && result.answers ? parseAnswers_(result.answers, qs.length) : null;
+    qs.forEach(function (q, qIndex) {
+      const stat = history[String(sourceId) + ':' + qIndex] || { wrong: 0, correct: 0 };
+      // Older submitted results predate the learning sheet.  Their stored best
+      // answer still provides a useful first weakness signal.
+      if (!stat.wrong && !stat.correct && resultAnswers) {
+        if (resultAnswers[qIndex] !== q.ans) stat.wrong = 1;
+        else stat.correct = 1;
+      }
+      const key = String(q.q || '').trim().toLowerCase() + '|' + (q.opts || []).map(String).join('|').toLowerCase();
+      const item = { question: q, sourceId: String(sourceId), qIndex: qIndex, wrong: stat.wrong, correct: stat.correct, priority: stat.wrong * 10 - stat.correct };
+      const target = stat.wrong > 0 ? focused : fallback;
+      if (seen[key]) {
+        const old = seen[key];
+        if (item.priority > old.priority) Object.assign(old, item);
+      } else { seen[key] = item; target.push(item); }
+    });
+  });
+  // A duplicate may have been upgraded from fallback to focused after it was
+  // seen in another model.  Normalize the two groups after merging.
+  const values = Object.keys(seen).map(function (k) { return seen[k]; });
+  return {
+    focused: values.filter(function (x) { return x.wrong > 0; }),
+    fallback: values.filter(function (x) { return x.wrong <= 0; })
+  };
+}
+function prioritizedPick_(items, count) {
+  const grouped = {};
+  items.forEach(function (item) { const key = String(item.priority); (grouped[key] || (grouped[key] = [])).push(item); });
+  const priorities = Object.keys(grouped).map(Number).sort(function (a, b) { return b - a; });
+  const ordered = [];
+  priorities.forEach(function (priority) { shuffled_(grouped[String(priority)]).forEach(function (item) { ordered.push(item); }); });
+  return ordered.slice(0, count);
+}
+function teacherSpecialData(body) {
+  const a = needTeacher_(body);
+  if (!a) return UNAUTH_;
+  const students = allLinks_().filter(function (l) { return l.teacherId === a.id && l.status === 'approved'; }).map(function (l) {
+    const s = findStudent_(l.studentId); return s ? { id: s.id, name: s.name, mobile: s.mobile } : null;
+  }).filter(Boolean).sort(function (x, y) { return x.name.localeCompare(y.name); });
+  const sid = String(body.studentId || '');
+  if (!sid) return { status: 'success', students: students, models: [] };
+  if (!specialStudent_(a, sid)) return { status: 'error', message: 'এই স্টুডেন্ট আপনার অনুমোদিত তালিকায় নেই' };
+  const mine = allExams_().filter(function (e) { return e.teacherId === a.id; });
+  const examIds = mine.map(function (e) { return e.id; });
+  const history = specialHistoryMap_(sid, examIds);
+  const results = {};
+  resultRows_().forEach(function (r) { if (r.id === sid) results[r.examId] = r; });
+  const models = mine.filter(function (e) {
+    return !!results[e.id] || Object.keys(history).some(function (key) { return key.indexOf(e.id + ':') === 0; });
+  }).sort(function (x, y) { return y.created - x.created; }).map(function (e) {
+    const qs = loadQuestions_(e.id);
+    let wrongCount = 0, repeatCount = 0;
+    qs.forEach(function (_, index) {
+      const h = history[e.id + ':' + index];
+      if (h && h.wrong) { wrongCount++; if (h.wrong > 1) repeatCount++; }
+    });
+    // Show a useful count for legacy results too.
+    if (!wrongCount && results[e.id] && results[e.id].answers) {
+      const answers = parseAnswers_(results[e.id].answers, qs.length);
+      qs.forEach(function (q, index) { if (answers[index] !== q.ans) wrongCount++; });
+    }
+    return { id: e.id, title: e.title, date: e.created, qCount: qs.length, wrongCount: wrongCount, repeatCount: repeatCount, score: results[e.id] ? results[e.id].score : null, total: results[e.id] ? results[e.id].total : qs.length };
+  });
+  return { status: 'success', students: students, models: models };
+}
+function teacherSpecialCreate(body) {
+  const a = needTeacher_(body);
+  if (!a) return UNAUTH_;
+  const student = specialStudent_(a, body.studentId);
+  if (!student) return { status: 'error', message: 'অনুমোদিত স্টুডেন্ট বাছাই করুন' };
+  const sourceIds = Array.from(new Set((body.sourceExamIds || []).map(String))).filter(Boolean);
+  if (!sourceIds.length) return { status: 'error', message: 'কমপক্ষে একটি পুরোনো Model Test বাছাই করুন' };
+  const owned = {};
+  allExams_().filter(function (e) { return e.teacherId === a.id; }).forEach(function (e) { owned[e.id] = true; });
+  if (sourceIds.some(function (id) { return !owned[id]; })) return { status: 'error', message: 'বাছাই করা একটি Model Test আপনার নয়' };
+  const count = parseInt(body.questionCount, 10);
+  const duration = parseInt(body.durationMin, 10);
+  if (!(count >= 1 && count <= 100)) return { status: 'error', message: 'MCQ সংখ্যা ১–১০০ এর মধ্যে দিন' };
+  if (!(duration >= 1 && duration <= 600)) return { status: 'error', message: 'সময় ১–৬০০ মিনিটের মধ্যে দিন' };
+  return withLock_(function () {
+    const candidates = specialCandidates_(student.id, sourceIds);
+    const available = candidates.focused.length + candidates.fallback.length;
+    if (!candidates.focused.length) return { status: 'error', message: 'নির্বাচিত Model Test-এ এই ছাত্রের কোনো recorded ভুল MCQ পাওয়া যায়নি' };
+    if (count > available) return { status: 'error', message: 'নির্বাচিত Model থেকে সর্বোচ্চ ' + available + 'টি আলাদা MCQ পাওয়া গেছে' };
+    const focused = prioritizedPick_(candidates.focused, Math.min(count, candidates.focused.length));
+    const remainder = count - focused.length;
+    const chosen = focused.concat(remainder ? prioritizedPick_(candidates.fallback, remainder) : []);
+    const questions = chosen.map(function (item) { return item.question; });
+    const clean = cleanQuestions_(questions);
+    if (clean.error) return { status: 'error', message: clean.error };
+    const now = Date.now();
+    const id = newExamId_();
+    const code = newCode_(allExams_().map(function (e) { return e.code; }));
+    const title = String(body.title || '').trim() || ('Special Model Test — ' + student.name);
+    const meta = { kind: 'special-model', studentId: String(student.id), sourceExamIds: sourceIds, generatedAt: now, focusedCount: focused.length, revisionCount: remainder };
+    examsSheet_().appendRow([id, a.id, title, code, duration, body.live ? 'TRUE' : 'FALSE', 'selected', JSON.stringify([String(student.id)]), clean.questions.length, now, now, JSON.stringify(meta)]);
+    saveQuestions_(id, clean.questions);
+    return { status: 'success', exam: examMetaOut_(getExam_(id)), focusedCount: focused.length, revisionCount: remainder, student: { id: student.id, name: student.name } };
+  });
+}
 function teacherExamLive(body) {
   const a = needTeacher_(body);
   if (!a) return UNAUTH_;
@@ -1223,7 +1353,7 @@ function teacherExamDelete(body) {
   return withLock_(function () {
     const id = o.exam.id;
     examsSheet_().deleteRow(o.exam.row);
-    [[examQSheet_(), 0], [attemptsSheet_(), 0]].forEach(function (p) {
+    [[examQSheet_(), 0], [attemptsSheet_(), 0], [retakesSheet_(), 0], [mistakesSheet_(), 1]].forEach(function (p) {
       const d = rows_(p[0]);
       for (let i = d.length - 1; i >= 0; i--) if (String(d[i][p[1]]) === id) p[0].deleteRow(i + 2);
     });
@@ -1398,6 +1528,28 @@ function mistakeText_(qs, ans) {
   });
   return bad.join(', ') || 'Perfect Score';
 }
+// Learning analytics are private to the teacher.  They retain which concepts
+// need practice while the public/student-facing result continues to keep only
+// the highest score.
+function recordAttemptLearning_(exam, student, qs, ans, at) {
+  const sh = mistakesSheet_();
+  const rows = rows_(sh);
+  const found = {};
+  rows.forEach(function (r, index) {
+    if (String(r[0]) === String(student.id) && String(r[1]) === String(exam.id)) found[String(r[2])] = { row: index + 2, wrong: Number(r[3]) || 0, correct: Number(r[4]) || 0 };
+  });
+  const add = [];
+  qs.forEach(function (q, index) {
+    const wrong = ans[index] !== q.ans;
+    const old = found[String(index)];
+    if (old) {
+      sh.getRange(old.row, 4, 1, 4).setValues([[old.wrong + (wrong ? 1 : 0), old.correct + (wrong ? 0 : 1), at, wrong ? at : '']]);
+    } else {
+      add.push([String(student.id), String(exam.id), index, wrong ? 1 : 0, wrong ? 0 : 1, at, wrong ? at : '']);
+    }
+  });
+  if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, MISTAKE_HEADER.length).setValues(add);
+}
 // Results keep the submitted option indexes.  When an answer key or question
 // changes, grade those original answers again against the newly saved questions.
 // Rankings are derived from the stored scores, so they refresh automatically.
@@ -1454,6 +1606,7 @@ function finalizeAttempt_(exam, student, answers, att, endedAt) {
     // recalculate the correct stored result.
     sh.getRange(existing.row, 3, 1, 10).setValues([[student.name, exam.title, score, exam.id, mistakeText_(qs, ans), time, exam.teacherId, JSON.stringify(ans), qs.length, timeSec]]);
   }
+  recordAttemptLearning_(exam, student, qs, ans, endedAt);
   // One fresh attempt is all that is needed while the exam is being taken.  On
   // completion, remove it and consume the teacher's one-time retake approval.
   deleteAttempts_(exam.id, student.id);

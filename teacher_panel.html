@@ -155,6 +155,7 @@
         <button class="tab-btn active" data-tab="students" onclick="switchTab('students')"><i class="fas fa-users"></i> Students <span class="dot hide" id="dot-pending">0</span></button>
         <button class="tab-btn" data-tab="exams" onclick="switchTab('exams')"><i class="fas fa-file-pen"></i> Exams</button>
         <button class="tab-btn" data-tab="results" onclick="switchTab('results')"><i class="fas fa-ranking-star"></i> Results</button>
+        <button class="tab-btn" data-tab="special" onclick="switchTab('special')"><i class="fas fa-bullseye"></i> Special Model</button>
         <button class="tab-btn" data-tab="qbuilder" onclick="openQuestionBuilderWorkspace()"><i class="fas fa-wand-magic-sparkles"></i> Question Builder</button>
       </div>
 
@@ -242,6 +243,37 @@
         <div id="res-body"><div class="empty-st"><i class="fas fa-ranking-star"></i><p>Choose an exam to see its ranking.</p></div></div>
       </div>
 
+      <!-- Student-specific practice model generator -->
+      <div id="tab-special" class="tab-pane">
+        <div style="max-width:940px;margin:4px auto 0;">
+          <div class="row between" style="align-items:flex-start;margin-bottom:18px;gap:18px;">
+            <div>
+              <h3 style="margin:0 0 6px;font-size:22px;"><i class="fas fa-bullseye" style="color:var(--blue);"></i> Special Model Test</h3>
+              <p class="sub" style="margin:0;line-height:1.6;">একজন শিক্ষার্থীর পুরোনো পরীক্ষার ভুল MCQ থেকে ব্যক্তিগত practice model তৈরি করুন। বারবার ভুল করা প্রশ্ন আগে আসবে।</p>
+            </div>
+            <span class="chip" style="white-space:nowrap;"><i class="fas fa-lock"></i> Student only</span>
+          </div>
+          <div class="panel" style="padding:22px;">
+            <div class="grid-2">
+              <div class="field"><label>Student *</label><select class="inp" id="sp-student" onchange="loadSpecialModels()"><option value="">Choose a student</option></select></div>
+              <div class="field"><label>Special model name</label><input class="inp" id="sp-title" placeholder="Special Model Test"></div>
+              <div class="field"><label>MCQ count *</label><input class="inp" id="sp-count" type="number" min="1" max="100" value="20"></div>
+              <div class="field"><label>Duration (minutes) *</label><input class="inp" id="sp-duration" type="number" min="1" max="600" value="25"></div>
+            </div>
+            <div class="row between" style="margin:8px 0 10px;gap:12px;align-items:center;">
+              <div><b>Choose past Model Tests</b><p class="sub" style="margin:3px 0 0;">শুধু ওই শিক্ষার্থীর দেওয়া পরীক্ষাগুলো দেখা যাবে।</p></div>
+              <span class="chip" id="sp-selection">0 selected</span>
+            </div>
+            <div id="sp-models" class="student-pick" style="max-height:330px;overflow:auto;"><div class="empty-st" style="padding:20px;"><i class="fas fa-user-graduate"></i><p>আগে একজন শিক্ষার্থী বাছাই করুন।</p></div></div>
+            <div id="sp-note" class="alert al-info" style="margin-top:16px;"><i class="fas fa-circle-info"></i><span>Highest result আলাদা থাকবে। এই model তৈরির জন্য শুধু private mistake-learning record ব্যবহার হবে।</span></div>
+            <div class="row" style="justify-content:flex-end;margin-top:18px;">
+              <button class="btn secondary" onclick="createSpecialModel(false)"><i class="fas fa-floppy-disk"></i> Create closed</button>
+              <button class="btn primary" onclick="createSpecialModel(true)"><i class="fas fa-bolt"></i> Create &amp; go live</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Question Builder workspace launcher -->
       <div id="tab-qbuilder" class="tab-pane">
         <div class="empty-st" style="display:block;text-align:left;max-width:620px;margin:32px auto;padding:30px;">
@@ -285,6 +317,7 @@
 let ME = null;                 // { role:'admin'|'teacher', teacher:{...} }
 let scope = 'mine';
 let students = [], exams = [], editingId = null, qs = [], resData = null;
+let specialStudents = [], specialModels = [];
 
 function $(id) { return document.getElementById(id); }
 function show(id) { $(id).classList.remove('hide'); }
@@ -371,6 +404,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $('tab-' + name).classList.add('active');
   if (name === 'results') fillResExams();
+  if (name === 'special') loadSpecialData();
   // Pick up any draft left by the QB
   if (name === 'exams') {
     try {
@@ -386,7 +420,7 @@ function openQuestionBuilderWorkspace() {
 }
 function openRouteTab() {
   const tab = location.hash.replace('#', '');
-  if (['students', 'exams', 'results', 'qbuilder'].includes(tab)) switchTab(tab);
+  if (['students', 'exams', 'results', 'special', 'qbuilder'].includes(tab)) switchTab(tab);
 }
 function guard(d) {
   if (d && d.status === 'unauthorized') { acadSession.clear('teacher'); acadToast('Session expired — please log in again', 'err'); setTimeout(() => location.reload(), 900); return true; }
@@ -421,6 +455,80 @@ async function linkOp(sid, op, tid) {
   if (guard(d)) return;
   acadToast(d.status === 'success' ? 'Done' : (d.message || 'Failed'), d.status === 'success' ? 'ok' : 'err');
   loadStudents();
+}
+
+/* ═════════ special model generator ═════════ */
+async function loadSpecialData() {
+  const box = $('sp-models');
+  box.innerHTML = '<div class="pane-loader"><i class="fas fa-circle-notch fa-spin"></i> Loading student data…</div>';
+  const current = $('sp-student').value;
+  const d = await teacherCall('teacherSpecialData', current ? { studentId: current } : {});
+  if (guard(d)) return;
+  if (d.status !== 'success') { box.innerHTML = '<div class="empty-st"><p>' + esc(d.message || 'Could not load data') + '</p></div>'; return; }
+  specialStudents = d.students || specialStudents;
+  $('sp-student').innerHTML = '<option value="">Choose a student</option>' + specialStudents.map(s => `<option value="${esc(s.id)}">${esc(s.name)} · #${esc(s.id)}</option>`).join('');
+  if (current && specialStudents.some(s => s.id === current)) $('sp-student').value = current;
+  if (current) renderSpecialModels(d.models || []);
+  else {
+    specialModels = [];
+    box.innerHTML = '<div class="empty-st" style="padding:20px;"><i class="fas fa-user-graduate"></i><p>আগে একজন শিক্ষার্থী বাছাই করুন।</p></div>';
+    updateSpecialSelection();
+  }
+}
+async function loadSpecialModels() {
+  const sid = $('sp-student').value;
+  if (!sid) return loadSpecialData();
+  const box = $('sp-models');
+  box.innerHTML = '<div class="pane-loader"><i class="fas fa-circle-notch fa-spin"></i> Finding mistakes…</div>';
+  const d = await teacherCall('teacherSpecialData', { studentId: sid });
+  if (guard(d)) return;
+  if (d.status !== 'success') { box.innerHTML = '<div class="empty-st"><p>' + esc(d.message || 'Could not load models') + '</p></div>'; return; }
+  specialStudents = d.students || specialStudents;
+  const student = specialStudents.find(s => s.id === sid);
+  if (!$('sp-title').value.trim() && student) $('sp-title').value = 'Special Model Test — ' + student.name;
+  renderSpecialModels(d.models || []);
+}
+function renderSpecialModels(models) {
+  specialModels = models;
+  const box = $('sp-models');
+  if (!models.length) {
+    box.innerHTML = '<div class="empty-st" style="padding:20px;"><i class="fas fa-clipboard-question"></i><p>এই শিক্ষার্থীর completed Model Test পাওয়া যায়নি।</p></div>';
+    return updateSpecialSelection();
+  }
+  box.innerHTML = models.map(m => `<label class="radio-card" style="margin:0 0 8px;display:flex;align-items:center;gap:12px;">
+    <input type="checkbox" class="sp-source" value="${esc(m.id)}" onchange="updateSpecialSelection()" style="width:18px;height:18px;accent-color:var(--blue);">
+    <div style="flex:1;"><b>${esc(m.title)}</b><span>${m.qCount} MCQ · Best score: ${m.score == null ? '—' : m.score + '/' + m.total}</span></div>
+    <span class="chip ${m.wrongCount ? 'wait' : 'ok'}">${m.wrongCount} wrong${m.repeatCount ? ' · ' + m.repeatCount + ' repeated' : ''}</span>
+  </label>`).join('');
+  updateSpecialSelection();
+}
+function selectedSpecialModels() { return [...document.querySelectorAll('.sp-source:checked')].map(x => x.value); }
+function updateSpecialSelection() {
+  const selected = selectedSpecialModels();
+  const models = specialModels.filter(m => selected.includes(m.id));
+  const wrong = models.reduce((sum, m) => sum + Number(m.wrongCount || 0), 0);
+  $('sp-selection').textContent = selected.length + ' selected';
+  $('sp-note').className = 'alert ' + (wrong ? 'al-info' : 'al-warn');
+  $('sp-note').innerHTML = wrong
+    ? '<i class="fas fa-bullseye"></i><span><b>' + wrong + 'টি ভুল-question signal</b> পাওয়া গেছে। repeated ভুলগুলো আগে বাছাই হবে; MCQ সংখ্যা বেশি হলে selected model-এর অন্য revision question যোগ হবে।</span>'
+    : '<i class="fas fa-circle-info"></i><span>Model বাছাই করলে তার ভুল MCQ-এর তথ্য এখানে দেখা যাবে। Highest result আলাদা থাকবে।</span>';
+}
+async function createSpecialModel(live) {
+  const studentId = $('sp-student').value;
+  const sourceExamIds = selectedSpecialModels();
+  const questionCount = Number($('sp-count').value), durationMin = Number($('sp-duration').value);
+  if (!studentId) return acadToast('Choose a student', 'err');
+  if (!sourceExamIds.length) return acadToast('Choose at least one past Model Test', 'err');
+  if (!(questionCount >= 1) || !(durationMin >= 1)) return acadToast('Set MCQ count and duration', 'err');
+  showLoader('Creating the Special Model Test…');
+  const d = await teacherCall('teacherSpecialCreate', { studentId, sourceExamIds, questionCount, durationMin, title: $('sp-title').value.trim(), live });
+  hideLoader();
+  if (guard(d)) return;
+  if (d.status !== 'success') return acadToast(d.message || 'Could not create the test', 'err');
+  const message = (live ? 'Special Model is live. Code: ' : 'Special Model saved. Code: ') + d.exam.code + ' · ' + d.focusedCount + ' weakness question' + (d.revisionCount ? ' + ' + d.revisionCount + ' revision question' : '');
+  acadToast(message, 'ok');
+  await loadExams();
+  switchTab('exams');
 }
 
 /* ═════════ exams list ═════════ */
