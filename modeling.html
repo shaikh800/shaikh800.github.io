@@ -81,14 +81,28 @@
     .work-thumb-wrap::after { content:""; position:absolute; inset:auto 0 0; height:38%; background:linear-gradient(transparent, rgba(0,0,0,0.28)); pointer-events:none; }
     /* Featured animations show the final render and playable video together. */
     .work-card.has-drive-video { grid-column:1 / -1; }
-    .work-feature-media { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); background:#111; }
+    .work-feature-media { display:grid; grid-template-columns:1.12fr .88fr; background:#111; }
     .work-feature-image, .work-video-preview { min-width:0; aspect-ratio:16/9; position:relative; overflow:hidden; }
     .work-feature-image { border-right:1px solid rgba(255,255,255,0.2); }
     .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { height:100%; aspect-ratio:auto; }
     .work-video-preview { background:#111; }
     .work-video-preview iframe { width:100%; height:100%; border:0; display:block; background:#111; }
-    .media-label { position:absolute; z-index:2; top:12px; left:12px; padding:5px 9px; border-radius:999px; background:rgba(10,10,10,0.76); color:#fff; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
+    .media-label { position:absolute; z-index:2; top:14px; left:14px; padding:6px 10px; border-radius:999px; background:rgba(10,10,10,0.78); color:#fff; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
     .media-label.video { background:rgba(220,38,38,.9); }
+    .feature-story-body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.75fr); gap:28px; padding:24px 26px; }
+    .feature-kicker { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:10px; }
+    .feature-kicker .work-cat { margin:0; }
+    .feature-kicker-note { color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .feature-story-copy .work-title { font-size:clamp(22px,2.3vw,30px); line-height:1.05; margin-bottom:10px; }
+    .feature-story-copy .work-desc { font-size:14px; line-height:1.65; margin:0; max-width:70ch; }
+    .feature-story-meta { display:flex; flex-direction:column; justify-content:center; gap:12px; border-left:1px solid var(--line); padding-left:26px; }
+    .feature-meta-label { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+    .feature-meta-item { display:flex; align-items:center; gap:8px; color:var(--text); font-size:13px; font-weight:700; }
+    .feature-meta-item i { color:var(--blue); width:14px; text-align:center; }
+    .feature-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:4px; }
+    .feature-play-btn { border:0; border-radius:999px; padding:10px 14px; background:#dc2626; color:#fff; font:700 12px/1 inherit; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+    .feature-play-btn:hover { background:#b91c1c; }
+    .feature-detail-link { font-size:12px; font-weight:800; color:var(--blue); text-decoration:none; }
     .work-thumb-placeholder {
       width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
       background:linear-gradient(135deg, var(--surface-soft), rgba(23,22,15,0.06));
@@ -100,6 +114,8 @@
       .work-feature-media { grid-template-columns:1fr; }
       .work-feature-image { border-right:0; border-bottom:1px solid rgba(255,255,255,0.2); }
       .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { aspect-ratio:16/9; }
+      .feature-story-body { grid-template-columns:1fr; gap:18px; padding:19px 18px; }
+      .feature-story-meta { border-left:0; border-top:1px solid var(--line); padding:17px 0 0; }
       .work-thumb-placeholder { font-size:36px; }
       .work-body { padding:14px 16px; }
       .work-title { font-size:16px; }
@@ -1029,7 +1045,7 @@
           ? `<div class="work-feature-media">
               <div class="work-feature-image"><span class="media-label">Render image</span>${imgHtml}</div>
               <div class="work-video-preview">
-                <span class="media-label video"><i class="fas fa-play"></i> Blender animation</span>
+                <span class="media-label video"><i class="fas fa-play"></i> Watch animation</span>
                 <iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveVideoId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
               </div>
             </div>`
@@ -1037,23 +1053,33 @@
               ${imgHtml}
               ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> Video</div>` : ''}
             </div>`;
-        return `
-          <div class="work-card${hasDriveVideo ? ' has-drive-video' : ''}" data-id="${w.id}">
-            ${mediaHtml}
-            <div class="admin-actions work-actions">
-              <button class="work-action-btn edit-btn" data-id="${w.id}" title="Edit"><i class="fas fa-pen"></i></button>
-              <button class="work-action-btn del-btn"  data-id="${w.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
-            </div>
-            <div class="work-body">
+        const descriptionHtml = w.desc ? (w.desc.length > 160
+          ? `<div class="work-desc" data-full="${esc(w.desc)}" data-expanded="0"><span class="desc-text">${esc(w.desc.slice(0,160).trim())}\u2026</span><button class="see-more-btn" type="button">See more</button></div>`
+          : `<div class="work-desc">${esc(w.desc)}</div>`) : '';
+        const bodyHtml = hasDriveVideo
+          ? `<div class="work-body feature-story-body">
+              <div class="feature-story-copy">
+                <div class="feature-kicker"><span class="work-cat">${esc(w.cat||'Animation')}</span><span class="feature-kicker-note">Featured project</span></div>
+                <div class="work-title">${esc(w.title)}</div>
+                ${descriptionHtml}
+              </div>
+              <aside class="feature-story-meta" aria-label="Project details">
+                <div class="feature-meta-label">Project details</div>
+                <div class="feature-meta-item"><i class="fas fa-cube"></i> ${esc(w.tool||'Blender')}</div>
+                <div class="feature-meta-item"><i class="fas fa-film"></i> Drive video preview</div>
+                <div class="feature-actions">
+                  <button class="feature-play-btn work-video-btn" type="button" data-video-id="${esc(w.id)}"><i class="fas fa-play"></i> Watch film</button>
+                  <a class="feature-detail-link" href="${esc(workRouteUrl(w.id))}">Project details →</a>
+                </div>
+              </aside>
+            </div>`
+          : `<div class="work-body">
               <div class="work-cat">${esc(w.cat||'Other')}</div>
               <div class="work-title">${esc(w.title)}</div>
-              ${w.desc ? (w.desc.length > 160
-                ? `<div class="work-desc" data-full="${esc(w.desc)}" data-expanded="0"><span class="desc-text">${esc(w.desc.slice(0,160).trim())}\u2026</span><button class="see-more-btn" type="button">See more</button></div>`
-                : `<div class="work-desc">${esc(w.desc)}</div>`) : ''}
+              ${descriptionHtml}
               <div class="work-footer">
                 <div class="work-tool"><i class="fas fa-cube" style="color:var(--blue)"></i> ${esc(w.tool||'Blender')}</div>
                 <a class="work-link" href="${esc(workRouteUrl(w.id))}"><i class="fas fa-link"></i> View details →</a>
-                ${hasDriveVideo ? `<button class="work-link work-video-btn" type="button" data-video-id="${esc(w.id)}"><i class="fas fa-play-circle"></i> Play video</button>` : ''}
                 ${w.link ? `<a class="work-link" href="${esc(w.link)}" target="_blank" rel="noopener">
                   ${hasExternalVideo ? '<i class="fab fa-youtube"></i> Watch' : '<i class="fas fa-external-link-alt"></i> Open'} →
                 </a>` : ''}
@@ -1064,7 +1090,15 @@
                   <i class="fas fa-cart-shopping"></i> Marketplace →
                 </a>` : ''}
               </div>
+            </div>`;
+        return `
+          <div class="work-card${hasDriveVideo ? ' has-drive-video' : ''}" data-id="${w.id}">
+            ${mediaHtml}
+            <div class="admin-actions work-actions">
+              <button class="work-action-btn edit-btn" data-id="${w.id}" title="Edit"><i class="fas fa-pen"></i></button>
+              <button class="work-action-btn del-btn"  data-id="${w.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
             </div>
+            ${bodyHtml}
           </div>`;
       }));
 
