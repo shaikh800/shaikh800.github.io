@@ -329,10 +329,13 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   background-size:14px 14px;opacity:.55;
 }
 .hm-photo .script{             /* handwritten "Build Better Tomorrow" */
-  position:absolute;top:34%;right:-10%;z-index:4;
+  /* Keep the message inside the composition.  The previous negative right
+     offset pushed the final letters outside the visible hero on wide screens. */
+  position:absolute;top:34%;right:3%;z-index:5;
   font-family:'Caveat','Segoe Script',cursive;font-weight:600;
   font-size:clamp(20px,2vw,26px);line-height:1.05;
   color:var(--accent);text-align:center;transform:rotate(-6deg);
+  text-shadow:0 1px 12px rgba(255,255,255,.9);
 }
 .hm-script-line{               /* short underline stroke under the script */
   display:block;width:52px;height:8px;margin:4px auto 0;
