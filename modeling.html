@@ -104,6 +104,12 @@
     .project-hero-copy .work-cat { align-self:flex-start; }
     .project-hero-copy h2 { font-size:clamp(34px,4vw,54px); line-height:.98; margin:8px 0 18px; letter-spacing:-.045em; }
     .project-hero-copy p { color:var(--muted); font-size:15px; line-height:1.8; margin:0; white-space:pre-wrap; }
+    /* Keep every project overview the same calm, scannable height. The full copy
+       is only opened deliberately, rather than making one project taller than another. */
+    .project-description { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:8; }
+    .project-description.is-expanded { display:block; overflow:visible; }
+    .project-description-toggle { align-self:flex-start; margin:12px 0 0; padding:0; border:0; background:transparent; color:var(--ink); font:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+    .project-description-toggle:hover { color:var(--blue); text-decoration:underline; }
     .project-hero-meta { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
     .project-hero-meta span { border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:12px; font-weight:700; color:var(--muted); }
     .project-gallery { width:min(1440px,100%); margin:0 auto; padding:42px clamp(28px,4vw,58px) 56px; }
@@ -469,6 +475,7 @@
       .project-hero-copy { padding:24px 20px 22px; }
       .project-hero-copy h2 { font-size:34px; margin:8px 0 14px; }
       .project-hero-copy p { font-size:15px; line-height:1.7; }
+      .project-description { -webkit-line-clamp:6; }
       .project-hero-meta { gap:7px; margin-top:18px; }
       .project-hero-meta span { padding:7px 9px; font-size:12px; }
       .project-gallery { padding:24px 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
@@ -1169,9 +1176,12 @@
         <button class="project-carousel-arrow next" type="button" data-carousel-next aria-label="Next media"><i class="fas fa-chevron-right"></i></button>` : '';
       const firstKind = media[0]?.type === 'video' ? '<i class="fas fa-play-circle"></i> Video' : '<i class="fas fa-image" style="color:#fff"></i> Image';
       const carousel = `<div class="project-carousel" data-project-carousel>${carouselSlides}${carouselControls}<div class="project-carousel-status" data-carousel-status>${firstKind} · 1 / ${Math.max(media.length, 1)}</div></div>`;
+      const description = w.desc || 'A Blender project.';
+      const hasLongDescription = description.trim().length > 360;
       document.getElementById('project-detail-content').innerHTML = `<section class="project-hero">
         <div class="project-hero-visual">${carousel}</div>
-        <div class="project-hero-copy"><span class="work-cat">${esc(w.cat || 'Project')}</span><h2>${esc(w.title)}</h2><p>${esc(w.desc || 'A Blender project.')}</p>
+        <div class="project-hero-copy"><span class="work-cat">${esc(w.cat || 'Project')}</span><h2>${esc(w.title)}</h2>
+          <p class="project-description">${esc(description)}</p>${hasLongDescription ? '<button class="project-description-toggle" type="button" aria-expanded="false">See more</button>' : ''}
           <div class="project-hero-meta"><span><i class="fas fa-cube"></i> ${esc(w.tool || 'Blender')}</span><span><i class="fas fa-images"></i> ${imageCount} image${imageCount === 1 ? '' : 's'}</span>${hasVideo ? '<span><i class="fas fa-film"></i> Animation included</span>' : ''}</div>
         </div>
       </section>`;
@@ -1187,6 +1197,13 @@
       };
       carouselRoot.querySelector('[data-carousel-prev]')?.addEventListener('click', () => showSlide(activeSlide - 1));
       carouselRoot.querySelector('[data-carousel-next]')?.addEventListener('click', () => showSlide(activeSlide + 1));
+      document.querySelector('#project-detail-content .project-description-toggle')?.addEventListener('click', e => {
+        const button = e.currentTarget;
+        const copy = document.querySelector('#project-detail-content .project-description');
+        const expanded = copy.classList.toggle('is-expanded');
+        button.textContent = expanded ? 'See less' : 'See more';
+        button.setAttribute('aria-expanded', String(expanded));
+      });
       document.querySelectorAll('#project-detail-content [data-gallery-src]').forEach(img => img.addEventListener('click', () => {
         document.getElementById('img-view-title').innerHTML = `<i class="fas fa-image" style="color:var(--blue);margin-right:8px;"></i>${esc(w.title)}`;
         document.getElementById('img-view-src').src = img.dataset.gallerySrc;
