@@ -145,6 +145,25 @@ textarea.inp { resize: vertical; min-height: 70px; line-height: 1.6; }
 .modal-close { background: none; border: none; font-size: 18px; color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
 .modal-close:hover { background: var(--surface-soft); }
 
+/* Full-size reading workspaces: papers and detailed result reviews should not
+   appear as small floating cards on either phones or laptops. */
+#modal-paper, #modal-mis { padding:0; background:var(--surface); backdrop-filter:none; }
+#modal-paper .modal-box, #modal-mis .modal-box {
+  width:100vw; max-width:none; height:100dvh; max-height:none;
+  border-radius:0; box-shadow:none; padding:0; display:flex; flex-direction:column;
+}
+#modal-paper .modal-hd, #modal-mis .modal-hd {
+  flex:0 0 auto; padding:18px clamp(18px,4vw,56px); margin:0; border-radius:0;
+}
+#modal-paper #paper-body, #modal-mis #mis-content {
+  flex:1 1 auto; min-height:0; overflow:auto; margin:0;
+  padding:clamp(18px,3vw,42px); border-radius:0; border:0;
+}
+@media (max-width:600px) {
+  #modal-paper .modal-hd, #modal-mis .modal-hd { padding:14px 16px; }
+  #modal-paper #paper-body, #modal-mis #mis-content { padding:16px; }
+}
+
 /* ── toast ── */
 .acad-toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 11px 20px; border-radius: 100px; font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: .25s; z-index: 5000; max-width: 90vw; text-align: center; font-family: 'Inter', sans-serif; }
 .acad-toast.show { opacity: 1; transform: translate(-50%, 0); }

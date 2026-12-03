@@ -428,6 +428,15 @@
     .upload-file-summary { display:none; margin:10px 0; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-soft); color:var(--muted); font-size:12px; line-height:1.45; }
     .upload-file-summary.show { display:block; }
     .upload-file-summary strong { color:var(--ink); }
+
+    /* File preview is a complete reading task, not a compact popup. */
+    #modalResearchPreview { padding:0; background:var(--surface); backdrop-filter:none; }
+    #modalResearchPreview .modal-box {
+      width:100vw !important; max-width:none !important; height:100dvh !important;
+      max-height:none !important; border-radius:0; box-shadow:none;
+    }
+    #modalResearchPreview .modal-head { padding:18px clamp(18px,4vw,56px); border-radius:0; }
+    @media (max-width:600px) { #modalResearchPreview .modal-head { padding:14px 16px; } }
   </style>
 </head>
 <body>

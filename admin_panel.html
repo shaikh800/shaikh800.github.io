@@ -260,6 +260,27 @@
     .modal-close { background: none; border: none; font-size: 18px; color: var(--muted); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
     .modal-close:hover { background: var(--surface-soft); }
 
+    /* Detailed student and result views open as full workspaces. Confirmation
+       and short input dialogs intentionally remain compact. */
+    #modal-student, #modal-mistakes { padding:0; background:var(--surface); backdrop-filter:none; }
+    #modal-student .modal-box, #modal-mistakes .modal-box {
+      width:100vw; max-width:none !important; height:100dvh; max-height:none;
+      border-radius:0; box-shadow:none; padding:0; display:flex; flex-direction:column;
+    }
+    #modal-student .modal-hd, #modal-mistakes .modal-hd {
+      flex:0 0 auto; padding:18px clamp(18px,4vw,56px); margin:0;
+    }
+    #modal-student .bio-grid, #modal-student h4, #modal-student #modal-stu-results,
+    #modal-mistakes #modal-mistakes-content { margin-left:clamp(18px,4vw,56px); margin-right:clamp(18px,4vw,56px); }
+    #modal-student #modal-stu-results, #modal-mistakes #modal-mistakes-content {
+      flex:1 1 auto; min-height:0; overflow:auto; margin-bottom:clamp(18px,4vw,56px);
+    }
+    @media (max-width:600px) {
+      #modal-student .modal-hd, #modal-mistakes .modal-hd { padding:14px 16px; }
+      #modal-student .bio-grid, #modal-student h4, #modal-student #modal-stu-results,
+      #modal-mistakes #modal-mistakes-content { margin-left:16px; margin-right:16px; }
+    }
+
     /* ── Result Card (in modal) ── */
     .result-card {
       background: var(--surface-soft); border: 1px solid var(--line);

@@ -455,6 +455,31 @@
       .rc-download { min-height:40px; }
       .fs-actions { width:100%; justify-content:space-between; }
     }
+
+    /* Resource viewing and resource management are full workspaces. */
+    #modal-image, #modal-resource, #modal-edit {
+      padding:0; background:var(--surface); backdrop-filter:none;
+    }
+    #modal-image .modal-box, #modal-resource .modal-box, #modal-edit .modal-box {
+      width:100vw; max-width:none; height:100dvh; max-height:none;
+      border-radius:0; box-shadow:none; display:flex; flex-direction:column;
+    }
+    #modal-image .modal-head, #modal-resource .modal-head, #modal-edit .modal-head {
+      flex:0 0 auto; border-radius:0; padding:18px clamp(18px,4vw,56px);
+    }
+    #modal-image .modal-body, #modal-resource .modal-body, #modal-edit .modal-body {
+      flex:1 1 auto; min-height:0; overflow:auto; padding:clamp(18px,3vw,42px);
+    }
+    #modal-resource .modal-footer, #modal-edit .modal-footer {
+      flex:0 0 auto; padding:14px clamp(18px,4vw,56px);
+    }
+    #modal-image .img-viewer-wrap { max-width:1180px; margin:0 auto; }
+    #modal-image .img-viewer-wrap img { max-height:calc(100dvh - 190px); }
+    @media (max-width:600px) {
+      #modal-image .modal-head, #modal-resource .modal-head, #modal-edit .modal-head { padding:14px 16px; }
+      #modal-image .modal-body, #modal-resource .modal-body, #modal-edit .modal-body { padding:16px; }
+      #modal-resource .modal-footer, #modal-edit .modal-footer { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    }
   </style>
 </head>
 <body>

@@ -479,6 +479,34 @@
       #toast-wrap { left:12px; right:12px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); }
       .toast { font-size:14px; }
     }
+
+    /* Project viewing, media playback and project management use the whole
+       viewport rather than appearing as compact floating dialogs. */
+    #modal-project, #modal-work, #modal-img, #modal-video {
+      padding:0; background:var(--surface); backdrop-filter:none;
+    }
+    #modal-project .modal-box, #modal-work .modal-box,
+    #modal-img .modal-box, #modal-video .modal-box {
+      width:100vw; max-width:none; height:100dvh; max-height:none;
+      border-radius:0; box-shadow:none; display:flex; flex-direction:column;
+    }
+    #modal-project .modal-head, #modal-work .modal-head,
+    #modal-img .modal-head, #modal-video .modal-head {
+      flex:0 0 auto; border-radius:0; padding:18px clamp(18px,4vw,56px);
+    }
+    #modal-project .modal-body, #modal-work .modal-body,
+    #modal-img .modal-body, #modal-video .modal-body {
+      flex:1 1 auto; min-height:0; overflow:auto;
+    }
+    #modal-project .modal-footer, #modal-work .modal-footer {
+      flex:0 0 auto; padding:14px clamp(18px,4vw,56px);
+    }
+    #modal-img .modal-body, #modal-video .modal-body { padding:clamp(16px,3vw,42px); }
+    @media (max-width:600px) {
+      #modal-project .modal-head, #modal-work .modal-head,
+      #modal-img .modal-head, #modal-video .modal-head { padding:14px 16px; }
+      #modal-project .modal-footer, #modal-work .modal-footer { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    }
   </style>
 </head>
 <body>
