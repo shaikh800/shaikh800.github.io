@@ -69,6 +69,7 @@
       width:100%; aspect-ratio:16/9; object-fit:cover; display:block;
       background:var(--surface-soft); transition:transform 0.4s var(--ease-out);
       transform:var(--thumb-transform, translate(0,0) rotate(0deg) scale(1));
+      object-position:var(--thumb-position, 50% 50%);
     }
     .work-card:hover .work-thumb { transform:var(--thumb-transform, translate(0,0) rotate(0deg) scale(1)) scale(1.03); }
     .work-thumb-wrap { overflow:hidden; position:relative; }
@@ -238,6 +239,7 @@
     .thumb-preview img {
       width:100%; height:100%; object-fit:cover; display:block;
       transform:var(--thumb-transform, translate(0,0) rotate(0deg) scale(1));
+      object-position:var(--thumb-position, 50% 50%);
       transform-origin:center; cursor:grab; touch-action:none;
     }
     .thumb-preview img.dragging { cursor:grabbing; }
@@ -590,7 +592,7 @@
               <input type="range" id="thumb-zoom" min="1" max="2.5" step="0.05" value="1" aria-label="Thumbnail zoom">
               <span class="thumb-zoom-value" id="thumb-zoom-value">100%</span>
             </div>
-            <p class="thumb-adjust-hint">Drag or use arrows to move. Zoom increases automatically to keep the thumbnail filled.</p>
+            <p class="thumb-adjust-hint">Drag or use arrows to move. Zoom changes only with the zoom slider.</p>
           </div>
         </div>
       </div>
@@ -1046,26 +1048,25 @@
         flipX: source.flipX === true,
         flipY: source.flipY === true
       };
-      // Keep the whole crop covered. The further the image is moved, the more
-      // we zoom automatically, so position never gets silently clipped.
+      // Position and zoom are independent. Arrow/drag controls only move the
+      // visible crop; the zoom slider is the only control that changes scale.
       const rotationZoom = Math.abs(adjust.rotate) % 180 !== 0 ? 1.78 : 1;
-      const movementZoom = 1 + Math.max(Math.abs(adjust.x), Math.abs(adjust.y)) / 45;
-      adjust.zoom = clampThumbNumber(source.zoom, Math.max(rotationZoom, movementZoom), 2.5, Math.max(rotationZoom, movementZoom));
-      const moveLimit = Math.max(0, (adjust.zoom - 1) * 45);
-      adjust.x = clampThumbNumber(adjust.x, -moveLimit, moveLimit, 0);
-      adjust.y = clampThumbNumber(adjust.y, -moveLimit, moveLimit, 0);
+      adjust.zoom = clampThumbNumber(source.zoom, rotationZoom, 2.5, rotationZoom);
       return adjust;
     }
     function getThumbTransform(value) {
       const adjust = normalizeThumbAdjust(value);
-      return `translate(${adjust.x}%, ${adjust.y}%) rotate(${adjust.rotate}deg) scale(${adjust.zoom}) scaleX(${adjust.flipX ? -1 : 1}) scaleY(${adjust.flipY ? -1 : 1})`;
+      return `rotate(${adjust.rotate}deg) scale(${adjust.zoom}) scaleX(${adjust.flipX ? -1 : 1}) scaleY(${adjust.flipY ? -1 : 1})`;
     }
     function getThumbStyle(value) {
-      return `style="--thumb-transform:${getThumbTransform(value)}"`;
+      const adjust = normalizeThumbAdjust(value);
+      // In object-fit:cover, object-position pans the crop without scaling.
+      return `style="--thumb-transform:${getThumbTransform(adjust)};--thumb-position:${50 - adjust.x}% ${50 - adjust.y}%"`;
     }
     function refreshThumbAdjustUI() {
       const previewImage = document.getElementById('thumb-preview-img');
       previewImage.style.setProperty('--thumb-transform', getThumbTransform(activeThumbAdjust));
+      previewImage.style.setProperty('--thumb-position', `${50 - activeThumbAdjust.x}% ${50 - activeThumbAdjust.y}%`);
       document.getElementById('thumb-zoom').value = activeThumbAdjust.zoom;
       document.getElementById('thumb-zoom-value').textContent = `${Math.round(activeThumbAdjust.zoom * 100)}%`;
       document.querySelector('[data-thumb-action="flip-x"]').classList.toggle('active', activeThumbAdjust.flipX);
@@ -1096,7 +1097,6 @@
         case 'left': activeThumbAdjust.x -= step; break;
         case 'right': activeThumbAdjust.x += step; break;
       }
-      if (Math.abs(activeThumbAdjust.rotate) % 180 !== 0) activeThumbAdjust.zoom = Math.max(activeThumbAdjust.zoom, 1.78);
       setActiveThumbAdjust(activeThumbAdjust);
     });
     document.getElementById('thumb-adjust-reset').addEventListener('click', () => setActiveThumbAdjust(defaultThumbAdjust()));
