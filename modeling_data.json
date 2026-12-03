@@ -1,6 +1,24 @@
 {
   "works": [
     {
+      "id": "cyclops-animation-20261203",
+      "title": "Cyclops",
+      "desc": "A stylized hard-surface robot animation created in Blender. This short cinematic piece focuses on the Cyclops character's mechanical form, articulated legs, metallic materials, and dramatic studio lighting. The animation is rendered in HD at 30 fps, with a moody black-and-white presentation and a red accent light.",
+      "cat": "Animation",
+      "tool": "Blender",
+      "link": "",
+      "marketLink": "",
+      "img": "assets/cyclops-blender-animation.jpg",
+      "imgSrc": "asset",
+      "driveLink": "",
+      "driveFileId": "",
+      "driveFileName": "",
+      "driveAccess": "preview",
+      "videoDriveLink": "https://drive.google.com/file/d/1HU9SleMfGvXusjrmJRpIKevQvTN7WENB/view?usp=sharing",
+      "videoFileId": "1HU9SleMfGvXusjrmJRpIKevQvTN7WENB",
+      "videoFileName": "Cyclops — Blender Animation.mp4"
+    },
+    {
       "id": "mwz62lptj18w",
       "title": "Evening Light",
       "desc": "What a cozy and atmospheric render! 🕯️\n\nTwo white candles in clear glass holders sit on a weathered wooden surface, their small flames glowing warmly in the dim light. Scattered autumn leaves add a seasonal, melancholic touch to the scene. In the background, a dramatic deep red and orange sunset bleeds through what appears to be a window, casting a moody, cinematic atmosphere across the whole composition.\n\nThe depth of field effect — with the foreground candle sharp and the background one softly blurred — gives it a very professional, photorealistic quality. The interplay between the warm candlelight and the fiery sunset creates a really beautiful contrast against the dark surroundings.\n\nOverall it has a very peaceful yet slightly somber autumn evening vibe. Great work with the lighting and mood! 🍂",
