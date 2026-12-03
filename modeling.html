@@ -79,6 +79,16 @@
       padding:3px 8px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:5px;
     }
     .work-thumb-wrap::after { content:""; position:absolute; inset:auto 0 0; height:38%; background:linear-gradient(transparent, rgba(0,0,0,0.28)); pointer-events:none; }
+    /* Featured animations show the final render and playable video together. */
+    .work-card.has-drive-video { grid-column:1 / -1; }
+    .work-feature-media { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); background:#111; }
+    .work-feature-image, .work-video-preview { min-width:0; aspect-ratio:16/9; position:relative; overflow:hidden; }
+    .work-feature-image { border-right:1px solid rgba(255,255,255,0.2); }
+    .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { height:100%; aspect-ratio:auto; }
+    .work-video-preview { background:#111; }
+    .work-video-preview iframe { width:100%; height:100%; border:0; display:block; background:#111; }
+    .media-label { position:absolute; z-index:2; top:12px; left:12px; padding:5px 9px; border-radius:999px; background:rgba(10,10,10,0.76); color:#fff; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
+    .media-label.video { background:rgba(220,38,38,.9); }
     .work-thumb-placeholder {
       width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
       background:linear-gradient(135deg, var(--surface-soft), rgba(23,22,15,0.06));
@@ -87,6 +97,9 @@
     /* Phones: shorter thumbnails and tighter card text so more of each project fits on screen */
     @media (max-width: 600px) {
       .work-thumb, .work-thumb-placeholder { aspect-ratio:2/1; }
+      .work-feature-media { grid-template-columns:1fr; }
+      .work-feature-image { border-right:0; border-bottom:1px solid rgba(255,255,255,0.2); }
+      .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { aspect-ratio:16/9; }
       .work-thumb-placeholder { font-size:36px; }
       .work-body { padding:14px 16px; }
       .work-title { font-size:16px; }
@@ -1011,12 +1024,22 @@
         const hasExternalVideo = w.link && (w.link.includes('youtube') || w.link.includes('youtu.be'));
         const hasDriveVideo = !!(w.videoFileId || extractDriveId(w.videoDriveLink || ''));
         const hasVideo = hasExternalVideo || hasDriveVideo;
-        return `
-          <div class="work-card" data-id="${w.id}">
-            <div class="work-thumb-wrap">
+        const driveVideoId = hasDriveVideo ? (w.videoFileId || extractDriveId(w.videoDriveLink || '')) : '';
+        const mediaHtml = hasDriveVideo
+          ? `<div class="work-feature-media">
+              <div class="work-feature-image"><span class="media-label">Render image</span>${imgHtml}</div>
+              <div class="work-video-preview">
+                <span class="media-label video"><i class="fas fa-play"></i> Blender animation</span>
+                <iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveVideoId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
+              </div>
+            </div>`
+          : `<div class="work-thumb-wrap">
               ${imgHtml}
-              ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> ${hasDriveVideo ? 'Drive video' : 'Video'}</div>` : ''}
-            </div>
+              ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> Video</div>` : ''}
+            </div>`;
+        return `
+          <div class="work-card${hasDriveVideo ? ' has-drive-video' : ''}" data-id="${w.id}">
+            ${mediaHtml}
             <div class="admin-actions work-actions">
               <button class="work-action-btn edit-btn" data-id="${w.id}" title="Edit"><i class="fas fa-pen"></i></button>
               <button class="work-action-btn del-btn"  data-id="${w.id}" title="Delete"><i class="fas fa-trash-alt"></i></button>
