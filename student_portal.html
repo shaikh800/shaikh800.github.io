@@ -359,10 +359,10 @@ function renderExams() {
   hide('exams-loader');
   const pend = examList.filter(e => e.status !== 'done'), done = examList.filter(e => e.status === 'done');
   const card = e => {
-    const meta = `<div class="exam-meta"><span><i class="fas fa-chalkboard-user"></i> ${esc(e.teacherName)}</span><span><i class="far fa-clock"></i> ${e.durationMin} minutes</span><span><i class="fas fa-list-ol"></i> ${e.qCount} Questions</span>${e.status === 'done' ? `<span><i class="fas fa-star"></i> Score: <b>${e.score}/${e.total}</b></span>` : ''}</div>`;
+    const meta = `<div class="exam-meta"><span><i class="fas fa-chalkboard-user"></i> ${esc(e.teacherName)}</span><span><i class="far fa-clock"></i> ${e.durationMin} minutes</span><span><i class="fas fa-list-ol"></i> ${e.qCount} Questions</span>${e.status === 'done' || e.status === 'retake' ? `<span><i class="fas fa-star"></i> Best score: <b>${e.score}/${e.total}</b></span>` : ''}</div>`;
     if (e.status === 'done') return `<div class="exam-card"><span class="ekbadge eb-done"><i class="fas fa-check"></i> Done</span><h3>${esc(e.title)}</h3>${meta}<a class="btn secondary full" href="exam.html?review=${encodeURIComponent(e.id)}"><i class="fas fa-eye"></i> View paper &amp; rank</a></div>`;
-    const run = e.status === 'in-progress';
-    return `<div class="exam-card"><span class="ekbadge ${run ? 'eb-run' : 'eb-new'}">${run ? 'In progress' : 'New'}</span><h3>${esc(e.title)}</h3>${meta}<a class="btn primary full" href="exam.html?examId=${encodeURIComponent(e.id)}"><i class="fas fa-${run ? 'rotate-right' : 'play'}"></i> ${run ? 'Continue exam' : 'Start exam'}</a></div>`;
+    const run = e.status === 'in-progress', retake = e.status === 'retake';
+    return `<div class="exam-card"><span class="ekbadge ${run ? 'eb-run' : 'eb-new'}">${run ? 'In progress' : retake ? 'Retake approved' : 'New'}</span><h3>${esc(e.title)}</h3>${meta}${retake ? '<p class="sub" style="margin:6px 0 12px;">Only a higher score will replace your saved best result.</p>' : ''}<a class="btn primary full" href="exam.html?examId=${encodeURIComponent(e.id)}"><i class="fas fa-${run ? 'rotate-right' : 'play'}"></i> ${run ? 'Continue exam' : retake ? 'Start retake' : 'Start exam'}</a></div>`;
   };
   $('grid-pending').innerHTML = pend.map(card).join('');
   $('grid-done').innerHTML = done.map(card).join('');

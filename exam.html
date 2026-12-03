@@ -155,6 +155,7 @@
     <p class="sub" id="rs-exam" style="margin:0 0 4px;"></p>
     <h2 style="margin:0 0 6px;font-size:22px;" id="rs-title">Result</h2>
     <p class="sub" id="rs-name" style="margin:0 0 6px;"></p>
+    <p class="sub hide" id="rs-retake" style="margin:0 0 12px;font-weight:700;"></p>
     <div class="hero-ring"><b id="rs-score">0</b><i></i><span id="rs-total">0</span></div>
     <div class="stat-row">
       <div class="stat-box" style="border-color:#86efac;"><b style="color:#166534;" id="rs-c">0</b><small>Correct</small></div>
@@ -281,9 +282,9 @@ async function startExam() {
     hideLoader();
     if (handleGateError(d)) return;
     questions = d.questions; answers = d.saved && d.saved.length === questions.length ? d.saved.slice() : questions.map(() => -1);
-    try { // merge a local backup if the server copy is empty (e.g. offline before)
+    try { // Only merge a local backup when resuming this server-side attempt.
       const bk = JSON.parse(localStorage.getItem('acad_draft_' + examId) || 'null');
-      if (bk && bk.length === answers.length) bk.forEach((v, i) => { if (answers[i] === -1 && v >= 0) answers[i] = v; });
+      if (d.resumed && bk && bk.length === answers.length) bk.forEach((v, i) => { if (answers[i] === -1 && v >= 0) answers[i] = v; });
     } catch (e) {}
     endAt = Date.now() + d.remainingSec * 1000;
     $('run-title').textContent = d.exam.title;
@@ -387,6 +388,14 @@ function renderResult(justSubmitted) {
   $('rs-exam').innerHTML = '<i class="fas fa-chalkboard-user"></i> ' + esc(d.exam.teacherName);
   $('rs-title').textContent = d.exam.title;
   $('rs-name').textContent = r.name || '';
+  const retake = d.retake;
+  const retakeNote = $('rs-retake');
+  if (retake) {
+    retakeNote.classList.remove('hide');
+    retakeNote.textContent = retake.newHigh
+      ? `Retake score ${retake.currentScore}/${r.total} — new best score (previous ${retake.previousHigh}/${r.total}).`
+      : `Retake score ${retake.currentScore}/${r.total}. Your saved best remains ${retake.retainedScore}/${r.total}.`;
+  } else retakeNote.classList.add('hide');
   $('rs-score').textContent = r.score; $('rs-total').textContent = r.total || (d.questions ? d.questions.length : '');
   $('rs-c').textContent = d.questions ? r.correct : '—'; $('rs-w').textContent = d.questions ? r.wrong : '—'; $('rs-s').textContent = d.questions ? r.skipped : '—';
   $('rs-rank').textContent = r.rank ? '#' + r.rank + ' / ' + r.participants : '—';
@@ -395,7 +404,7 @@ function renderResult(justSubmitted) {
   rankingLoaded = false; rvFilter = 'all';
   showResultTab('review');
   drawReview();
-  if (justSubmitted) acadToast('Submitted ✓', 'ok');
+  if (justSubmitted) acadToast(retake ? (retake.newHigh ? 'New best score saved ✓' : 'Retake submitted ✓') : 'Submitted ✓', 'ok');
 }
 function showResultTab(v) {
   document.querySelectorAll('#rs-tabs .chip-btn').forEach(b => b.classList.toggle('active', b.dataset.v === v));

@@ -651,7 +651,7 @@ async function viewPaper(examId, sid) {
   openModal('modal-paper'); acadTypeset($('paper-body'));
 }
 async function clearResult(examId, sid, name) {
-  if (!await acadConfirm({ title: 'Allow a retake?', message: 'Delete ' + name + "’s result so they can take this exam again?", confirmLabel: 'Allow retake', danger: true })) return;
+  if (!await acadConfirm({ title: 'Allow a retake?', message: name + ' আবার পরীক্ষা দিতে পারবে। পুরোনো সর্বোচ্চ ফলাফল থাকবে; নতুন ফল শুধু বেশি হলে সেটি বদলাবে।', confirmLabel: 'Allow retake', danger: true })) return;
   const d = await teacherCall('teacherDeleteResult', { examId, studentId: sid });
   if (guard(d)) return;
   acadToast(d.message || 'Done', d.status === 'success' ? 'ok' : 'err'); loadResults(); loadExams();

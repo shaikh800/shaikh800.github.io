@@ -658,12 +658,14 @@ const LINKS_SHEET    = 'Links';
 const EXAMS_SHEET    = 'Exams';
 const EXAMQ_SHEET    = 'ExamQ';
 const ATTEMPTS_SHEET = 'Attempts';
+const RETAKES_SHEET  = 'Retake Grants';
 
 const TEACHER_HEADER = ['ID', 'Name', 'Mobile', 'PassHash', 'Subject', 'Institution', 'Status', 'Time', 'ResetRequest'];
 const LINK_HEADER    = ['StudentID', 'TeacherID', 'Status', 'Time'];
 const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', 'Live', 'AllowMode', 'AllowedIds', 'QCount', 'Created', 'Updated', 'Meta'];
 const EXAMQ_HEADER   = ['ExamID', 'Chunk', 'Json'];
-const ATTEMPT_HEADER = ['ExamID', 'StudentID', 'StartedAt', 'Status', 'AnswersJson', 'SavedAt'];
+const ATTEMPT_HEADER = ['ExamID', 'StudentID', 'StartedAt', 'Status', 'AnswersJson', 'SavedAt', 'LayoutJson'];
+const RETAKE_HEADER  = ['ExamID', 'StudentID', 'GrantedAt', 'TeacherID'];
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;   // student / teacher login lasts 7 days
 const SUBMIT_GRACE_MS = 2 * 60 * 1000;            // network slack after the timer hits zero
@@ -691,7 +693,14 @@ function rows_(sh) {
 function teachersSheet_() { return v4Sheet_(TEACHERS_SHEET, TEACHER_HEADER).sh; }
 function examsSheet_()    { return v4Sheet_(EXAMS_SHEET, EXAM_HEADER).sh; }
 function examQSheet_()    { return v4Sheet_(EXAMQ_SHEET, EXAMQ_HEADER).sh; }
-function attemptsSheet_() { return v4Sheet_(ATTEMPTS_SHEET, ATTEMPT_HEADER).sh; }
+function attemptsSheet_() {
+  const sh = v4Sheet_(ATTEMPTS_SHEET, ATTEMPT_HEADER).sh;
+  // Existing sheets used the first six columns.  Add the per-attempt shuffle
+  // layout without disturbing an active old attempt.
+  if (!sh.getRange(1, 7).getValue()) sh.getRange(1, 7).setValue('LayoutJson').setBackground('#0f172a').setFontColor('#ffffff').setFontWeight('bold');
+  return sh;
+}
+function retakesSheet_() { return v4Sheet_(RETAKES_SHEET, RETAKE_HEADER).sh; }
 function linksSheet_() {
   const r = v4Sheet_(LINKS_SHEET, LINK_HEADER);
   if (r.created) {
@@ -1276,10 +1285,103 @@ function findAttempt_(examId, studentId) {
   const d = rows_(attemptsSheet_());
   for (let i = 0; i < d.length; i++) {
     if (String(d[i][0]) === String(examId) && String(d[i][1]) === String(studentId)) {
-      return { row: i + 2, examId: String(d[i][0]), studentId: String(d[i][1]), startedAt: Number(d[i][2]), status: String(d[i][3]), answers: String(d[i][4] || ''), savedAt: Number(d[i][5]) || 0 };
+      return { row: i + 2, examId: String(d[i][0]), studentId: String(d[i][1]), startedAt: Number(d[i][2]), status: String(d[i][3]), answers: String(d[i][4] || ''), savedAt: Number(d[i][5]) || 0, layout: String(d[i][6] || '') };
     }
   }
   return null;
+}
+function findRetakeGrant_(examId, studentId) {
+  const d = rows_(retakesSheet_());
+  for (let i = 0; i < d.length; i++) {
+    if (String(d[i][0]) === String(examId) && String(d[i][1]) === String(studentId)) {
+      return { row: i + 2, examId: String(d[i][0]), studentId: String(d[i][1]), grantedAt: Number(d[i][2]) || 0, teacherId: String(d[i][3] || '') };
+    }
+  }
+  return null;
+}
+function setRetakeGrant_(examId, studentId, teacherId) {
+  const sh = retakesSheet_();
+  const old = findRetakeGrant_(examId, studentId);
+  const values = [[String(examId), String(studentId), Date.now(), String(teacherId || '')]];
+  if (old) sh.getRange(old.row, 1, 1, 4).setValues(values);
+  else sh.appendRow(values[0]);
+}
+function clearRetakeGrant_(examId, studentId) {
+  const grant = findRetakeGrant_(examId, studentId);
+  if (grant) retakesSheet_().deleteRow(grant.row);
+}
+function deleteAttempts_(examId, studentId) {
+  const sh = attemptsSheet_();
+  const d = rows_(sh);
+  for (let i = d.length - 1; i >= 0; i--) {
+    if (String(d[i][0]) === String(examId) && String(d[i][1]) === String(studentId)) sh.deleteRow(i + 2);
+  }
+}
+function shuffled_(items) {
+  const out = items.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+  }
+  return out;
+}
+function shuffledChanged_(items) {
+  const out = shuffled_(items);
+  if (out.length > 1 && out.every(function (value, index) { return value === items[index]; })) {
+    const tmp = out[0]; out[0] = out[1]; out[1] = tmp;
+  }
+  return out;
+}
+function identityLayout_(qs) {
+  return qs.map(function (q, qIndex) {
+    return { qIndex: qIndex, optionOrder: q.opts.map(function (_, optIndex) { return optIndex; }) };
+  });
+}
+function newAttemptLayout_(qs) {
+  return shuffledChanged_(qs.map(function (_, i) { return i; })).map(function (qIndex) {
+    return { qIndex: qIndex, optionOrder: shuffledChanged_(qs[qIndex].opts.map(function (_, i) { return i; })) };
+  });
+}
+function parseAttemptLayout_(json, qs) {
+  let layout = null;
+  try { layout = JSON.parse(json || 'null'); } catch (e) {}
+  if (!Array.isArray(layout) || layout.length !== qs.length) return identityLayout_(qs);
+  const seenQuestions = {};
+  for (let i = 0; i < layout.length; i++) {
+    const slot = layout[i] || {};
+    const qIndex = Number(slot.qIndex);
+    const opts = slot.optionOrder;
+    if (!Number.isInteger(qIndex) || qIndex < 0 || qIndex >= qs.length || seenQuestions[qIndex] || !Array.isArray(opts) || opts.length !== qs[qIndex].opts.length) return identityLayout_(qs);
+    const seenOptions = {};
+    for (let j = 0; j < opts.length; j++) {
+      const optIndex = Number(opts[j]);
+      if (!Number.isInteger(optIndex) || optIndex < 0 || optIndex >= qs[qIndex].opts.length || seenOptions[optIndex]) return identityLayout_(qs);
+      seenOptions[optIndex] = true;
+    }
+    seenQuestions[qIndex] = true;
+  }
+  return layout;
+}
+function displayQuestions_(qs, layout) {
+  return layout.map(function (slot) {
+    const q = qs[slot.qIndex];
+    const visible = stripQ_(q);
+    visible.opts = slot.optionOrder.map(function (optIndex) { return q.opts[optIndex]; });
+    return visible;
+  });
+}
+function canonicalAnswers_(displayAnswers, layout, qs) {
+  const picked = parseAnswers_(JSON.stringify(displayAnswers || []), layout.length);
+  const out = qs.map(function () { return -1; });
+  layout.forEach(function (slot, displayQuestionIndex) {
+    const shownOptionIndex = picked[displayQuestionIndex];
+    out[slot.qIndex] = shownOptionIndex >= 0 && shownOptionIndex < slot.optionOrder.length ? slot.optionOrder[shownOptionIndex] : -1;
+  });
+  return out;
+}
+function displayAnswers_(canonicalAnswers, layout, qs) {
+  const stored = parseAnswers_(JSON.stringify(canonicalAnswers || []), qs.length);
+  return layout.map(function (slot) { return slot.optionOrder.indexOf(stored[slot.qIndex]); });
 }
 function parseAnswers_(s, n) {
   let a = [];
@@ -1326,11 +1428,14 @@ function recalculateExamResults_(examId, qs) {
   });
   return { recalculated: recalculated, unavailable: unavailable };
 }
-// Score the answers, write the result row, close the attempt. Idempotent.
+// Score an attempt.  A retake never creates a second result: only a new high
+// score replaces the one stored in Results.  Lower/equal retake attempts are
+// intentionally discarded after the student sees the comparison.
 function finalizeAttempt_(exam, student, answers, att, endedAt) {
   const sh = ensureResultsCols_();
   const existing = resultRows_().filter(function (r) { return r.examId === exam.id && r.id === String(student.id); })[0];
-  if (existing) return existing;
+  const grant = findRetakeGrant_(exam.id, student.id);
+  if (existing && !grant) return { result: existing, attemptScore: existing.score, previousHigh: null, newHigh: false, retake: false };
   const qs = loadQuestions_(exam.id);
   const ans = parseAnswers_(JSON.stringify(answers || []), qs.length);
   let score = 0;
@@ -1338,11 +1443,23 @@ function finalizeAttempt_(exam, student, answers, att, endedAt) {
   const started = att ? att.startedAt : endedAt;
   const timeSec = Math.max(0, Math.round((Math.min(endedAt, started + exam.durationMin * 60000) - started) / 1000));
   const time = new Date(endedAt).toLocaleString('en-BD', { timeZone: 'Asia/Dhaka' });
-  const serial = sh.getLastRow();
-  sh.appendRow([serial, String(student.id), student.name, exam.title, score, exam.id, mistakeText_(qs, ans), time, exam.teacherId, JSON.stringify(ans), qs.length, timeSec]);
-  const at = attemptsSheet_();
-  if (att) at.getRange(att.row, 4).setValue('submitted');
-  return resultRows_().filter(function (r) { return r.examId === exam.id && r.id === String(student.id); })[0];
+  const previousHigh = existing ? existing.score : null;
+  const newHigh = !existing || score > existing.score;
+
+  if (!existing) {
+    const serial = sh.getLastRow();
+    sh.appendRow([serial, String(student.id), student.name, exam.title, score, exam.id, mistakeText_(qs, ans), time, exam.teacherId, JSON.stringify(ans), qs.length, timeSec]);
+  } else if (newHigh) {
+    // Keep the best attempt's answers too, so future answer-key edits can still
+    // recalculate the correct stored result.
+    sh.getRange(existing.row, 3, 1, 10).setValues([[student.name, exam.title, score, exam.id, mistakeText_(qs, ans), time, exam.teacherId, JSON.stringify(ans), qs.length, timeSec]]);
+  }
+  // One fresh attempt is all that is needed while the exam is being taken.  On
+  // completion, remove it and consume the teacher's one-time retake approval.
+  deleteAttempts_(exam.id, student.id);
+  if (grant) clearRetakeGrant_(exam.id, student.id);
+  const stored = resultRows_().filter(function (r) { return r.examId === exam.id && r.id === String(student.id); })[0];
+  return { result: stored, attemptScore: score, previousHigh: previousHigh, newHigh: newHigh, retake: !!existing };
 }
 // Time ran out but the student never pressed Submit → grade what was auto-saved.
 function finalizeExpired_(exam) {
@@ -1386,23 +1503,25 @@ function studentExams(body) {
   const approvedBy = {};
   allLinks_().forEach(function (l) { if (l.studentId === a.id && l.status === 'approved') approvedBy[l.teacherId] = true; });
   const done = {}; resultRows_().forEach(function (r) { if (r.id === a.id) done[r.examId] = r; });
+  const retakes = {}; rows_(retakesSheet_()).forEach(function (r) { if (String(r[1]) === a.id) retakes[String(r[0])] = true; });
   const started = {}; rows_(attemptsSheet_()).forEach(function (r) { if (String(r[1]) === a.id && String(r[3]) === 'started') started[String(r[0])] = Number(r[2]); });
   const out = [];
   allExams_().forEach(function (e) {
     if (!approvedBy[e.teacherId]) return;
     if (e.allowMode === 'selected' && e.allowedIds.indexOf(a.id) === -1) return;
     if (!e.live && !done[e.id]) return;
-    let st = done[e.id] ? 'done' : 'new';
-    if (st === 'new' && started[e.id] && Date.now() < started[e.id] + e.durationMin * 60000 + SUBMIT_GRACE_MS) st = 'in-progress';
+    let st = retakes[e.id] ? 'retake' : (done[e.id] ? 'done' : 'new');
+    if (st !== 'done' && started[e.id] && Date.now() < started[e.id] + e.durationMin * 60000 + SUBMIT_GRACE_MS) st = 'in-progress';
     out.push({ id: e.id, title: e.title, durationMin: e.durationMin, qCount: e.qCount, teacherName: teacherName_(e.teacherId), live: e.live, status: st,
-      score: done[e.id] ? done[e.id].score : null, total: done[e.id] ? done[e.id].total : null });
+      score: done[e.id] ? done[e.id].score : null, total: done[e.id] ? done[e.id].total : null, retake: !!retakes[e.id] });
   });
   return { status: 'success', exams: out };
 }
 // Shared checks: may this student sit this exam right now? → error object, or null if fine
 function examGate_(a, e) {
   const already = resultRows_().filter(function (r) { return r.examId === e.id && r.id === a.id; })[0];
-  if (already) return { status: 'error', code: 'already-done', examId: e.id, message: 'আপনি এই পরীক্ষা ইতিমধ্যে দিয়েছেন' };
+  const retake = findRetakeGrant_(e.id, a.id);
+  if (already && !retake) return { status: 'error', code: 'already-done', examId: e.id, message: 'আপনি এই পরীক্ষা ইতিমধ্যে দিয়েছেন' };
   if (!e.live) return { status: 'error', code: 'closed', message: 'এই পরীক্ষা এখন বন্ধ আছে' };
   if (!isApproved_(a.id, e.teacherId)) {
     return { status: 'error', code: 'not-approved', teacher: { id: e.teacherId, name: teacherName_(e.teacherId) },
@@ -1437,19 +1556,23 @@ function examStart(body) {
 
   return withLock_(function () {
     let att = findAttempt_(e.id, a.id);
+    const resumed = !!(att && att.status === 'started');
     if (att && att.status === 'started' && Date.now() > att.startedAt + e.durationMin * 60000 + SUBMIT_GRACE_MS) {
       let saved = []; try { saved = JSON.parse(att.answers || '[]'); } catch (x) {}
       finalizeAttempt_(e, findStudent_(a.id), saved, att, att.startedAt + e.durationMin * 60000);
       return { status: 'error', code: 'already-done', examId: e.id, message: 'আপনার সময় শেষ হয়ে গিয়েছিল — উত্তর জমা হয়েছে' };
     }
+    const qs = loadQuestions_(e.id);
     if (!att) {
       const now = Date.now();
-      attemptsSheet_().appendRow([e.id, a.id, now, 'started', '[]', now]);
-      att = { startedAt: now, answers: '[]' };
+      const layout = newAttemptLayout_(qs);
+      const attempts = attemptsSheet_();
+      attempts.appendRow([e.id, a.id, now, 'started', '[]', now, JSON.stringify(layout)]);
+      att = { row: attempts.getLastRow(), startedAt: now, answers: '[]', layout: JSON.stringify(layout) };
     }
-    const qs = loadQuestions_(e.id);
+    const layout = parseAttemptLayout_(att.layout, qs);
     return { status: 'success', exam: { id: e.id, title: e.title, durationMin: e.durationMin, teacherName: teacherName_(e.teacherId), qCount: qs.length },
-      questions: qs.map(stripQ_), remainingSec: remainingSec_(e, att), saved: parseAnswers_(att.answers, qs.length), resumed: !!att.row };
+      questions: displayQuestions_(qs, layout), remainingSec: remainingSec_(e, att), saved: displayAnswers_(parseAnswers_(att.answers, qs.length), layout, qs), resumed: resumed };
   });
 }
 function examSave(body) {
@@ -1462,7 +1585,10 @@ function examSave(body) {
   if (Date.now() > att.startedAt + e.durationMin * 60000) {
     return { status: 'error', code: 'expired', message: 'Time is up — submit the answers already saved on the server' };
   }
-  attemptsSheet_().getRange(att.row, 5, 1, 2).setValues([[JSON.stringify(body.answers || []), Date.now()]]);
+  const qs = loadQuestions_(e.id);
+  const layout = parseAttemptLayout_(att.layout, qs);
+  const canonical = canonicalAnswers_(body.answers || [], layout, qs);
+  attemptsSheet_().getRange(att.row, 5, 1, 2).setValues([[JSON.stringify(canonical), Date.now()]]);
   return { status: 'success', remainingSec: remainingSec_(e, att) };
 }
 function examSubmit(body) {
@@ -1473,14 +1599,25 @@ function examSubmit(body) {
   return withLock_(function () {
     const att = findAttempt_(e.id, a.id);
     const done = resultRows_().filter(function (r) { return r.examId === e.id && r.id === a.id; })[0];
-    if (!done && !att) return { status: 'error', message: 'আগে পরীক্ষা শুরু করুন' };
-    if (!done) {
+    const grant = findRetakeGrant_(e.id, a.id);
+    if (!att) {
+      if (done && !grant) return reviewFor_(e, a.id);
+      return { status: 'error', message: 'আগে পরীক্ষা শুরু করুন' };
+    }
+    if (!done || grant) {
       const now = Date.now();
       // Grace is for delivery only; no new answer can be accepted after time.
       const onTime = now <= att.startedAt + e.durationMin * 60000;
       let answers = body.answers || [];
       if (!onTime) { try { answers = JSON.parse(att.answers || '[]'); } catch (x) { answers = []; } }
-      finalizeAttempt_(e, findStudent_(a.id), answers, att, now);
+      else {
+        const qs = loadQuestions_(e.id);
+        answers = canonicalAnswers_(answers, parseAttemptLayout_(att.layout, qs), qs);
+      }
+      const outcome = finalizeAttempt_(e, findStudent_(a.id), answers, att, now);
+      const review = reviewFor_(e, a.id);
+      review.retake = outcome.retake ? { previousHigh: outcome.previousHigh, currentScore: outcome.attemptScore, retainedScore: outcome.result.score, newHigh: outcome.newHigh } : null;
+      return review;
     }
     return reviewFor_(e, a.id);
   });
@@ -1550,12 +1687,12 @@ function teacherDeleteResult(body) {
   const o = ownExam_(a, body.examId);
   if (o.err) return o.err;
   const sid = String(body.studentId || '');
+  if (!sid) return { status: 'error', message: 'Student not found' };
   return withLock_(function () {
-    const rs = getOrCreateSheet(SpreadsheetApp.getActiveSpreadsheet(), RESULTS_SHEET);
-    const d = rows_(rs);
-    for (let i = d.length - 1; i >= 0; i--) if (String(d[i][5]) === o.exam.id && String(d[i][1]) === sid) rs.deleteRow(i + 2);
-    const at = attemptsSheet_(); const ad = rows_(at);
-    for (let j = ad.length - 1; j >= 0; j--) if (String(ad[j][0]) === o.exam.id && String(ad[j][1]) === sid) at.deleteRow(j + 2);
-    return { status: 'success', message: 'ফলাফল মুছে ফেলা হয়েছে — স্টুডেন্ট আবার পরীক্ষা দিতে পারবে' };
+    // Results are deliberately preserved.  A retake can only overwrite this
+    // row with a better score; lower attempts leave no permanent history.
+    deleteAttempts_(o.exam.id, sid);
+    setRetakeGrant_(o.exam.id, sid, a.id);
+    return { status: 'success', message: 'রিটেক অনুমোদন করা হয়েছে — পুরোনো সর্বোচ্চ ফলাফল রাখা থাকবে' };
   });
 }
