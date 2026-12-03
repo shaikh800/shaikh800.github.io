@@ -1,28 +1,6 @@
 {
   "works": [
     {
-      "id": "cyclops-animation-20261203",
-      "title": "Cyclops",
-      "desc": "A stylized hard-surface robot animation created in Blender. This short cinematic piece focuses on the Cyclops character's mechanical form, articulated legs, metallic materials, and dramatic studio lighting. The animation is rendered in HD at 30 fps, with a moody black-and-white presentation and a red accent light.",
-      "cat": "Animation",
-      "tool": "Blender",
-      "link": "",
-      "marketLink": "",
-      "img": "assets/cyclops-blender-animation.jpg",
-      "imgSrc": "asset",
-      "driveLink": "",
-      "driveFileId": "",
-      "driveFileName": "",
-      "driveAccess": "preview",
-      "videoDriveLink": "https://drive.google.com/file/d/1HU9SleMfGvXusjrmJRpIKevQvTN7WENB/view?usp=sharing",
-      "videoFileId": "1HU9SleMfGvXusjrmJRpIKevQvTN7WENB",
-      "videoFileName": "Cyclops — Blender Animation.mp4",
-      "coverCaption": "Cyclops character render — created in Blender.",
-      "videoCaption": "Cyclops animation — 17 seconds · 1620×1080 · 30 fps.",
-      "videoAspect": "3/2",
-      "gallery": []
-    },
-    {
       "id": "mwz62lptj18w",
       "title": "Evening Light",
       "desc": "What a cozy and atmospheric render! 🕯️\n\nTwo white candles in clear glass holders sit on a weathered wooden surface, their small flames glowing warmly in the dim light. Scattered autumn leaves add a seasonal, melancholic touch to the scene. In the background, a dramatic deep red and orange sunset bleeds through what appears to be a window, casting a moody, cinematic atmosphere across the whole composition.\n\nThe depth of field effect — with the foreground candle sharp and the background one softly blurred — gives it a very professional, photorealistic quality. The interplay between the warm candlelight and the fiery sunset creates a really beautiful contrast against the dark surroundings.\n\nOverall it has a very peaceful yet slightly somber autumn evening vibe. Great work with the lighting and mood! 🍂",
@@ -61,9 +39,9 @@
     },
     {
       "id": "mvigtbgbgw35",
-      "title": "OH",
-      "desc": "A small grey cube-bodied robot on two slender articulated legs with pointed metal feet. It has a red status light on top, a red ring button on one side, and \"OH\" and \"PROJECT 06\" markings on its body. Modeled and rendered in Blender on a plain grey studio background.",
-      "cat": "Render",
+      "title": "OH / Cyclops",
+      "desc": "A stylized hard-surface robot character created in Blender, identified as OH / Cyclops. The project includes the studio render and a short cinematic animation focused on its articulated legs, metallic materials, dramatic black-and-white lighting, and red accent light.",
+      "cat": "Animation",
       "tool": "Blender 4.2",
       "link": "",
       "marketLink": "",
@@ -72,7 +50,14 @@
       "driveLink": "",
       "driveFileId": "",
       "driveFileName": "",
-      "driveAccess": "preview"
+      "driveAccess": "preview",
+      "videoDriveLink": "https://drive.google.com/file/d/1HU9SleMfGvXusjrmJRpIKevQvTN7WENB/view?usp=sharing",
+      "videoFileId": "1HU9SleMfGvXusjrmJRpIKevQvTN7WENB",
+      "videoFileName": "Cyclops — Blender Animation.mp4",
+      "coverCaption": "OH / Cyclops — Blender character render.",
+      "videoCaption": "OH / Cyclops animation — 17 seconds · 1620×1080 · 30 fps.",
+      "videoAspect": "3/2",
+      "gallery": []
     },
     {
       "id": "mvigrglg7qlv",
