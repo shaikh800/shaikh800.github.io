@@ -463,11 +463,10 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   .reveal,.reveal-grid > *{opacity:1;transform:none;}
 }
 
-/* ─── RESOURCE LIBRARY SYSTEM ───────────────────────────────
-   The Semester Resources browser is the visual reference for every public
-   destination: calm canvas, white surfaces, compact metadata and one clear
-   action.  These shared rules deliberately style existing markup only, so
-   tools keep their own behaviour while looking like part of one site. */
+/* ─── RESEARCH CARD SYSTEM ──────────────────────────────────
+   Research Files is the visual reference for card-based destinations: an
+   oversized icon or preview, strong title, quiet metadata and a bottom
+   action. Existing markup is reused so page behaviour remains unchanged. */
 .page-title,
 .section-head,
 .sem-section-head{
@@ -488,51 +487,55 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   font-size:15px;
   line-height:1.65;
 }
-.card-grid,
-.quick-tools-bar,
-.hm-grid,
-.exam-grid{
-  gap:12px;
-}
 .project-card,
 .quick-tool-card,
-.hm-card,
-.exam-card,
-.portal-body .panel,
-.admin-body .main-card,
-.admin-body .section-card{
+.hm-card{
+  min-height:210px;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
   border-color:var(--line);
-  box-shadow:0 12px 30px -26px rgba(23,22,15,.38);
+  box-shadow:var(--shadow);
 }
 .project-card:hover,
 .quick-tool-card:hover,
-.hm-card:hover,
-.exam-card:hover{
-  transform:translateY(-2px);
-  border-color:rgba(23,22,15,.28);
+.hm-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--ink);
   box-shadow:var(--shadow-lg);
 }
-.project-card,
-.quick-tool-card,
-.hm-card,
-.exam-card{
-  border-radius:var(--radius-lg);
+.project-card:not(.featured) .card-icon,
+.quick-tool-card .qt-icon,
+.hm-card .hm-ic{
+  width:56px;
+  height:56px;
+  margin-bottom:14px;
+  border-radius:14px;
+  background:var(--surface-soft);
+  color:var(--ink);
+  font-size:22px;
 }
 .project-card h3,
 .quick-tool-card .qt-name,
-.hm-card h3,
-.exam-card h3{
+.hm-card h3{
   line-height:1.25;
+  font-size:18px;
 }
-/* Reusable row treatment for folders, tables and portal records. */
-.portal-body .item,
-.admin-body .table-wrap,
-.portal-body .table-wrap{
-  border-color:var(--line);
-  box-shadow:none;
+.project-card p,
+.quick-tool-card .qt-desc,
+.hm-card p{
+  font-size:13px;
+  line-height:1.55;
+  color:var(--muted);
 }
-.portal-body .item:hover{
-  background:var(--surface-soft);
+.project-card .card-meta,
+.quick-tool-card .qt-arrow,
+.hm-card .hm-foot{
+  margin-top:auto;
+  padding-top:16px;
+  color:var(--ink);
+  font-size:12px;
+  font-weight:800;
 }
 @media (max-width:620px){
   .page-title h1,
@@ -541,4 +544,7 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   .page-title p,
   .section-head p,
   .sem-section-head p{font-size:14px;}
+  .project-card,
+  .quick-tool-card,
+  .hm-card{min-height:180px;padding:17px;}
 }
