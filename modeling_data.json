@@ -16,7 +16,11 @@
       "driveAccess": "preview",
       "videoDriveLink": "https://drive.google.com/file/d/1HU9SleMfGvXusjrmJRpIKevQvTN7WENB/view?usp=sharing",
       "videoFileId": "1HU9SleMfGvXusjrmJRpIKevQvTN7WENB",
-      "videoFileName": "Cyclops — Blender Animation.mp4"
+      "videoFileName": "Cyclops — Blender Animation.mp4",
+      "coverCaption": "Cyclops character render — created in Blender.",
+      "videoCaption": "Cyclops animation — 17 seconds · 1620×1080 · 30 fps.",
+      "videoAspect": "3/2",
+      "gallery": []
     },
     {
       "id": "mwz62lptj18w",
@@ -49,7 +53,11 @@
       "driveAccess": "preview",
       "videoDriveLink": "https://drive.google.com/file/d/1BCq0bq7K-PSMc8sIPgP1H3GSB41gfkvT/view?usp=sharing",
       "videoFileId": "1BCq0bq7K-PSMc8sIPgP1H3GSB41gfkvT",
-      "videoFileName": "Car on Bridge — Blender Animation.mp4"
+      "videoFileName": "Car on Bridge — Blender Animation.mp4",
+      "coverCaption": "Car on Bridge — Blender render.",
+      "videoCaption": "Car on Bridge animation — 5 seconds · 1920×1080 · 24 fps.",
+      "videoAspect": "16/9",
+      "gallery": []
     },
     {
       "id": "mvigtbgbgw35",

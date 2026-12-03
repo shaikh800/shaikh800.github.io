@@ -79,30 +79,44 @@
       padding:3px 8px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:5px;
     }
     .work-thumb-wrap::after { content:""; position:absolute; inset:auto 0 0; height:38%; background:linear-gradient(transparent, rgba(0,0,0,0.28)); pointer-events:none; }
-    /* Featured animations show the final render and playable video together. */
-    .work-card.has-drive-video { grid-column:1 / -1; }
-    .work-feature-media { display:grid; grid-template-columns:1.12fr .88fr; background:#111; }
-    .work-feature-image, .work-video-preview { min-width:0; aspect-ratio:16/9; position:relative; overflow:hidden; }
-    .work-feature-image { border-right:1px solid rgba(255,255,255,0.2); }
-    .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { height:100%; aspect-ratio:auto; }
-    .work-video-preview { background:#111; }
-    .work-video-preview iframe { width:100%; height:100%; border:0; display:block; background:#111; }
-    .media-label { position:absolute; z-index:2; top:14px; left:14px; padding:6px 10px; border-radius:999px; background:rgba(10,10,10,0.78); color:#fff; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
-    .media-label.video { background:rgba(220,38,38,.9); }
-    .feature-story-body { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(220px,.75fr); gap:28px; padding:24px 26px; }
-    .feature-kicker { display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:10px; }
-    .feature-kicker .work-cat { margin:0; }
-    .feature-kicker-note { color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-    .feature-story-copy .work-title { font-size:clamp(22px,2.3vw,30px); line-height:1.05; margin-bottom:10px; }
-    .feature-story-copy .work-desc { font-size:14px; line-height:1.65; margin:0; max-width:70ch; }
-    .feature-story-meta { display:flex; flex-direction:column; justify-content:center; gap:12px; border-left:1px solid var(--line); padding-left:26px; }
-    .feature-meta-label { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
-    .feature-meta-item { display:flex; align-items:center; gap:8px; color:var(--text); font-size:13px; font-weight:700; }
-    .feature-meta-item i { color:var(--blue); width:14px; text-align:center; }
-    .feature-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:4px; }
-    .feature-play-btn { border:0; border-radius:999px; padding:10px 14px; background:#dc2626; color:#fff; font:700 12px/1 inherit; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
-    .feature-play-btn:hover { background:#b91c1c; }
-    .feature-detail-link { font-size:12px; font-weight:800; color:var(--blue); text-decoration:none; }
+    .project-media-count {
+      position:absolute; z-index:1; left:10px; bottom:10px; padding:5px 9px; border-radius:999px;
+      background:rgba(10,10,10,.76); color:#fff; font-size:11px; font-weight:800;
+    }
+    /* Project page: media always keeps its complete frame, never crops video. */
+    .project-detail-modal { max-width:1120px; }
+    .project-detail-body { padding:0; }
+    .project-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr); background:var(--surface-soft); }
+    .project-hero-visual { min-height:330px; background:#151515; display:flex; align-items:center; justify-content:center; }
+    .project-hero-visual img { display:block; width:100%; height:100%; min-height:330px; object-fit:contain; }
+    .project-hero-copy { padding:34px; display:flex; flex-direction:column; justify-content:center; }
+    .project-hero-copy .work-cat { align-self:flex-start; }
+    .project-hero-copy h2 { font-size:clamp(28px,4vw,42px); line-height:1; margin:4px 0 14px; letter-spacing:-.04em; }
+    .project-hero-copy p { color:var(--muted); line-height:1.7; margin:0; white-space:pre-wrap; }
+    .project-hero-meta { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
+    .project-hero-meta span { border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:12px; font-weight:700; color:var(--muted); }
+    .project-gallery { padding:28px; }
+    .project-gallery-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:16px; }
+    .project-gallery-heading h3 { margin:0; font-size:20px; }
+    .project-gallery-heading span { color:var(--muted); font-size:13px; }
+    .project-media-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+    .project-media-card { overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+    .project-media-card.full { grid-column:1 / -1; }
+    .project-media-card figure { margin:0; }
+    .project-media-card img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:#151515; cursor:zoom-in; }
+    .project-video-frame { width:100%; background:#111; aspect-ratio:var(--media-ratio,16/9); }
+    .project-video-frame iframe { display:block; border:0; width:100%; height:100%; }
+    .project-media-caption { padding:12px 14px 14px; color:var(--muted); font-size:13px; line-height:1.55; }
+    .project-media-caption strong { display:block; color:var(--text); font-size:12px; margin-bottom:3px; }
+    .gallery-editor { margin-top:18px; padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-soft); }
+    .gallery-editor h4 { margin:0 0 4px; font-size:14px; }
+    .gallery-editor-note { color:var(--muted); font-size:12px; line-height:1.45; margin:0 0 12px; }
+    .gallery-add-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+    .gallery-editor-list { display:grid; gap:8px; margin-top:12px; }
+    .gallery-editor-item { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:10px; align-items:center; padding:8px; border:1px solid var(--line); background:var(--surface); border-radius:10px; }
+    .gallery-editor-item img { width:72px; height:54px; object-fit:cover; border-radius:6px; background:#111; }
+    .gallery-editor-item input { width:100%; }
+    .gallery-remove { border:0; background:none; color:#c92a2a; cursor:pointer; padding:8px; font-size:15px; }
     .work-thumb-placeholder {
       width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
       background:linear-gradient(135deg, var(--surface-soft), rgba(23,22,15,0.06));
@@ -111,15 +125,17 @@
     /* Phones: shorter thumbnails and tighter card text so more of each project fits on screen */
     @media (max-width: 600px) {
       .work-thumb, .work-thumb-placeholder { aspect-ratio:2/1; }
-      .work-feature-media { grid-template-columns:1fr; }
-      .work-feature-image { border-right:0; border-bottom:1px solid rgba(255,255,255,0.2); }
-      .work-feature-image .work-thumb, .work-feature-image .work-thumb-placeholder { aspect-ratio:16/9; }
-      .feature-story-body { grid-template-columns:1fr; gap:18px; padding:19px 18px; }
-      .feature-story-meta { border-left:0; border-top:1px solid var(--line); padding:17px 0 0; }
       .work-thumb-placeholder { font-size:36px; }
       .work-body { padding:14px 16px; }
       .work-title { font-size:16px; }
       .work-footer { gap:10px; }
+      .project-hero { grid-template-columns:1fr; }
+      .project-hero-visual, .project-hero-visual img { min-height:220px; }
+      .project-hero-copy { padding:24px 20px; }
+      .project-gallery { padding:20px; }
+      .project-media-grid { grid-template-columns:1fr; }
+      .project-media-card.full { grid-column:auto; }
+      .gallery-add-row { grid-template-columns:1fr; }
     }
     .work-body { display:flex; flex:1; flex-direction:column; padding:18px 20px; }
     .work-cat {
@@ -645,11 +661,34 @@
             <p class="thumb-adjust-hint">Drag or use arrows to move. Zoom changes only with the zoom slider.</p>
           </div>
         </div>
+
+        <section class="gallery-editor" aria-labelledby="gallery-editor-title">
+          <h4 id="gallery-editor-title"><i class="fas fa-images" style="color:var(--blue);margin-right:6px;"></i>Project gallery</h4>
+          <p class="gallery-editor-note">Add as many images as needed. Each image is uploaded to your Drive and can have its own caption below it.</p>
+          <div class="gallery-add-row">
+            <input type="text" id="w-gallery-caption" placeholder="Write the caption for this image">
+            <button type="button" class="btn secondary sm" id="w-gallery-add-btn"><i class="fas fa-upload"></i> Add image</button>
+            <input type="file" id="w-gallery-file" accept="image/*" hidden>
+          </div>
+          <div class="file-status" id="w-gallery-status"></div>
+          <div class="gallery-editor-list" id="w-gallery-list"></div>
+        </section>
       </div>
       <div class="modal-footer">
         <button class="btn secondary sm" data-close="modal-work">Cancel</button>
         <button class="btn primary sm" id="save-work-btn"><i class="fas fa-check"></i> Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: PROJECT DETAILS / GALLERY ──────────────── -->
+  <div class="modal-overlay" id="modal-project">
+    <div class="modal-box project-detail-modal">
+      <div class="modal-head">
+        <h3><i class="fas fa-layer-group" style="color:var(--blue);margin-right:8px;"></i>Project details</h3>
+        <button class="modal-close" data-close="modal-project"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body project-detail-body" id="project-detail-content"></div>
     </div>
   </div>
 
@@ -928,11 +967,14 @@
     function closeModal(id) {
       document.getElementById(id).classList.remove('open'); document.body.style.overflow = '';
       if (id === 'modal-video') document.getElementById('drive-video-player').src = 'about:blank';
+      if (id === 'modal-project' && new URLSearchParams(window.location.search).get('work')) {
+        history.replaceState(history.state, '', `${window.location.pathname}#works-title`);
+      }
     }
     document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
     document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') ['modal-work','modal-img','modal-video'].forEach(closeModal);
+      if (e.key === 'Escape') ['modal-work','modal-project','modal-img','modal-video'].forEach(closeModal);
     });
 
     /* ── FILTER ── */
@@ -953,17 +995,52 @@
       history.replaceState(history.state, '', `${window.location.pathname}#works-title`);
       requestAnimationFrame(() => document.getElementById('works-title').scrollIntoView({ block: 'start' }));
     }
+    async function getWorkCover(w) {
+      if (w.imgSrc === 'idb') return await getThumb(w.id);
+      return w.img || '';
+    }
+    function projectGalleryItems(w, cover) {
+      const items = [];
+      if (cover) items.push({ type:'image', src:cover, caption:w.coverCaption || `${w.title} — featured render`, label:'Featured render' });
+      const videoId = w.videoFileId || extractDriveId(w.videoDriveLink || '');
+      if (videoId) items.push({ type:'video', fileId:videoId, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
+      if (Array.isArray(w.gallery)) w.gallery.forEach(item => { if (item && item.src) items.push({ ...item, type:'image', label:item.label || 'Project image' }); });
+      return items;
+    }
     async function openWork(id, fromRoute) {
       const w = loadWorks().find(x => x.id === id);
       if (!w) return;
       if (!fromRoute) history.pushState({ modeling_work: id }, '', workRouteUrl(id));
-      let src = w.img;
-      if (w.imgSrc === 'idb') src = await getThumb(id);
-      if (!src) return;
-      document.getElementById('img-view-title').innerHTML = `<i class="fas fa-image" style="color:var(--blue);margin-right:8px;"></i>${esc(w.title)}`;
-      document.getElementById('img-view-src').src = src;
-      document.getElementById('img-view-desc').textContent = w.desc || '';
-      openModal('modal-img');
+      const cover = await getWorkCover(w);
+      const media = projectGalleryItems(w, cover);
+      const hasVideo = media.some(item => item.type === 'video');
+      const imageCount = media.filter(item => item.type === 'image').length;
+      const hero = cover
+        ? `<img src="${esc(cover)}" alt="${esc(w.title)} featured image">`
+        : `<div class="work-thumb-placeholder"><i class="fas fa-cube"></i></div>`;
+      const mediaHtml = media.length ? media.map((item, index) => {
+        if (item.type === 'video') return `<article class="project-media-card full">
+          <div class="project-video-frame" style="--media-ratio:${esc(item.aspect || '16/9')}"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.fileId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+          <div class="project-media-caption"><strong><i class="fas fa-play-circle" style="color:#dc2626"></i> ${esc(item.label || 'Animation')}</strong>${esc(item.caption || '')}</div>
+        </article>`;
+        return `<article class="project-media-card">
+          <figure><img src="${esc(item.src)}" alt="${esc(item.caption || w.title)}" loading="lazy" data-gallery-src="${esc(item.src)}" data-gallery-caption="${esc(item.caption || '')}"></figure>
+          <div class="project-media-caption"><strong>${esc(item.label || `Image ${index + 1}`)}</strong>${esc(item.caption || '')}</div>
+        </article>`;
+      }).join('') : `<p style="color:var(--muted);margin:0;">No media has been added to this project yet.</p>`;
+      document.getElementById('project-detail-content').innerHTML = `<section class="project-hero">
+        <div class="project-hero-visual">${hero}</div>
+        <div class="project-hero-copy"><span class="work-cat">${esc(w.cat || 'Project')}</span><h2>${esc(w.title)}</h2><p>${esc(w.desc || 'A Blender project.')}</p>
+          <div class="project-hero-meta"><span><i class="fas fa-cube"></i> ${esc(w.tool || 'Blender')}</span><span><i class="fas fa-images"></i> ${imageCount} image${imageCount === 1 ? '' : 's'}</span>${hasVideo ? '<span><i class="fas fa-film"></i> Animation included</span>' : ''}</div>
+        </div>
+      </section><section class="project-gallery"><div class="project-gallery-heading"><h3>Project gallery</h3><span>Images and video in one place</span></div><div class="project-media-grid">${mediaHtml}</div></section>`;
+      document.querySelectorAll('#project-detail-content [data-gallery-src]').forEach(img => img.addEventListener('click', () => {
+        document.getElementById('img-view-title').innerHTML = `<i class="fas fa-image" style="color:var(--blue);margin-right:8px;"></i>${esc(w.title)}`;
+        document.getElementById('img-view-src').src = img.dataset.gallerySrc;
+        document.getElementById('img-view-desc').textContent = img.dataset.galleryCaption || '';
+        openModal('modal-img');
+      }));
+      openModal('modal-project');
     }
     function openDriveVideo(id) {
       const w = loadWorks().find(x => x.id === id);
@@ -1024,10 +1101,8 @@
         return;
       }
 
-      // Render cards (thumbnail may be in IndexedDB)
-      // Keep the newest visible Drive video as the single editorial feature.
-      // Any additional videos stay compact so the portfolio remains scannable.
-      const featuredVideoId = (filtered.find(w => w.videoFileId || extractDriveId(w.videoDriveLink || '')) || {}).id || '';
+      // Render cards. The public listing stays image-led; the full, uncropped
+      // video and every gallery image live inside the project's own view.
       const cards = await Promise.all(filtered.map(async w => {
         let imgHtml;
         if (w.imgSrc === 'idb') {
@@ -1043,48 +1118,23 @@
         const hasExternalVideo = w.link && (w.link.includes('youtube') || w.link.includes('youtu.be'));
         const hasDriveVideo = !!(w.videoFileId || extractDriveId(w.videoDriveLink || ''));
         const hasVideo = hasExternalVideo || hasDriveVideo;
-        const isFeaturedVideo = hasDriveVideo && w.id === featuredVideoId;
-        const driveVideoId = hasDriveVideo ? (w.videoFileId || extractDriveId(w.videoDriveLink || '')) : '';
-        const mediaHtml = isFeaturedVideo
-          ? `<div class="work-feature-media">
-              <div class="work-feature-image"><span class="media-label">Render image</span>${imgHtml}</div>
-              <div class="work-video-preview">
-                <span class="media-label video"><i class="fas fa-play"></i> Watch animation</span>
-                <iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveVideoId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>
-              </div>
-            </div>`
-          : `<div class="work-thumb-wrap">
-              ${imgHtml}
-              ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> ${hasDriveVideo ? 'Drive video' : 'Video'}</div>` : ''}
-            </div>`;
+        const galleryCount = Array.isArray(w.gallery) ? w.gallery.length : 0;
+        const mediaCount = (w.img ? 1 : 0) + (hasVideo ? 1 : 0) + galleryCount;
+        const mediaHtml = `<div class="work-thumb-wrap">
+          ${imgHtml}
+          ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> ${hasDriveVideo ? 'Animation' : 'Video'}</div>` : ''}
+          ${mediaCount ? `<div class="project-media-count"><i class="fas fa-images"></i> ${mediaCount} media</div>` : ''}
+        </div>`;
         const descriptionHtml = w.desc ? (w.desc.length > 160
           ? `<div class="work-desc" data-full="${esc(w.desc)}" data-expanded="0"><span class="desc-text">${esc(w.desc.slice(0,160).trim())}\u2026</span><button class="see-more-btn" type="button">See more</button></div>`
           : `<div class="work-desc">${esc(w.desc)}</div>`) : '';
-        const bodyHtml = isFeaturedVideo
-          ? `<div class="work-body feature-story-body">
-              <div class="feature-story-copy">
-                <div class="feature-kicker"><span class="work-cat">${esc(w.cat||'Animation')}</span><span class="feature-kicker-note">Featured project</span></div>
-                <div class="work-title">${esc(w.title)}</div>
-                ${descriptionHtml}
-              </div>
-              <aside class="feature-story-meta" aria-label="Project details">
-                <div class="feature-meta-label">Project details</div>
-                <div class="feature-meta-item"><i class="fas fa-cube"></i> ${esc(w.tool||'Blender')}</div>
-                <div class="feature-meta-item"><i class="fas fa-film"></i> Drive video preview</div>
-                <div class="feature-actions">
-                  <button class="feature-play-btn work-video-btn" type="button" data-video-id="${esc(w.id)}"><i class="fas fa-play"></i> Watch film</button>
-                  <a class="feature-detail-link" href="${esc(workRouteUrl(w.id))}">Project details →</a>
-                </div>
-              </aside>
-            </div>`
-          : `<div class="work-body">
+        const bodyHtml = `<div class="work-body">
               <div class="work-cat">${esc(w.cat||'Other')}</div>
               <div class="work-title">${esc(w.title)}</div>
               ${descriptionHtml}
               <div class="work-footer">
                 <div class="work-tool"><i class="fas fa-cube" style="color:var(--blue)"></i> ${esc(w.tool||'Blender')}</div>
-                <a class="work-link" href="${esc(workRouteUrl(w.id))}"><i class="fas fa-link"></i> View details →</a>
-                ${hasDriveVideo ? `<button class="work-link work-video-btn" type="button" data-video-id="${esc(w.id)}"><i class="fas fa-play-circle"></i> Play video</button>` : ''}
+                <a class="work-link" href="${esc(workRouteUrl(w.id))}"><i class="fas fa-layer-group"></i> Open project →</a>
                 ${w.link ? `<a class="work-link" href="${esc(w.link)}" target="_blank" rel="noopener">
                   ${hasExternalVideo ? '<i class="fab fa-youtube"></i> Watch' : '<i class="fas fa-external-link-alt"></i> Open'} →
                 </a>` : ''}
@@ -1097,7 +1147,7 @@
               </div>
             </div>`;
         return `
-          <div class="work-card${isFeaturedVideo ? ' has-drive-video' : ''}" data-id="${w.id}">
+          <div class="work-card" data-id="${w.id}">
             ${mediaHtml}
             <div class="admin-actions work-actions">
               <button class="work-action-btn edit-btn" data-id="${w.id}" title="Edit"><i class="fas fa-pen"></i></button>
@@ -1109,7 +1159,7 @@
 
       container.innerHTML = cards.join('');
 
-      // Click to view image (non-link area)
+      // Click anywhere on a card to open that project's own gallery.
       container.querySelectorAll('.work-card').forEach(card => {
         card.addEventListener('click', async e => {
           if (e.target.closest('.work-action-btn') || e.target.closest('.work-link') || e.target.closest('.see-more-btn')) return;
@@ -1121,7 +1171,6 @@
       // Edit / Delete buttons
       container.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditModal(btn.dataset.id); }));
       container.querySelectorAll('.del-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteWork(btn.dataset.id); }));
-      container.querySelectorAll('.work-video-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openDriveVideo(btn.dataset.videoId); }));
 
       // "See more" / "See less" — expand the full description in place (Facebook-feed style)
       container.querySelectorAll('.see-more-btn').forEach(btn => btn.addEventListener('click', e => {
@@ -1303,6 +1352,57 @@
     /* ── PROJECT FILE SOURCE TABS (own tab group — never toggles the thumbnail tabs above) ── */
     let pendingDriveUpload = null; // { fileId, viewLink, name } — set right after a successful Drive upload
     let pendingVideoUpload = null; // { fileId, viewLink, name } — stored separately from project assets
+    let pendingGallery = []; // Extra project images, each with a viewer-facing caption.
+
+    function galleryThumbUrl(fileId) {
+      return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600`;
+    }
+    function renderGalleryEditor() {
+      const list = document.getElementById('w-gallery-list');
+      if (!pendingGallery.length) { list.innerHTML = ''; return; }
+      list.innerHTML = pendingGallery.map((item, index) => `<div class="gallery-editor-item">
+        <img src="${esc(item.src)}" alt="Gallery image ${index + 1}">
+        <input type="text" class="gallery-caption-input" data-index="${index}" value="${esc(item.caption || '')}" placeholder="Caption under this image">
+        <button type="button" class="gallery-remove" data-gallery-remove="${index}" title="Remove image" aria-label="Remove image"><i class="fas fa-trash"></i></button>
+      </div>`).join('');
+      list.querySelectorAll('.gallery-caption-input').forEach(input => input.addEventListener('input', () => {
+        pendingGallery[Number(input.dataset.index)].caption = input.value;
+      }));
+      list.querySelectorAll('[data-gallery-remove]').forEach(button => button.addEventListener('click', () => {
+        pendingGallery.splice(Number(button.dataset.galleryRemove), 1);
+        renderGalleryEditor();
+      }));
+    }
+    const galleryFileInput = document.getElementById('w-gallery-file');
+    const galleryStatus = document.getElementById('w-gallery-status');
+    document.getElementById('w-gallery-add-btn').addEventListener('click', () => galleryFileInput.click());
+    galleryFileInput.addEventListener('change', async () => {
+      const file = galleryFileInput.files[0];
+      if (!file) return;
+      if (!(file.type || '').startsWith('image/') || file.size > 25 * 1024 * 1024) {
+        galleryStatus.textContent = 'Choose an image file no larger than 25 MB.';
+        galleryStatus.className = 'file-status error';
+        return;
+      }
+      const button = document.getElementById('w-gallery-add-btn');
+      const original = button.innerHTML;
+      button.disabled = true; button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Uploading';
+      galleryStatus.textContent = 'Uploading gallery image to Google Drive…'; galleryStatus.className = 'file-status loading';
+      try {
+        const category = document.getElementById('w-cat').value || 'Other';
+        const title = document.getElementById('w-title').value.trim() || 'Untitled project';
+        const result = await uploadWorkFileToDrive(file, category, 'view', `${category} / ${title} / Gallery`, '');
+        pendingGallery.push({ id:uid(), type:'image', src:galleryThumbUrl(result.fileId), driveFileId:result.fileId, driveLink:result.viewLink, caption:document.getElementById('w-gallery-caption').value.trim(), label:'Project image' });
+        document.getElementById('w-gallery-caption').value = '';
+        galleryStatus.textContent = `Added: ${file.name} ✓`; galleryStatus.className = 'file-status ok';
+        renderGalleryEditor();
+      } catch (err) {
+        galleryStatus.textContent = 'Image upload failed — ' + (err.message || err); galleryStatus.className = 'file-status error';
+        toast('Gallery image upload failed — check your Google Drive sign-in.', 'error');
+      } finally {
+        galleryFileInput.value = ''; button.disabled = false; button.innerHTML = original;
+      }
+    });
     document.getElementById('file-src-tabs').addEventListener('click', e => {
       const tab = e.target.closest('.dsrc-tab'); if (!tab) return;
       document.querySelectorAll('#file-src-tabs .dsrc-tab').forEach(t => t.classList.toggle('active', t===tab));
@@ -1437,6 +1537,12 @@
       // reset project-file tabs + state
       pendingDriveUpload = null;
       pendingVideoUpload = null;
+      pendingGallery = [];
+      document.getElementById('w-gallery-caption').value = '';
+      document.getElementById('w-gallery-file').value = '';
+      document.getElementById('w-gallery-status').textContent = '';
+      document.getElementById('w-gallery-status').className = 'file-status';
+      renderGalleryEditor();
       document.getElementById('w-video-file').value = '';
       document.getElementById('w-video-status').textContent = '';
       document.getElementById('w-video-status').className = 'file-status';
@@ -1470,6 +1576,8 @@
       document.getElementById('w-market-link').value = w.marketLink || '';
       document.getElementById('w-video-drive-link').value = w.videoDriveLink || '';
       document.getElementById('w-cat').value    = w.cat   || 'Render';
+      pendingGallery = Array.isArray(w.gallery) ? w.gallery.map(item => ({ ...item })) : [];
+      renderGalleryEditor();
       document.getElementById('work-modal-title').innerHTML = '<i class="fas fa-pen" style="color:var(--blue);margin-right:8px;"></i>Edit Project';
       document.getElementById('save-work-btn').innerHTML = '<i class="fas fa-check"></i> Update';
       setActiveThumbAdjust(w.thumbAdjust);
@@ -1579,7 +1687,8 @@
         img, imgSrc,
         thumbAdjust: normalizeThumbAdjust(activeThumbAdjust),
         driveLink, driveFileId, driveFileName, driveAccess,
-        videoDriveLink, videoFileId, videoFileName
+        videoDriveLink, videoFileId, videoFileName,
+        gallery: pendingGallery.map(item => ({ ...item, caption:String(item.caption || '').trim() }))
       };
 
       let works = loadWorks();
@@ -1668,7 +1777,7 @@
     window.addEventListener('popstate', () => {
       const id = new URLSearchParams(window.location.search).get('work');
       if (id) openWork(id, true);
-      else closeModal('modal-img');
+      else { closeModal('modal-project'); closeModal('modal-img'); }
     });
 
     // An open 3D page follows the shared catalog automatically. File content
