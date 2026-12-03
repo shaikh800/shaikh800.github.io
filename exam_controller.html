@@ -422,11 +422,6 @@ async function toggleLiveStatus(id) {
 
 
 
-function toggleDetail(id){
-  const d=document.getElementById(`detail-${id}`);
-  d.classList.toggle('open');
-}
-
 // ── Search by exam code ──
 function searchExam(){
   const code=document.getElementById('exam-code-search').value.trim();
@@ -645,26 +640,6 @@ async function clearGitHub(){
   fullData.exams=[];
   const ok=await pushGitHub(tok,'Clear all exams',{allowShrink:['exams']});
   if(ok) toast('All GitHub Exams deleted! ✅');
-}
-
-async function clearGAS(){
-  const url=gasUrl(); if(!url) return toast('Enter a GAS URL!');
-  toast('GAS clearing...', 5000);
-  try{
-    const r=await fetch(url,{method:'POST',body:JSON.stringify({action:'clearData',token:ctrlToken()}),headers:{'Content-Type':'text/plain'}});
-    const d=await r.json();
-    if(d.status==='success'){ allResults=[]; updateStats(); toast('All Google Sheet data deleted! ✅'); }
-    else if(d.status==='unauthorized'){ toast('⏱️ Session expired! Please log in again.'); setTimeout(()=>location.reload(),1500); }
-    else toast('GAS error: '+(d.message||'failed'));
-  }catch(e){ toast('GAS connection failed!'); }
-}
-
-async function clearAll(){
-  toast('Deleting everything... ⏳', 8000);
-  await clearGitHub();
-  const gasOk = await clearGASsilent();
-  if(gasOk) toast('GitHub + GAS — all data deleted! 🧹');
-  else toast('GitHub deleted ✅ but the GAS token was wrong — GAS was not cleared ❌');
 }
 
 async function clearGASsilent(){

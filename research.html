@@ -1028,6 +1028,8 @@
     let geminiRoster = [];     // Gemini-only records plus team-member name overrides / hides
     let geminiLiveUpdated = '';
     let geminiLiveTimer = null;
+    let geminiRefreshRunning = false;
+    const GEMINI_LIVE_REFRESH_MS = 15000;
     let geminiAccessVerified = false;
 
     // gateUser = the member/admin identity browsing the hub. A Google Drive sign-in in Team Uploads
@@ -1251,17 +1253,32 @@
       catch (error) { return { ok: false, reason: error.code || 'live-sync-failed', message: error.message }; }
     }
     async function refreshGeminiLive() {
-      if (document.hidden || !SYNC_WORKER_URL || !geminiAccessVerified) return;
+      if (document.hidden || !SYNC_WORKER_URL || !geminiAccessVerified || geminiRefreshRunning) return;
       const googleToken = role === 'admin' ? '' : _geminiMemberToken;
       if (role !== 'admin' && !googleToken) return;
-      const result = await geminiLiveRequest('geminiRead', { googleToken });
-      if (!result.ok || !result.data || result.data.updated === geminiLiveUpdated) return;
-      applyGeminiLiveState(result.data);
-      renderGeminiTab();
+      geminiRefreshRunning = true;
+      try {
+        const result = await geminiLiveRequest('geminiRead', { googleToken });
+        if (!result.ok || !result.data || result.data.updated === geminiLiveUpdated) return;
+        applyGeminiLiveState(result.data);
+        renderGeminiTab();
+      } finally { geminiRefreshRunning = false; }
     }
     function startGeminiLiveSync() {
       if (geminiLiveTimer || !SYNC_WORKER_URL || !geminiAccessVerified) return;
-      geminiLiveTimer = setInterval(refreshGeminiLive, 4000);
+      const schedule = () => {
+        geminiLiveTimer = setTimeout(async () => {
+          geminiLiveTimer = null;
+          await refreshGeminiLive();
+          if (geminiAccessVerified) startGeminiLiveSync();
+        }, GEMINI_LIVE_REFRESH_MS);
+      };
+      schedule();
+    }
+    function stopGeminiLiveSync() {
+      if (geminiLiveTimer) clearTimeout(geminiLiveTimer);
+      geminiLiveTimer = null;
+      geminiRefreshRunning = false;
     }
 
     /* ── Toast + sync-result reporting ──
@@ -2065,6 +2082,8 @@
         try { google.accounts.oauth2.revoke(currentUser.token, () => {}); } catch (e) {}
       }
       if (role === 'member') {
+        stopGeminiLiveSync();
+        geminiAccessVerified = false;
         try { localStorage.removeItem('rh_currentUser'); } catch(e) {}
         currentUser = null;
         gateUser = null;
@@ -3116,6 +3135,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
        this page just reflects that shared session (see role handling below). ── */
 
     function enterAs(r) {
+      stopGeminiLiveSync();
       role = r;
       geminiAccessVerified = false;
       if (r !== 'member') { _geminiMemberToken = ''; _geminiMemberTokenExpiry = 0; }
@@ -3225,6 +3245,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
       verifyGhToken(val);
     });
     function exitToGate() {
+      stopGeminiLiveSync();
       if (role === 'admin') siteAdminLogout();
       if (role === 'member' || role === 'pending') clearMemberProfile();
       currentUser = null;

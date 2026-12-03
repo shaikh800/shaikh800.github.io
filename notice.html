@@ -606,13 +606,6 @@
           return false;
         }
       }
-      function exEnableAlerts() {
-        if (typeof Notification === 'undefined') { document.getElementById('exStatus').textContent='Notifications not supported here.'; return; }
-        Notification.requestPermission().then(p => {
-          document.getElementById('exStatus').textContent = p==='granted' ? 'Alerts on. New Civil notices will notify.' : 'Alert permission '+p+'.';
-          if (p==='granted') exCheckAlerts();
-        });
-      }
       function exCheckAlerts() {
         if (typeof Notification==='undefined' || Notification.permission!=='granted') return;
         exApiItems.filter(n=>n.status==='new').forEach(n => {

@@ -2220,11 +2220,11 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       if (directCivilRoute.resource) openResource(directCivilRoute.resource, directCivilRoute.sem, true);
     });
 
-    // Drive changes are mirrored by the Worker every minute.  An open Civil
-    // page checks the shared catalog every 30 seconds, so nobody has to press
-    // a manual sync button or reload the page.
+    // Drive changes are mirrored by the Worker every minute. Keep an open Civil
+    // page current without repeatedly downloading the full catalog too often.
+    const CIVIL_REFRESH_MS = 2 * 60 * 1000;
     let civilRefreshRunning = false;
-    setInterval(async () => {
+    async function refreshCivilCatalog() {
       if (document.hidden || civilRefreshRunning) return;
       civilRefreshRunning = true;
       const before = JSON.stringify(loadSems());
@@ -2234,7 +2234,8 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
           buildSemList();
         }
       } finally { civilRefreshRunning = false; }
-    }, 30000);
+    }
+    setInterval(refreshCivilCatalog, CIVIL_REFRESH_MS);
   })();
   </script>
 </body>

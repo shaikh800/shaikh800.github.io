@@ -1,29 +1,30 @@
-# Keeps a dated copy of the live data files every day (kept for 30 days), so a
-# bad save can always be undone by copying a file back from data_backup/.
+# Keeps a dated copy of the live data files for 30 days without publishing
+# backup JSON files or development material through GitHub Pages.
 name: Daily data backup
 on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Name this backup
+        id: stamp
+        run: echo "value=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - name: Copy data files
         run: |
-          d=$(date -u +%F)
-          mkdir -p data_backup
+          mkdir -p "$RUNNER_TEMP/site-data-backup"
           for f in civil_data.json research_data.json modeling_data.json; do
-            [ -f "$f" ] && cp "$f" "data_backup/${f%.json}_$d.json"
+            [ -f "$f" ] && cp "$f" "$RUNNER_TEMP/site-data-backup/$f"
           done
-          find data_backup -name '*.json' -mtime +30 -delete
-      - name: Commit
-        run: |
-          git config user.name  "data-backup"
-          git config user.email "data-backup@users.noreply.github.com"
-          git add data_backup
-          git diff --cached --quiet || git commit -m "Daily data backup"
-          git push
+      - name: Keep backup for 30 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-data-backup-${{ steps.stamp.outputs.value }}
+          path: ${{ runner.temp }}/site-data-backup
+          if-no-files-found: error
+          retention-days: 30

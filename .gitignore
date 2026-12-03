@@ -1,2 +1,4 @@
 publish.bat
 publish.ps1
+data_backup/
+dev/

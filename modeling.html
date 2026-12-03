@@ -414,9 +414,6 @@
     .video-upload-panel { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
     .video-upload-panel .btn { white-space:nowrap; }
     .video-note { margin:7px 0 0; font-size:11px; color:var(--muted); line-height:1.45; }
-    .video-player-shell { position:relative; overflow:hidden; border-radius:var(--radius); background:#0f1115; aspect-ratio:16/9; }
-    .video-player-shell iframe { width:100%; height:100%; border:0; display:block; }
-    .video-modal-actions { display:flex; justify-content:center; gap:10px; margin-top:12px; }
     @media (max-width:600px) { .video-upload-panel { grid-template-columns:1fr; } .video-upload-panel .btn { width:100%; } }
 
     /* ── MOBILE PORTFOLIO EXPERIENCE ───────────────────── */
@@ -504,29 +501,29 @@
 
     /* Project viewing, media playback and project management use the whole
        viewport rather than appearing as compact floating dialogs. */
-    #modal-project, #modal-work, #modal-img, #modal-video {
+    #modal-project, #modal-work, #modal-img {
       padding:0; background:var(--surface); backdrop-filter:none;
     }
     #modal-project .modal-box, #modal-work .modal-box,
-    #modal-img .modal-box, #modal-video .modal-box {
+    #modal-img .modal-box {
       width:100vw; max-width:none; height:100dvh; max-height:none;
       border-radius:0; box-shadow:none; display:flex; flex-direction:column;
     }
     #modal-project .modal-head, #modal-work .modal-head,
-    #modal-img .modal-head, #modal-video .modal-head {
+    #modal-img .modal-head {
       flex:0 0 auto; border-radius:0; padding:18px clamp(18px,4vw,56px);
     }
     #modal-project .modal-body, #modal-work .modal-body,
-    #modal-img .modal-body, #modal-video .modal-body {
+    #modal-img .modal-body {
       flex:1 1 auto; min-height:0; overflow:auto;
     }
     #modal-project .modal-footer, #modal-work .modal-footer {
       flex:0 0 auto; padding:14px clamp(18px,4vw,56px);
     }
-    #modal-img .modal-body, #modal-video .modal-body { padding:clamp(16px,3vw,42px); }
+    #modal-img .modal-body { padding:clamp(16px,3vw,42px); }
     @media (max-width:600px) {
       #modal-project .modal-head, #modal-work .modal-head,
-      #modal-img .modal-head, #modal-video .modal-head { padding:14px 16px; }
+      #modal-img .modal-head { padding:14px 16px; }
       #modal-project .modal-footer, #modal-work .modal-footer { padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
     }
   </style>
@@ -855,21 +852,6 @@
     </div>
   </div>
 
-  <!-- ── MODAL: DRIVE VIDEO ─────────────────────────────── -->
-  <div class="modal-overlay" id="modal-video">
-    <div class="modal-box" style="max-width:900px;">
-      <div class="modal-head">
-        <h3 id="video-view-title"><i class="fas fa-play-circle" style="color:#dc2626;margin-right:8px;"></i>Video</h3>
-        <button class="modal-close" data-close="modal-video"><i class="fas fa-times"></i></button>
-      </div>
-      <div class="modal-body" style="padding:12px;">
-        <div class="video-player-shell"><iframe id="drive-video-player" title="Project video player" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-        <p id="video-view-desc" style="margin:12px 0 0;color:var(--muted);font-size:13px;text-align:center;"></p>
-        <div class="video-modal-actions"><a class="btn secondary sm" id="video-open-drive" target="_blank" rel="noopener"><i class="fab fa-google-drive" style="color:#0f9d58;"></i> Open in Drive</a></div>
-      </div>
-    </div>
-  </div>
-
   <!-- ── SCRIPTS ────────────────────────────────────────── -->
   <script src="assets/site.js?v=c4a9c12"></script>
   <script src="assets/site-auth.js"></script>
@@ -1058,14 +1040,6 @@
         req.onerror = () => rej();
       });
     }
-    async function saveThumb(id, dataUrl) {
-      const d = await openDB();
-      return new Promise((res,rej) => {
-        const tx = d.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).put({id, dataUrl});
-        tx.oncomplete = res; tx.onerror = rej;
-      });
-    }
     async function getThumb(id) {
       const d = await openDB();
       return new Promise((res,rej) => {
@@ -1115,7 +1089,6 @@
     function openModal(id)  { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open'); document.body.style.overflow = '';
-      if (id === 'modal-video') document.getElementById('drive-video-player').src = 'about:blank';
       if (id === 'modal-project' && new URLSearchParams(window.location.search).get('work')) {
         history.replaceState(history.state, '', `${window.location.pathname}#works-title`);
       }
@@ -1123,7 +1096,7 @@
     document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
     document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') ['modal-work','modal-project','modal-img','modal-video'].forEach(closeModal);
+      if (e.key === 'Escape') ['modal-work','modal-project','modal-img'].forEach(closeModal);
     });
 
     /* ── FILTER ── */
@@ -1212,17 +1185,6 @@
       }));
       openModal('modal-project');
     }
-    function openDriveVideo(id) {
-      const w = loadWorks().find(x => x.id === id);
-      const fileId = w && (w.videoFileId || extractDriveId(w.videoDriveLink || ''));
-      if (!w || !fileId) { toast('This project does not have a playable Drive video yet.', 'error'); return; }
-      document.getElementById('video-view-title').innerHTML = `<i class="fas fa-play-circle" style="color:#dc2626;margin-right:8px;"></i>${esc(w.title)}`;
-      document.getElementById('video-view-desc').textContent = w.desc || '';
-      document.getElementById('video-open-drive').href = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
-      document.getElementById('drive-video-player').src = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
-      openModal('modal-video');
-    }
-
     function buildFilters(works) {
       const cats = ['all', ...new Set(works.map(w => w.cat).filter(Boolean))];
       const bar = document.getElementById('filter-bar');
@@ -1242,7 +1204,10 @@
     /* ── RENDER WORKS ── */
     /* Older uploads lived only in this browser (IndexedDB), so other devices never saw them.
        Move any thumbnail this browser still has into the synced data. Each work is moved once. */
+    let legacyThumbsChecked = false;
     async function migrateLegacyThumbs() {
+      if (legacyThumbsChecked) return;
+      legacyThumbsChecked = true;
       const works = loadWorks();
       let changed = false;
       for (const w of works) {
@@ -1937,13 +1902,22 @@
     });
 
     /* ── INIT ── */
-    fetchFromGitHub().then(async () => {
-      await renderWorks();
-      if (directWorkId && !directWorkOpened) { directWorkOpened = true; openWork(directWorkId, true); }
-    });
-    renderWorks().then(() => {
-      if (directWorkId && !directWorkOpened) { directWorkOpened = true; openWork(directWorkId, true); }
-    }); // show local data immediately while fetching
+    async function openDirectWorkIfAvailable() {
+      if (!directWorkId || directWorkOpened || !loadWorks().some(w => w.id === directWorkId)) return;
+      directWorkOpened = true;
+      await openWork(directWorkId, true);
+    }
+    async function bootWorks() {
+      const before = JSON.stringify(loadWorks());
+      const freshData = fetchFromGitHub();
+      await renderWorks(); // show this device's last-known catalog immediately
+      await openDirectWorkIfAvailable();
+      if (await freshData) {
+        if (before !== JSON.stringify(loadWorks())) await renderWorks();
+        await openDirectWorkIfAvailable(); // retry after a fresh catalog for shared direct links
+      }
+    }
+    bootWorks();
     window.addEventListener('popstate', () => {
       const id = new URLSearchParams(window.location.search).get('work');
       if (id) openWork(id, true);
@@ -1952,15 +1926,17 @@
 
     // An open 3D page follows the shared catalog automatically. File content
     // itself is always read directly from its linked Drive file.
+    const MODELING_REFRESH_MS = 2 * 60 * 1000;
     let modelingRefreshRunning = false;
-    setInterval(async () => {
+    async function refreshModelingCatalog() {
       if (document.hidden || modelingRefreshRunning) return;
       modelingRefreshRunning = true;
       const before = JSON.stringify(loadWorks());
       try {
         if (await fetchFromGitHub() && before !== JSON.stringify(loadWorks())) await renderWorks();
       } finally { modelingRefreshRunning = false; }
-    }, 30000);
+    }
+    setInterval(refreshModelingCatalog, MODELING_REFRESH_MS);
   })();
   </script>
 </body>
