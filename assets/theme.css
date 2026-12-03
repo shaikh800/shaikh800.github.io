@@ -455,11 +455,10 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   .footer-shell{gap:10px;}
 }
 
-/* Long card and file lists are the largest source of unnecessary first-paint
-   work on mobile. Off-screen cards can wait until a visitor scrolls to them. */
-@supports (content-visibility:auto){
-  main.page > section,.resource-card,.project-card,.hm-card{content-visibility:auto;contain-intrinsic-size:auto 260px;}
-}
+/* Keep every card in normal layout flow. Deferred content rendering changed
+   section dimensions after first paint on some devices, which looked like a
+   horizontal/vertical glitch while pages were loading. */
+main.page > section,.resource-card,.project-card,.hm-card{content-visibility:visible;contain-intrinsic-size:auto;}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto;}
