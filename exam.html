@@ -476,7 +476,7 @@ function questionPaperPageMarkup(meta, pageNumber, firstPage) {
       <div class="qp-title"><h1>${esc(meta.title).toUpperCase()}</h1><p>${esc(meta.subject)}</p></div>
       <div class="qp-mark-stack">
         <div class="qp-mark-box"><strong>পূর্ণমান</strong><span>${toBanglaNumber(meta.total)}</span></div>
-        <div class="qp-mark-box empty"><strong>প্রাপ্তমান</strong></div>
+        <div class="qp-mark-box"><strong>প্রাপ্তমান</strong><span>${toBanglaNumber(meta.score)}</span></div>
       </div>
     </header>` : '';
   return `<section class="qp-page ${firstPage ? '' : 'qp-continuation'}">
@@ -541,6 +541,9 @@ function buildQuestionPaper() {
     subject: d.exam?.subject || d.exam?.subjectLine || 'Online Model Test',
     duration: Number(d.exam?.durationMin || d.exam?.duration || 0) || '—',
     total: qs.length,
+    // Keep the score on the downloaded paper too.  A score of 0 is valid,
+    // so check explicitly for a missing value instead of using a truthy test.
+    score: d.result?.score === undefined || d.result?.score === null ? '—' : d.result.score,
     date: new Intl.DateTimeFormat('en-GB').format(new Date())
   };
 
