@@ -95,12 +95,12 @@
     .project-hero-copy p { color:var(--muted); font-size:15px; line-height:1.8; margin:0; white-space:pre-wrap; }
     .project-hero-meta { display:flex; flex-wrap:wrap; gap:9px; margin-top:22px; }
     .project-hero-meta span { border:1px solid var(--line); border-radius:999px; padding:6px 10px; font-size:12px; font-weight:700; color:var(--muted); }
-    .project-gallery { padding:34px clamp(28px,4vw,58px) 52px; }
+    .project-gallery { width:min(1440px,100%); margin:0 auto; padding:42px clamp(28px,4vw,58px) 56px; }
     .project-gallery-heading { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:16px; }
     .project-gallery-heading h3 { margin:0; font-size:24px; letter-spacing:-.025em; }
     .project-gallery-heading span { color:var(--muted); font-size:13px; }
-    .project-media-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
-    .project-media-card { overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); }
+    .project-media-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; align-items:start; }
+    .project-media-card { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); box-shadow:0 10px 28px rgba(23,22,15,.06); }
     .project-media-card.full { grid-column:1 / -1; }
     .project-media-card figure { margin:0; }
     .project-media-card img { display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:#151515; cursor:zoom-in; }
@@ -1145,8 +1145,13 @@
       const hero = cover
         ? `<img src="${esc(cover)}" alt="${esc(w.title)} featured image">`
         : `<div class="work-thumb-placeholder"><i class="fas fa-cube"></i></div>`;
-      const mediaHtml = media.length ? media.map((item, index) => {
-        if (item.type === 'video') return `<article class="project-media-card full">
+      /* The feature image is already presented in the hero. Do not repeat it
+         as a tiny, lonely gallery card; the gallery starts with the remaining
+         images and the video, which can then form a balanced layout. */
+      const galleryMedia = media.filter((item, index) => !(cover && index === 0 && item.type === 'image' && item.src === cover));
+      const mediaHtml = galleryMedia.map((item, index) => {
+        const sizeClass = galleryMedia.length === 1 ? ' full' : '';
+        if (item.type === 'video') return `<article class="project-media-card${sizeClass}">
           <div class="project-video-frame" style="--media-ratio:${esc(item.aspect || '16/9')}"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.fileId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
           <div class="project-media-caption"><strong><i class="fas fa-play-circle" style="color:#dc2626"></i> ${esc(item.label || 'Animation')}</strong>${esc(item.caption || '')}</div>
         </article>`;
@@ -1154,13 +1159,14 @@
           <figure><img src="${esc(item.src)}" alt="${esc(item.caption || w.title)}" loading="lazy" data-gallery-src="${esc(item.src)}" data-gallery-caption="${esc(item.caption || '')}"></figure>
           <div class="project-media-caption"><strong>${esc(item.label || `Image ${index + 1}`)}</strong>${esc(item.caption || '')}</div>
         </article>`;
-      }).join('') : `<p style="color:var(--muted);margin:0;">No media has been added to this project yet.</p>`;
+      }).join('');
+      const gallerySection = galleryMedia.length ? `<section class="project-gallery"><div class="project-gallery-heading"><div><h3>Project gallery</h3><span>${galleryMedia.length} additional ${galleryMedia.length === 1 ? 'item' : 'items'} · images and animation together</span></div></div><div class="project-media-grid">${mediaHtml}</div></section>` : '';
       document.getElementById('project-detail-content').innerHTML = `<section class="project-hero">
         <div class="project-hero-visual">${hero}</div>
         <div class="project-hero-copy"><span class="work-cat">${esc(w.cat || 'Project')}</span><h2>${esc(w.title)}</h2><p>${esc(w.desc || 'A Blender project.')}</p>
           <div class="project-hero-meta"><span><i class="fas fa-cube"></i> ${esc(w.tool || 'Blender')}</span><span><i class="fas fa-images"></i> ${imageCount} image${imageCount === 1 ? '' : 's'}</span>${hasVideo ? '<span><i class="fas fa-film"></i> Animation included</span>' : ''}</div>
         </div>
-      </section><section class="project-gallery"><div class="project-gallery-heading"><h3>Project gallery</h3><span>Images and video in one place</span></div><div class="project-media-grid">${mediaHtml}</div></section>`;
+      </section>${gallerySection}`;
       document.querySelectorAll('#project-detail-content [data-gallery-src]').forEach(img => img.addEventListener('click', () => {
         document.getElementById('img-view-title').innerHTML = `<i class="fas fa-image" style="color:var(--blue);margin-right:8px;"></i>${esc(w.title)}`;
         document.getElementById('img-view-src').src = img.dataset.gallerySrc;
