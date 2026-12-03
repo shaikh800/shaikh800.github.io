@@ -462,3 +462,83 @@ body.portal-body, body.admin-body{font-family:'Inter',system-ui,"Segoe UI",Arial
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
   .reveal,.reveal-grid > *{opacity:1;transform:none;}
 }
+
+/* ─── RESOURCE LIBRARY SYSTEM ───────────────────────────────
+   The Semester Resources browser is the visual reference for every public
+   destination: calm canvas, white surfaces, compact metadata and one clear
+   action.  These shared rules deliberately style existing markup only, so
+   tools keep their own behaviour while looking like part of one site. */
+.page-title,
+.section-head,
+.sem-section-head{
+  position:relative;
+}
+.page-title h1,
+.section-head h2,
+.sem-section-head h2{
+  margin-bottom:8px;
+  font-size:clamp(28px,3.3vw,42px);
+  line-height:1.08;
+}
+.page-title p,
+.section-head p,
+.sem-section-head p{
+  max-width:680px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.65;
+}
+.card-grid,
+.quick-tools-bar,
+.hm-grid,
+.exam-grid{
+  gap:12px;
+}
+.project-card,
+.quick-tool-card,
+.hm-card,
+.exam-card,
+.portal-body .panel,
+.admin-body .main-card,
+.admin-body .section-card{
+  border-color:var(--line);
+  box-shadow:0 12px 30px -26px rgba(23,22,15,.38);
+}
+.project-card:hover,
+.quick-tool-card:hover,
+.hm-card:hover,
+.exam-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(23,22,15,.28);
+  box-shadow:var(--shadow-lg);
+}
+.project-card,
+.quick-tool-card,
+.hm-card,
+.exam-card{
+  border-radius:var(--radius-lg);
+}
+.project-card h3,
+.quick-tool-card .qt-name,
+.hm-card h3,
+.exam-card h3{
+  line-height:1.25;
+}
+/* Reusable row treatment for folders, tables and portal records. */
+.portal-body .item,
+.admin-body .table-wrap,
+.portal-body .table-wrap{
+  border-color:var(--line);
+  box-shadow:none;
+}
+.portal-body .item:hover{
+  background:var(--surface-soft);
+}
+@media (max-width:620px){
+  .page-title h1,
+  .section-head h2,
+  .sem-section-head h2{font-size:28px;}
+  .page-title p,
+  .section-head p,
+  .sem-section-head p{font-size:14px;}
+}

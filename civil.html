@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=9fd1a20">
+  <link rel="stylesheet" href="assets/theme.css?v=20261203">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -1267,7 +1267,9 @@
     const semLabels = ['','1st','2nd','3rd','4th','5th','6th','7th','8th'];
     let activeSem = 1;
     let currentSemPath = "";
-    let currentViewMode = localStorage.getItem('civil_view_mode') || 'view-grid';
+    // Semester Resources is intentionally list-first.  A single compact
+    // folder/file pattern keeps the overview and every nested folder alike.
+    let currentViewMode = 'view-list';
     let currentFolderSort = localStorage.getItem('civil_folder_sort') || 'name-asc';
 
     // Every semester, folder and resource has a shareable address.  Query
@@ -1492,20 +1494,13 @@ if (targetSegs.length && /^semester\s*\d+/i.test(targetSegs[0])) {
         breadcrumbHtml += `<i class="fas fa-chevron-right sep"></i><span class="crumb ${isLast?'active':''}" onclick="navigateFolder(${n}, decodeURIComponent('${pathToken(buildPath)}'))">${esc(seg)}</span>`;
       });
 
-      let viewControlsHtml = `
-        <div class="view-controls admin-only">
-          <button class="view-btn ${currentViewMode==='view-list'?'active':''}" onclick="setViewMode('view-list')" title="List View" aria-label="List view" aria-pressed="${currentViewMode==='view-list'}"><i class="fas fa-list"></i></button>
-          <button class="view-btn ${currentViewMode==='view-grid'?'active':''}" onclick="setViewMode('view-grid')" title="Normal Grid" aria-label="Normal grid view" aria-pressed="${currentViewMode==='view-grid'}"><i class="fas fa-th"></i></button>
-          <button class="view-btn ${currentViewMode==='view-large'?'active':''}" onclick="setViewMode('view-large')" title="Large Grid" aria-label="Large grid view" aria-pressed="${currentViewMode==='view-large'}"><i class="fas fa-th-large"></i></button>
-        </div>
-      `;
       const sortControlHtml = `<label class="folder-sort"><i class="fas fa-arrow-down-a-z"></i><span>Sort</span><select onchange="setFolderSort(this.value)" aria-label="Sort resources"><option value="name-asc" ${currentFolderSort==='name-asc'?'selected':''}>Name A–Z</option><option value="name-desc" ${currentFolderSort==='name-desc'?'selected':''}>Name Z–A</option><option value="date-desc" ${currentFolderSort==='date-desc'?'selected':''}>Newest first</option><option value="date-asc" ${currentFolderSort==='date-asc'?'selected':''}>Oldest first</option></select></label>`;
 
       let headerHtml = `
         <div style="grid-column: 1/-1;">
           <div class="fs-header">
             <div class="fs-breadcrumb">${breadcrumbHtml}</div>
-            ${sortControlHtml}${viewControlsHtml}
+            ${sortControlHtml}
           </div>
         </div>
       `;
