@@ -23,6 +23,10 @@
 }
 
 /* ─── BASE ───────────────────────────────────────────────── */
+/* Tool/portal pages sometimes lock body scrolling while an overlay is open.
+   Reserve the scrollbar rail so that opening or closing it never moves the
+   page horizontally. */
+html{overflow-y:scroll;scrollbar-gutter:stable;}
 body{
   font-family:'Inter',system-ui,"Segoe UI",Arial,sans-serif;
   background-image:none;                 /* drop the blue engineering grid */

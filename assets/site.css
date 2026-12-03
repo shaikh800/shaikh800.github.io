@@ -19,7 +19,10 @@
 
 /* ─── RESET ──────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Keep the document width fixed when a modal, mobile menu, or loader locks
+   scrolling. Without this reservation the browser removes its scrollbar and
+   shifts the entire page a few pixels sideways. */
+html { scroll-behavior: smooth; overflow-y: scroll; scrollbar-gutter: stable; }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--surface-soft); border-radius: 4px; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }

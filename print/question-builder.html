@@ -7,6 +7,9 @@
     <title>Question Builder</title>
     <meta name="robots" content="noindex,nofollow,noarchive">
     <style>
+      /* Modals and the print workspace can temporarily lock scrolling. Keep
+         the scrollbar space reserved so the full layout never jumps sideways. */
+      html { overflow-y: scroll; scrollbar-gutter: stable; }
       ::-webkit-scrollbar { width: 6px; }
       ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
       ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
