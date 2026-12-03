@@ -70,8 +70,22 @@
     .sem-section { padding:40px 0; border-top:1px solid var(--line); }
     .sem-section-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
     .sem-section-head h2 { margin:0; font-size:clamp(22px,3vw,30px); letter-spacing:-0.02em; }
-    .sem-list { display:flex; flex-direction:column; gap:8px; margin-bottom:28px; }
-    .sem-list .fs-folder-card .sem-list-count { color:var(--muted); font-size:12px; flex-shrink:0; margin-right:4px; }
+    .sem-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:28px; }
+    .sem-list .fs-folder-card {
+      grid-column:auto; position:relative; min-height:210px; padding:20px;
+      display:flex; flex-direction:column; align-items:flex-start; gap:0;
+      border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow);
+    }
+    .sem-list .fs-folder-card:hover { border-color:var(--ink); background:var(--surface); box-shadow:var(--shadow-lg); transform:translateY(-3px); }
+    .sem-list .fs-folder-card i.fa-folder { font-size:56px; color:var(--ink); opacity:.86; margin:0 0 10px; }
+    .sem-list .fs-folder-card .sem-list-title { flex:0; font-size:17px; font-weight:800; line-height:1.2; }
+    .sem-list .fs-folder-card .sem-list-count { flex:0; margin:5px 0 0; color:var(--muted); font-size:12px; font-weight:700; }
+    .sem-list .fs-folder-card .sem-list-open { display:inline-flex; align-items:center; gap:7px; margin-top:auto; padding-top:15px; color:var(--ink); font-size:12px; font-weight:800; }
+    .sem-list .fs-folder-card .sem-list-open i { font-size:11px; transition:transform .2s ease; }
+    .sem-list .fs-folder-card:hover .sem-list-open i { transform:translateX(4px); }
+    .sem-list .fs-folder-card .fs-folder-chevron { display:none; }
+    @media (max-width:900px) { .sem-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:560px) { .sem-list { grid-template-columns:1fr; gap:12px; } .sem-list .fs-folder-card { min-height:180px; padding:17px; } .sem-list .fs-folder-card i.fa-folder { font-size:47px; } }
     .back-link { display:inline-flex; align-items:center; gap:7px; color:var(--muted); background:none; border:none; cursor:pointer; text-decoration:none; font-size:13px; font-weight:700; margin-bottom:14px; padding:0; font-family:inherit; }
     .back-link:hover { color:var(--blue); }
     .sem-panel { display:none; }
@@ -373,13 +387,8 @@
     .resource-grid.view-large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
     .resource-grid.view-list { grid-template-columns: 1fr; display: flex; flex-direction: column; gap: 8px; }
 
-    /* ── COMPACT RESOURCE BROWSER ─────────────────────── */
-    /* Semester and folder cards use the available desktop width instead of
-       leaving a long, mostly empty row after only a few resources. */
+    /* ── RESOURCE BROWSER ─────────────────────────────── */
     @media (min-width:760px) {
-      .sem-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-      .sem-list .fs-folder-card { grid-column:auto; min-height:82px; padding:16px 18px; border-radius:var(--radius-lg); }
-      .sem-list .fs-folder-card i.fa-folder { font-size:18px; }
       .resource-grid.view-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
       .resource-grid.view-grid > .fs-folder-card:not(.resource-folder-card) {
         grid-column:auto; min-height:108px; padding:18px; position:relative;
@@ -1391,9 +1400,10 @@
         return `
           <div class="fs-folder-card" data-sem="${n}">
             <i class="fas fa-folder"></i>
-            <span>${semLabels[n]} Semester</span>
+            <span class="sem-list-title">${semLabels[n]} Semester</span>
             <span class="sem-list-count">${countLabel}</span>
-            <i class="fas fa-chevron-right fs-folder-chevron"></i>
+            <span class="sem-list-open">Open folder <i class="fas fa-arrow-right"></i></span>
+            <i class="fas fa-chevron-right fs-folder-chevron" aria-hidden="true"></i>
           </div>`;
       }).join('');
     }
