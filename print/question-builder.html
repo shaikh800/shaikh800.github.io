@@ -922,7 +922,9 @@
       #wizNavZone button:last-child { background: var(--site-soft) !important; color: var(--site-ink) !important; border-color: var(--site-line) !important; }
       #wizExportZone > div:nth-of-type(2) button:first-child { background: var(--site-ink) !important; }
       #wizExportZone > div:nth-of-type(2) button:not(:first-child) { background: var(--site-soft) !important; color: var(--site-ink) !important; border-color: var(--site-line) !important; }
-      #wizExportZone > button { background: var(--site-green) !important; box-shadow: 0 6px 14px rgba(22,138,98,.2) !important; }
+      #wizExportZone > button:first-of-type { background: var(--site-green) !important; box-shadow: 0 6px 14px rgba(22,138,98,.2) !important; }
+      #btnCtrlP { width: 100%; margin-top: 8px; background: var(--site-ink) !important; color: #fff; box-shadow: 0 6px 14px rgba(23,22,15,.18) !important; }
+      #btnCtrlP:hover { background: #000 !important; }
       #wizExportZone > div:last-of-type button { background: var(--site-surface) !important; color: var(--site-ink) !important; border-color: var(--site-line) !important; }
       .zone-divider { border-color: var(--site-line); }
       #globalLangField { background: var(--site-surface) !important; border-color: var(--site-line) !important; border-radius: 12px !important; }
@@ -1087,6 +1089,9 @@
           </div>
           <button type="button" onclick="generateOnlineExamHTML()" style="width:100%; background:linear-gradient(135deg,#059669,#10b981); color:#fff; border:none; border-radius:8px; padding:10px 8px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:opacity .15s; box-shadow:0 2px 8px rgba(16,185,129,.25);" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
             🌐 Make Online Exam
+          </button>
+          <button type="button" id="btnCtrlP" onclick="sendToCtrlP(this)">
+            🖨 Send to CtrlP
           </button>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px;">
             <button type="button" onclick="downloadDraftBackup()" style="background:#fff; color:#334155; border:1px solid #cbd5e1; border-radius:7px; padding:8px 5px; font-size:11px; font-weight:700; cursor:pointer;">⇩ Backup draft</button>
@@ -5985,6 +5990,55 @@ function splitIntoQuestionBlocks(text) {
           reader.onerror = reject;
           reader.readAsDataURL(blob);
         });
+      }
+
+      const CTRLP_PORTAL_URL = "https://ctrlpmyportal.netlify.app/";
+      const CTRLP_RELAY_URL = "https://script.google.com/macros/s/AKfycbwQsObF2EK94uf0IJCAtMlFUNUe3dloD595xnhK0ZNx_H2qX97HgQSENkGqOL03Et4/exec";
+
+      function showCtrlPPreparing(win) {
+        if (!win) return;
+        win.document.write('<!doctype html><title>Preparing print</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f1ec;color:#17160f;font:16px system-ui,sans-serif}.card{text-align:center;padding:36px}.spin{width:34px;height:34px;border:4px solid #d8d4ca;border-top-color:#17160f;border-radius:50%;margin:0 auto 20px;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}h1{margin:0 0 8px;font-size:22px}p{margin:0;color:#6f6b62}</style><main class="card"><div class="spin"></div><h1>Preparing your print file</h1><p>Please keep this tab open.</p></main>');
+        win.document.close();
+      }
+
+      async function sendToCtrlP(btnEl) {
+        const btn = btnEl || document.getElementById("btnCtrlP");
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const printWin = !isMobile ? window.open("about:blank", "_blank") : null;
+        showCtrlPPreparing(printWin);
+        setButtonLoading(btn, true, "⏳ Preparing print…");
+
+        try {
+          const blob = await generatePdfBlob();
+          if (btn) btn.innerHTML = "⏳ Sending to CtrlP…";
+          const safeName =
+            (state.examTitle || "question-paper").replace(/[\\/:*?\"<>|]+/g, " ").trim() ||
+            "question-paper";
+          const coverId = "qb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+          const fileBase64 = await blobToBase64(blob);
+
+          await fetch(CTRLP_RELAY_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "tempCoverUpload",
+              coverId,
+              filename: safeName + ".pdf",
+              fileBase64,
+            }),
+          });
+
+          const targetUrl = CTRLP_PORTAL_URL + "?coverId=" + encodeURIComponent(coverId);
+          if (printWin && !printWin.closed) printWin.location.href = targetUrl;
+          else window.location.href = targetUrl;
+        } catch (err) {
+          console.error("Could not send Question Builder PDF to CtrlP:", err);
+          if (printWin && !printWin.closed) printWin.close();
+          alert("Could not send the question paper to CtrlP. Please try again.");
+        } finally {
+          setButtonLoading(btn, false);
+        }
       }
 
       function applyIncomingBuilderState(rawState) {
