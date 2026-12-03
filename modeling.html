@@ -48,13 +48,13 @@
     .filter-btn.active { background:var(--blue); color:#fff; border-color:var(--blue); }
 
     /* ── WORKS GRID ──────────────────────────────────────── */
-    #works-container { display:flex; flex-direction:column; gap:20px; max-width:640px; margin:0 auto; }
+    #works-container { display:flex; flex-direction:column; gap:20px; max-width:680px; margin:0 auto; }
     /* Desktop: projects sit side by side in two columns */
     @media (min-width: 900px) {
-      #works-container { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:24px; max-width:1100px; }
+      #works-container { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:26px; max-width:1180px; }
     }
     .work-card {
-      position:relative; border:1px solid var(--line); border-radius:var(--radius-lg);
+      position:relative; display:flex; flex-direction:column; min-height:100%; border:1px solid var(--line); border-radius:var(--radius-lg);
       background:var(--surface); box-shadow:var(--shadow); overflow:hidden;
       transition:all 0.25s var(--ease-spring);
       animation:fadeSlideUp 0.4s var(--ease-out) both;
@@ -74,10 +74,11 @@
     .work-card:hover .work-thumb { transform:var(--thumb-transform, translate(0,0) rotate(0deg) scale(1)) scale(1.03); }
     .work-thumb-wrap { overflow:hidden; position:relative; }
     .work-thumb-wrap .play-badge {
-      position:absolute; top:10px; right:10px;
+      position:absolute; z-index:1; top:10px; right:10px;
       background:rgba(255,0,0,0.85); color:#fff; border-radius:6px;
       padding:3px 8px; font-size:11px; font-weight:700; display:flex; align-items:center; gap:5px;
     }
+    .work-thumb-wrap::after { content:""; position:absolute; inset:auto 0 0; height:38%; background:linear-gradient(transparent, rgba(0,0,0,0.28)); pointer-events:none; }
     .work-thumb-placeholder {
       width:100%; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center;
       background:linear-gradient(135deg, var(--surface-soft), rgba(23,22,15,0.06));
@@ -91,7 +92,7 @@
       .work-title { font-size:16px; }
       .work-footer { gap:10px; }
     }
-    .work-body { padding:18px 20px; }
+    .work-body { display:flex; flex:1; flex-direction:column; padding:18px 20px; }
     .work-cat {
       display:inline-flex; align-items:center; gap:5px;
       font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em;
@@ -107,7 +108,7 @@
     .see-more-btn:hover { text-decoration:underline; }
     .work-footer {
       display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
-      padding-top:12px; border-top:1px solid var(--line);
+      margin-top:auto; padding-top:12px; border-top:1px solid var(--line);
     }
     .work-tool { font-size:12px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:5px; }
     .work-link {
@@ -116,6 +117,8 @@
       transition:gap 0.2s; cursor:pointer;
     }
     .work-link:hover { gap:10px; }
+    .work-video-btn { border:0; padding:0; background:none; font-family:inherit; }
+    .work-video-btn i { color:#dc2626; }
     .work-actions {
       position:absolute; top:10px; left:10px; display:flex; gap:6px;
     }
@@ -326,6 +329,13 @@
     }
     .browse-drive-btn { flex: none; display: flex; align-items: center; gap: 5px; padding: 7px 11px; margin: 4px 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: #0f9d58; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .browse-drive-btn:hover { background: rgba(15,157,88,0.08); border-color: #0f9d58; }
+    .video-upload-panel { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; }
+    .video-upload-panel .btn { white-space:nowrap; }
+    .video-note { margin:7px 0 0; font-size:11px; color:var(--muted); line-height:1.45; }
+    .video-player-shell { position:relative; overflow:hidden; border-radius:var(--radius); background:#0f1115; aspect-ratio:16/9; }
+    .video-player-shell iframe { width:100%; height:100%; border:0; display:block; }
+    .video-modal-actions { display:flex; justify-content:center; gap:10px; margin-top:12px; }
+    @media (max-width:600px) { .video-upload-panel { grid-template-columns:1fr; } .video-upload-panel .btn { width:100%; } }
   </style>
 </head>
 <body>
@@ -494,6 +504,17 @@
         </div>
 
         <div class="form-group">
+          <label>Featured Video <span style="color:var(--muted);font-weight:500;font-size:11px;">(Google Drive — plays on this site)</span></label>
+          <div class="video-upload-panel">
+            <input type="url" id="w-video-drive-link" placeholder="Paste a Google Drive video link">
+            <button type="button" class="btn secondary sm" id="w-video-upload-btn"><i class="fab fa-google-drive" style="color:#0f9d58;"></i> Upload video</button>
+            <input type="file" id="w-video-file" accept="video/*" hidden>
+          </div>
+          <div class="file-status" id="w-video-status"></div>
+          <p class="video-note">Upload a video up to 25 MB, or upload a larger video directly to Drive and paste its share link. The file must allow viewers.</p>
+        </div>
+
+        <div class="form-group">
           <label>Description</label>
           <textarea id="w-desc" placeholder="Brief description of the project..."></textarea>
         </div>
@@ -613,6 +634,21 @@
       <div class="modal-body" style="padding:12px;">
         <img id="img-view-src" alt="Full image preview" style="width:100%;border-radius:var(--radius);display:block;">
         <p id="img-view-desc" style="margin:12px 0 0;color:var(--muted);font-size:13px;text-align:center;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: DRIVE VIDEO ─────────────────────────────── -->
+  <div class="modal-overlay" id="modal-video">
+    <div class="modal-box" style="max-width:900px;">
+      <div class="modal-head">
+        <h3 id="video-view-title"><i class="fas fa-play-circle" style="color:#dc2626;margin-right:8px;"></i>Video</h3>
+        <button class="modal-close" data-close="modal-video"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <div class="video-player-shell"><iframe id="drive-video-player" title="Project video player" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+        <p id="video-view-desc" style="margin:12px 0 0;color:var(--muted);font-size:13px;text-align:center;"></p>
+        <div class="video-modal-actions"><a class="btn secondary sm" id="video-open-drive" target="_blank" rel="noopener"><i class="fab fa-google-drive" style="color:#0f9d58;"></i> Open in Drive</a></div>
       </div>
     </div>
   </div>
@@ -860,11 +896,14 @@
 
     /* ── MODAL ── */
     function openModal(id)  { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow = ''; }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open'); document.body.style.overflow = '';
+      if (id === 'modal-video') document.getElementById('drive-video-player').src = 'about:blank';
+    }
     document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
     document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') ['modal-work','modal-img'].forEach(closeModal);
+      if (e.key === 'Escape') ['modal-work','modal-img','modal-video'].forEach(closeModal);
     });
 
     /* ── FILTER ── */
@@ -896,6 +935,16 @@
       document.getElementById('img-view-src').src = src;
       document.getElementById('img-view-desc').textContent = w.desc || '';
       openModal('modal-img');
+    }
+    function openDriveVideo(id) {
+      const w = loadWorks().find(x => x.id === id);
+      const fileId = w && (w.videoFileId || extractDriveId(w.videoDriveLink || ''));
+      if (!w || !fileId) { toast('This project does not have a playable Drive video yet.', 'error'); return; }
+      document.getElementById('video-view-title').innerHTML = `<i class="fas fa-play-circle" style="color:#dc2626;margin-right:8px;"></i>${esc(w.title)}`;
+      document.getElementById('video-view-desc').textContent = w.desc || '';
+      document.getElementById('video-open-drive').href = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`;
+      document.getElementById('drive-video-player').src = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+      openModal('modal-video');
     }
 
     function buildFilters(works) {
@@ -936,7 +985,7 @@
       // Stats
       document.getElementById('stat-total').textContent   = works.length;
       document.getElementById('stat-renders').textContent = works.filter(w => w.cat === 'Render').length;
-      document.getElementById('stat-videos').textContent  = works.filter(w => w.link).length;
+      document.getElementById('stat-videos').textContent  = works.filter(w => w.link || w.videoDriveLink).length;
 
       // Filters
       buildFilters(works);
@@ -959,12 +1008,14 @@
         } else {
           imgHtml = `<div class="work-thumb-placeholder"><i class="fas fa-cube"></i></div>`;
         }
-        const hasVideo = w.link && (w.link.includes('youtube') || w.link.includes('youtu.be'));
+        const hasExternalVideo = w.link && (w.link.includes('youtube') || w.link.includes('youtu.be'));
+        const hasDriveVideo = !!(w.videoFileId || extractDriveId(w.videoDriveLink || ''));
+        const hasVideo = hasExternalVideo || hasDriveVideo;
         return `
           <div class="work-card" data-id="${w.id}">
             <div class="work-thumb-wrap">
               ${imgHtml}
-              ${hasVideo ? `<div class="play-badge"><i class="fab fa-youtube"></i> Video</div>` : ''}
+              ${hasVideo ? `<div class="play-badge"><i class="fas fa-play"></i> ${hasDriveVideo ? 'Drive video' : 'Video'}</div>` : ''}
             </div>
             <div class="admin-actions work-actions">
               <button class="work-action-btn edit-btn" data-id="${w.id}" title="Edit"><i class="fas fa-pen"></i></button>
@@ -979,8 +1030,9 @@
               <div class="work-footer">
                 <div class="work-tool"><i class="fas fa-cube" style="color:var(--blue)"></i> ${esc(w.tool||'Blender')}</div>
                 <a class="work-link" href="${esc(workRouteUrl(w.id))}"><i class="fas fa-link"></i> View details →</a>
+                ${hasDriveVideo ? `<button class="work-link work-video-btn" type="button" data-video-id="${esc(w.id)}"><i class="fas fa-play-circle"></i> Play video</button>` : ''}
                 ${w.link ? `<a class="work-link" href="${esc(w.link)}" target="_blank" rel="noopener">
-                  ${hasVideo ? '<i class="fab fa-youtube"></i> Watch' : '<i class="fas fa-external-link-alt"></i> Open'} →
+                  ${hasExternalVideo ? '<i class="fab fa-youtube"></i> Watch' : '<i class="fas fa-external-link-alt"></i> Open'} →
                 </a>` : ''}
                 ${w.driveLink ? `<a class="work-link" href="${esc(w.driveLink)}" target="_blank" rel="noopener">
                   <i class="fas fa-eye"></i> Open project →
@@ -1007,6 +1059,7 @@
       // Edit / Delete buttons
       container.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditModal(btn.dataset.id); }));
       container.querySelectorAll('.del-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); deleteWork(btn.dataset.id); }));
+      container.querySelectorAll('.work-video-btn').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openDriveVideo(btn.dataset.videoId); }));
 
       // "See more" / "See less" — expand the full description in place (Facebook-feed style)
       container.querySelectorAll('.see-more-btn').forEach(btn => btn.addEventListener('click', e => {
@@ -1187,6 +1240,7 @@
 
     /* ── PROJECT FILE SOURCE TABS (own tab group — never toggles the thumbnail tabs above) ── */
     let pendingDriveUpload = null; // { fileId, viewLink, name } — set right after a successful Drive upload
+    let pendingVideoUpload = null; // { fileId, viewLink, name } — stored separately from project assets
     document.getElementById('file-src-tabs').addEventListener('click', e => {
       const tab = e.target.closest('.dsrc-tab'); if (!tab) return;
       document.querySelectorAll('#file-src-tabs .dsrc-tab').forEach(t => t.classList.toggle('active', t===tab));
@@ -1232,8 +1286,45 @@
         toast('Drive upload failed \u2014 ' + (err.message || 'check Drive sign-in'), 'error');
       }
     }
+    const videoUploadButton = document.getElementById('w-video-upload-btn');
+    const videoFileInput = document.getElementById('w-video-file');
+    const videoStatus = document.getElementById('w-video-status');
+    videoUploadButton.addEventListener('click', () => videoFileInput.click());
+    videoFileInput.addEventListener('change', () => {
+      if (videoFileInput.files[0]) handleVideoUpload(videoFileInput.files[0]);
+    });
+    async function handleVideoUpload(file) {
+      if (!(file.type || '').startsWith('video/') || file.size > 25 * 1024 * 1024) {
+        videoStatus.textContent = 'Choose a video file no larger than 25 MB.';
+        videoStatus.className = 'file-status error';
+        return;
+      }
+      const original = videoUploadButton.innerHTML;
+      videoUploadButton.disabled = true;
+      videoUploadButton.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Uploading';
+      videoStatus.textContent = 'Uploading video to Google Drive…';
+      videoStatus.className = 'file-status loading';
+      try {
+        const category = document.getElementById('w-cat').value || 'Other';
+        const result = await uploadWorkFileToDrive(file, category, 'view', `${category} / Videos`, '');
+        pendingVideoUpload = { fileId: result.fileId, viewLink: result.viewLink, name: file.name };
+        document.getElementById('w-video-drive-link').value = result.viewLink;
+        videoStatus.textContent = `Uploaded to Drive: ${file.name} ✓`;
+        videoStatus.className = 'file-status ok';
+      } catch (err) {
+        videoStatus.textContent = 'Video upload failed — ' + (err.message || err);
+        videoStatus.className = 'file-status error';
+        toast('Video upload failed — check your Google Drive sign-in.', 'error');
+      } finally {
+        videoUploadButton.disabled = false;
+        videoUploadButton.innerHTML = original;
+      }
+    }
     document.getElementById('w-drive-link').addEventListener('input', function() {
       if (this.value.trim()) pendingDriveUpload = null; // a pasted link overrides a pending upload
+    });
+    document.getElementById('w-video-drive-link').addEventListener('input', function() {
+      if (this.value.trim()) pendingVideoUpload = null; // a pasted link overrides a pending upload
     });
 
     // Browse Drive button -- same shared DrivePicker used on Civil/Research.
@@ -1269,7 +1360,7 @@
 
     /* ── ADD PROJECT ── */
     function resetForm() {
-      ['w-title','w-desc','w-tool','w-link','w-market-link','w-img-url','w-drive-link','w-drive-path','w-drive-folder-id'].forEach(id => document.getElementById(id).value = '');
+      ['w-title','w-desc','w-tool','w-link','w-market-link','w-img-url','w-drive-link','w-video-drive-link','w-drive-path','w-drive-folder-id'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('w-cat').value = 'Render';
       document.getElementById('edit-id').value = '';
       document.getElementById('thumb-preview').classList.remove('show');
@@ -1283,6 +1374,10 @@
       document.querySelectorAll('.src-panel').forEach((p,i) => p.classList.toggle('active', i===0));
       // reset project-file tabs + state
       pendingDriveUpload = null;
+      pendingVideoUpload = null;
+      document.getElementById('w-video-file').value = '';
+      document.getElementById('w-video-status').textContent = '';
+      document.getElementById('w-video-status').className = 'file-status';
       document.getElementById('work-drive-current').style.display = 'none';
       document.getElementById('work-file-status').textContent = '';
       document.getElementById('work-file-status').className = 'file-status';
@@ -1311,6 +1406,7 @@
       document.getElementById('w-tool').value   = w.tool  || '';
       document.getElementById('w-link').value   = w.link  || '';
       document.getElementById('w-market-link').value = w.marketLink || '';
+      document.getElementById('w-video-drive-link').value = w.videoDriveLink || '';
       document.getElementById('w-cat').value    = w.cat   || 'Render';
       document.getElementById('work-modal-title').innerHTML = '<i class="fas fa-pen" style="color:var(--blue);margin-right:8px;"></i>Edit Project';
       document.getElementById('save-work-btn').innerHTML = '<i class="fas fa-check"></i> Update';
@@ -1333,6 +1429,10 @@
         const cur = document.getElementById('work-drive-current');
         cur.style.display = 'block';
         document.getElementById('work-drive-current-text').textContent = w.driveFileName || 'Drive link attached';
+      }
+      if (w.videoDriveLink) {
+        document.getElementById('w-video-status').textContent = w.videoFileName ? `Drive video: ${w.videoFileName}` : 'Drive video attached';
+        document.getElementById('w-video-status').className = 'file-status ok';
       }
       openModal('modal-work');
     }
@@ -1388,6 +1488,25 @@
         driveAccess = existing?.driveAccess || accessModeVal;
       }
 
+      // Featured video: a pasted Drive link wins; otherwise keep a new
+      // upload or the previously saved video while editing.
+      const videoLinkVal = document.getElementById('w-video-drive-link').value.trim();
+      let videoDriveLink = '', videoFileId = '', videoFileName = '';
+      if (videoLinkVal) {
+        const extractedVideoId = extractDriveId(videoLinkVal);
+        videoDriveLink = extractedVideoId ? `https://drive.google.com/file/d/${extractedVideoId}/view?usp=sharing` : videoLinkVal;
+        videoFileId = extractedVideoId || '';
+      } else if (pendingVideoUpload) {
+        videoDriveLink = pendingVideoUpload.viewLink;
+        videoFileId = pendingVideoUpload.fileId;
+        videoFileName = pendingVideoUpload.name;
+      } else if (editId) {
+        const existing = loadWorks().find(w => w.id === editId);
+        videoDriveLink = existing?.videoDriveLink || '';
+        videoFileId = existing?.videoFileId || '';
+        videoFileName = existing?.videoFileName || '';
+      }
+
       const work = {
         id, title,
         desc : document.getElementById('w-desc').value.trim(),
@@ -1397,7 +1516,8 @@
         marketLink : document.getElementById('w-market-link').value.trim(),
         img, imgSrc,
         thumbAdjust: normalizeThumbAdjust(activeThumbAdjust),
-        driveLink, driveFileId, driveFileName, driveAccess
+        driveLink, driveFileId, driveFileName, driveAccess,
+        videoDriveLink, videoFileId, videoFileName
       };
 
       let works = loadWorks();
