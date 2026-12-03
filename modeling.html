@@ -397,6 +397,88 @@
     .video-player-shell iframe { width:100%; height:100%; border:0; display:block; }
     .video-modal-actions { display:flex; justify-content:center; gap:10px; margin-top:12px; }
     @media (max-width:600px) { .video-upload-panel { grid-template-columns:1fr; } .video-upload-panel .btn { width:100%; } }
+
+    /* ── MOBILE PORTFOLIO EXPERIENCE ───────────────────── */
+    @media (max-width:620px) {
+      /* Keep the global drawer easy to reach and readable on narrow phones. */
+      .site-header .nav-shell { min-height:62px; gap:10px; }
+      .site-header .brand { min-width:0; gap:9px; }
+      .site-header .brand img { width:34px !important; height:34px !important; }
+      .site-header .brand span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; }
+      .site-header .brand small { display:none; }
+      .site-header .site-nav { width:min(92vw,360px); padding:18px 12px calc(22px + env(safe-area-inset-bottom, 0px)); }
+      .site-header .nav-actions { position:sticky; bottom:-18px; padding:14px 0 calc(4px + env(safe-area-inset-bottom, 0px)); background:var(--surface); }
+
+      /* The page header and filters stay compact without creating tiny targets. */
+      .page-title { padding-bottom:24px; }
+      .page-title h1 { font-size:38px; line-height:1; margin-bottom:9px; }
+      .page-title .lead { font-size:15px; line-height:1.55; }
+      .stats-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:20px 0 0; }
+      .stat-item { padding:12px 6px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+      .stat-num { font-size:25px; line-height:1; }
+      .stat-label { font-size:10px; margin-top:5px; display:block; }
+      .section-head-row { align-items:flex-start; gap:16px; margin-bottom:16px; }
+      .section-head-row > div:last-child { width:100%; }
+      .filter-bar { width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:8px; }
+      .filter-btn { min-height:42px; padding:8px 12px; font-size:13px; }
+
+      /* A one-column feed gives every project enough room for its media and controls. */
+      #works-container { gap:16px; }
+      .work-card { border-radius:16px; }
+      .work-card:hover { transform:none; }
+      .work-thumb, .work-thumb-placeholder { aspect-ratio:16/10; }
+      .work-body { padding:16px; }
+      .work-cat { margin-bottom:8px; }
+      .work-title { font-size:19px; line-height:1.16; }
+      .work-desc { font-size:14px; line-height:1.58; margin-bottom:16px; }
+      .work-footer { display:grid; grid-template-columns:1fr; gap:5px; padding-top:13px; }
+      .work-tool { min-height:30px; }
+      .work-link { min-height:42px; padding:0 12px; border-radius:10px; background:var(--surface-soft); justify-content:center; font-size:13px; }
+      .work-link:active { background:var(--line); }
+      .work-thumb-wrap .play-badge, .project-media-count { min-height:30px; display:inline-flex; align-items:center; }
+
+      /* Use the screen like a native bottom sheet for every project and preview. */
+      .modal-overlay { align-items:flex-end; padding:0; }
+      .modal-box, .modal-box.project-detail-modal { width:100%; max-width:none; max-height:92dvh; border-radius:22px 22px 0 0; }
+      .modal-box.project-detail-modal { max-height:94dvh; }
+      .modal-head, .modal-box.project-detail-modal .modal-head { min-height:62px; padding:15px 18px; }
+      .modal-head h3 { font-size:16px; }
+      .modal-close { width:40px; height:40px; border-radius:12px; }
+      .modal-body { padding:18px 16px; }
+      .modal-footer { position:sticky; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background:var(--surface); }
+      .modal-footer .btn { flex:1; min-height:44px; }
+
+      /* Project details show complete media and make captions comfortable to read. */
+      .project-hero-visual, .project-hero-visual img { min-height:0; aspect-ratio:4/3; }
+      .project-hero-visual img { object-fit:contain; }
+      .project-hero-copy { padding:24px 20px 22px; }
+      .project-hero-copy h2 { font-size:34px; margin:8px 0 14px; }
+      .project-hero-copy p { font-size:15px; line-height:1.7; }
+      .project-hero-meta { gap:7px; margin-top:18px; }
+      .project-hero-meta span { padding:7px 9px; font-size:12px; }
+      .project-gallery { padding:24px 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
+      .project-gallery-heading { display:block; margin-bottom:14px; }
+      .project-gallery-heading h3 { font-size:22px; }
+      .project-gallery-heading span { display:block; margin-top:4px; font-size:13px; }
+      .project-media-grid { grid-template-columns:1fr; gap:14px; }
+      .project-media-card { border-radius:14px; }
+      .project-media-card img { aspect-ratio:4/3; }
+      .project-media-caption { padding:12px 13px 14px; font-size:14px; }
+      .project-video-frame { aspect-ratio:16/9; }
+
+      /* Admin form controls remain comfortably tappable on phones. */
+      .gallery-editor { padding:14px; }
+      .gallery-add-row { gap:10px; }
+      .gallery-add-row .btn { min-height:44px; }
+      .gallery-editor-item { grid-template-columns:60px minmax(0,1fr) 40px; gap:8px; }
+      .gallery-editor-item img { width:60px; height:48px; }
+      .gallery-remove { min-width:40px; min-height:40px; }
+      .src-tab, .dsrc-tab { min-height:42px; font-size:13px; }
+      .thumb-image-actions { flex-direction:column; }
+      .thumb-image-actions .thumb-adjust-btn { min-height:42px; }
+      #toast-wrap { left:12px; right:12px; bottom:calc(70px + env(safe-area-inset-bottom, 0px)); }
+      .toast { font-size:14px; }
+    }
   </style>
 </head>
 <body>
