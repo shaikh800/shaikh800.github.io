@@ -1174,12 +1174,11 @@ function teacherExamSave(body) {
       const o = ownExam_(a, x.id);
       if (o.err) return o.err;
       const e = o.exam;
+      const old = loadQuestions_(e.id);
       const resultsExist = resultRows_().some(function (r) { return r.examId === e.id; });
-      if (resultsExist && !body.force) {
-        const old = loadQuestions_(e.id);
-        if (JSON.stringify(old.map(function (q) { return [q.opts.length, q.ans]; })) !== JSON.stringify(cq.questions.map(function (q) { return [q.opts.length, q.ans]; }))) {
-          return { status: 'error', code: 'has-results', message: 'এই পরীক্ষায় ইতিমধ্যে ফলাফল আছে। প্রশ্ন/উত্তর বদলালে পুরনো ফলাফল মিলবে না।' };
-        }
+      const scoringChanged = questionScoringChanged_(old, cq.questions);
+      if (resultsExist && scoringChanged && !body.force) {
+        return { status: 'error', code: 'has-results', message: 'এই পরীক্ষায় ইতিমধ্যে ফলাফল আছে। প্রশ্ন বা সঠিক উত্তর বদলালে সব শিক্ষার্থীর নম্বর ও র‍্যাঙ্ক আবার হিসাব হবে; ফল বাড়তেও বা কমতেও পারে।' };
       }
       sh.getRange(e.row, 3, 1, 1).setValue(title);
       sh.getRange(e.row, 5).setValue(dur);
@@ -1187,7 +1186,8 @@ function teacherExamSave(body) {
       sh.getRange(e.row, 9).setValue(cq.questions.length);
       sh.getRange(e.row, 11).setValue(now);
       saveQuestions_(e.id, cq.questions);
-      return { status: 'success', exam: examMetaOut_(getExam_(e.id)) };
+      const regrade = resultsExist && scoringChanged ? recalculateExamResults_(e.id, cq.questions) : { recalculated: 0, unavailable: 0 };
+      return { status: 'success', exam: examMetaOut_(getExam_(e.id)), recalculatedCount: regrade.recalculated, unrecalculatedCount: regrade.unavailable };
     }
     const codes = allExams_().map(function (e) { return e.code; });
     const id = newExamId_();
@@ -1295,6 +1295,36 @@ function mistakeText_(qs, ans) {
     else if (ans[i] !== q.ans) bad.push('Q' + (i + 1) + ' (Given: ' + (q.opts[ans[i]] || 'N/A') + ' | Correct: ' + (q.opts[q.ans] || 'N/A') + ')');
   });
   return bad.join(', ') || 'Perfect Score';
+}
+// Results keep the submitted option indexes.  When an answer key or question
+// changes, grade those original answers again against the newly saved questions.
+// Rankings are derived from the stored scores, so they refresh automatically.
+function questionScoringChanged_(before, after) {
+  function signature_(questions) {
+    return (questions || []).map(function (q) {
+      return [String(q.q || ''), (q.opts || []).map(String), Number(q.ans)];
+    });
+  }
+  return JSON.stringify(signature_(before)) !== JSON.stringify(signature_(after));
+}
+function recalculateExamResults_(examId, qs) {
+  const sh = ensureResultsCols_();
+  const records = resultRows_().filter(function (r) { return r.examId === String(examId); });
+  let recalculated = 0;
+  let unavailable = 0;
+  records.forEach(function (r) {
+    // Very old imported rows may not contain the student's submitted answers.
+    // Keep their old score rather than replacing it with an incorrect zero.
+    if (!r.answers) { unavailable++; return; }
+    const answers = parseAnswers_(r.answers, qs.length);
+    let score = 0;
+    qs.forEach(function (q, i) { if (answers[i] === q.ans) score++; });
+    sh.getRange(r.row, 5).setValue(score);
+    sh.getRange(r.row, 7).setValue(mistakeText_(qs, answers));
+    sh.getRange(r.row, 11).setValue(qs.length);
+    recalculated++;
+  });
+  return { recalculated: recalculated, unavailable: unavailable };
 }
 // Score the answers, write the result row, close the attempt. Idempotent.
 function finalizeAttempt_(exam, student, answers, att, endedAt) {

@@ -587,14 +587,17 @@ async function saveExam(live, force) {
   hideLoader();
   if (guard(d)) return;
   if (d.code === 'has-results') {
-    if (await acadConfirm({ title: 'Save changes anyway?', message: d.message + '\n\nExisting scores will not be recalculated.', confirmLabel: 'Save changes' })) return saveExam(live, true);
+    if (await acadConfirm({ title: 'Recalculate all results?', message: d.message + '\n\nExisting scores and rankings will be recalculated from every submitted answer.', confirmLabel: 'Save & recalculate' })) return saveExam(live, true);
     return;
   }
   if (d.status !== 'success') return acadToast(d.message || 'Failed', 'err');
   // "go live" on an existing exam: flip the switch too
   if (live && editingId && !d.exam.live) await teacherCall('teacherExamLive', { examId: d.exam.id, live: true });
-  acadToast(live ? 'Saved — exam is LIVE. Code: ' + d.exam.code : 'Saved (closed)', 'ok');
+  const regradeNote = d.recalculatedCount ? ' ' + d.recalculatedCount + ' result' + (d.recalculatedCount === 1 ? '' : 's') + ' recalculated.' : '';
+  const legacyNote = d.unrecalculatedCount ? ' ' + d.unrecalculatedCount + ' legacy result' + (d.unrecalculatedCount === 1 ? '' : 's') + ' could not be recalculated because submitted answers are unavailable.' : '';
+  acadToast((live ? 'Saved — exam is LIVE. Code: ' + d.exam.code : 'Saved (closed)') + regradeNote + legacyNote, d.unrecalculatedCount ? 'warn' : 'ok');
   closeBuilder(); loadExams();
+  if ($('res-exam').value === d.exam.id) loadResults();
 }
 function previewExam() {
   syncQs();
