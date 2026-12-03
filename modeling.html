@@ -87,8 +87,19 @@
     .project-detail-modal { max-width:1400px; }
     .project-detail-body { padding:0; }
     .project-hero { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,.8fr); background:var(--surface-soft); }
-    .project-hero-visual { min-height:clamp(400px,58vh,640px); background:#0b0b0b; display:flex; align-items:center; justify-content:center; }
+    .project-hero-visual { position:relative; min-height:clamp(400px,58vh,640px); background:#0b0b0b; overflow:hidden; }
     .project-hero-visual img { display:block; width:100%; height:100%; min-height:clamp(400px,58vh,640px); object-fit:contain; }
+    .project-carousel { width:100%; height:100%; min-height:inherit; }
+    .project-carousel-item { display:none; width:100%; height:100%; min-height:inherit; align-items:center; justify-content:center; background:#0b0b0b; }
+    .project-carousel-item.active { display:flex; }
+    .project-carousel-item iframe { width:100%; height:100%; min-height:inherit; border:0; }
+    .project-carousel-item img { cursor:zoom-in; }
+    .project-carousel-arrow { position:absolute; top:50%; z-index:2; width:46px; height:46px; border:1px solid rgba(255,255,255,.38); border-radius:50%; background:rgba(8,10,12,.72); color:#fff; font-size:18px; cursor:pointer; transform:translateY(-50%); transition:background .2s,transform .2s; }
+    .project-carousel-arrow:hover { background:var(--blue); transform:translateY(-50%) scale(1.06); }
+    .project-carousel-arrow.prev { left:18px; }
+    .project-carousel-arrow.next { right:18px; }
+    .project-carousel-status { position:absolute; z-index:2; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:7px; padding:7px 11px; border-radius:999px; background:rgba(8,10,12,.76); color:#fff; font-size:12px; font-weight:800; white-space:nowrap; }
+    .project-carousel-status i { color:#f04444; }
     .project-hero-copy { padding:clamp(32px,4vw,58px); display:flex; flex-direction:column; justify-content:center; }
     .project-hero-copy .work-cat { align-self:flex-start; }
     .project-hero-copy h2 { font-size:clamp(34px,4vw,54px); line-height:.98; margin:8px 0 18px; letter-spacing:-.045em; }
@@ -120,7 +131,7 @@
     @media (max-width: 840px) {
       .modal-box.project-detail-modal { width:calc(100vw - 28px); }
       .project-hero { grid-template-columns:1fr; }
-      .project-hero-visual, .project-hero-visual img { min-height:300px; }
+      .project-hero-visual, .project-hero-visual img, .project-carousel-item, .project-carousel-item iframe { min-height:300px; }
       .project-media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     .work-thumb-placeholder {
@@ -136,8 +147,12 @@
       .work-title { font-size:16px; }
       .work-footer { gap:10px; }
       .project-hero { grid-template-columns:1fr; }
-      .project-hero-visual, .project-hero-visual img { min-height:220px; }
+      .project-hero-visual, .project-hero-visual img, .project-carousel-item, .project-carousel-item iframe { min-height:220px; }
       .project-hero-copy { padding:24px 20px; }
+      .project-carousel-arrow { width:40px; height:40px; font-size:16px; }
+      .project-carousel-arrow.prev { left:12px; }
+      .project-carousel-arrow.next { right:12px; }
+      .project-carousel-status { bottom:12px; font-size:11px; padding:6px 9px; }
       .project-gallery { padding:20px; }
       .project-media-grid { grid-template-columns:1fr; }
       .project-media-card.full { grid-column:auto; }
@@ -1128,9 +1143,9 @@
     }
     function projectGalleryItems(w, cover) {
       const items = [];
-      if (cover) items.push({ type:'image', src:cover, caption:w.coverCaption || `${w.title} — featured render`, label:'Featured render' });
       const videoId = w.videoFileId || extractDriveId(w.videoDriveLink || '');
       if (videoId) items.push({ type:'video', fileId:videoId, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
+      if (cover) items.push({ type:'image', src:cover, caption:w.coverCaption || `${w.title} — featured render`, label:'Featured render' });
       if (Array.isArray(w.gallery)) w.gallery.forEach(item => { if (item && item.src) items.push({ ...item, type:'image', label:item.label || 'Project image' }); });
       return items;
     }
@@ -1142,31 +1157,36 @@
       const media = projectGalleryItems(w, cover);
       const hasVideo = media.some(item => item.type === 'video');
       const imageCount = media.filter(item => item.type === 'image').length;
-      const hero = cover
-        ? `<img src="${esc(cover)}" alt="${esc(w.title)} featured image">`
-        : `<div class="work-thumb-placeholder"><i class="fas fa-cube"></i></div>`;
-      /* The feature image is already presented in the hero. Do not repeat it
-         as a tiny, lonely gallery card; the gallery starts with the remaining
-         images and the video, which can then form a balanced layout. */
-      const galleryMedia = media.filter((item, index) => !(cover && index === 0 && item.type === 'image' && item.src === cover));
-      const mediaHtml = galleryMedia.map((item, index) => {
-        const sizeClass = galleryMedia.length === 1 ? ' full' : '';
-        if (item.type === 'video') return `<article class="project-media-card${sizeClass}">
-          <div class="project-video-frame" style="--media-ratio:${esc(item.aspect || '16/9')}"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.fileId)}/preview" title="${esc(w.title)} video" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
-          <div class="project-media-caption"><strong><i class="fas fa-play-circle" style="color:#dc2626"></i> ${esc(item.label || 'Animation')}</strong>${esc(item.caption || '')}</div>
-        </article>`;
-        return `<article class="project-media-card">
-          <figure><img src="${esc(item.src)}" alt="${esc(item.caption || w.title)}" loading="lazy" data-gallery-src="${esc(item.src)}" data-gallery-caption="${esc(item.caption || '')}"></figure>
-          <div class="project-media-caption"><strong>${esc(item.label || `Image ${index + 1}`)}</strong>${esc(item.caption || '')}</div>
-        </article>`;
-      }).join('');
-      const gallerySection = galleryMedia.length ? `<section class="project-gallery"><div class="project-gallery-heading"><div><h3>Project gallery</h3><span>${galleryMedia.length} additional ${galleryMedia.length === 1 ? 'item' : 'items'} · images and animation together</span></div></div><div class="project-media-grid">${mediaHtml}</div></section>` : '';
+      const carouselSlides = media.length ? media.map((item, index) => {
+        if (item.type === 'video') return `<div class="project-carousel-item${index === 0 ? ' active' : ''}" data-media-kind="video">
+          <iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.fileId)}/preview" title="${esc(w.title)} video" loading="${index === 0 ? 'eager' : 'lazy'}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>`;
+        return `<div class="project-carousel-item${index === 0 ? ' active' : ''}" data-media-kind="image">
+          <img src="${esc(item.src)}" alt="${esc(item.caption || w.title)}" loading="${index === 0 ? 'eager' : 'lazy'}" data-gallery-src="${esc(item.src)}" data-gallery-caption="${esc(item.caption || '')}">
+        </div>`;
+      }).join('') : `<div class="project-carousel-item active" data-media-kind="image"><div class="work-thumb-placeholder"><i class="fas fa-cube"></i></div></div>`;
+      const carouselControls = media.length > 1 ? `<button class="project-carousel-arrow prev" type="button" data-carousel-prev aria-label="Previous media"><i class="fas fa-chevron-left"></i></button>
+        <button class="project-carousel-arrow next" type="button" data-carousel-next aria-label="Next media"><i class="fas fa-chevron-right"></i></button>` : '';
+      const firstKind = media[0]?.type === 'video' ? '<i class="fas fa-play-circle"></i> Video' : '<i class="fas fa-image" style="color:#fff"></i> Image';
+      const carousel = `<div class="project-carousel" data-project-carousel>${carouselSlides}${carouselControls}<div class="project-carousel-status" data-carousel-status>${firstKind} · 1 / ${Math.max(media.length, 1)}</div></div>`;
       document.getElementById('project-detail-content').innerHTML = `<section class="project-hero">
-        <div class="project-hero-visual">${hero}</div>
+        <div class="project-hero-visual">${carousel}</div>
         <div class="project-hero-copy"><span class="work-cat">${esc(w.cat || 'Project')}</span><h2>${esc(w.title)}</h2><p>${esc(w.desc || 'A Blender project.')}</p>
           <div class="project-hero-meta"><span><i class="fas fa-cube"></i> ${esc(w.tool || 'Blender')}</span><span><i class="fas fa-images"></i> ${imageCount} image${imageCount === 1 ? '' : 's'}</span>${hasVideo ? '<span><i class="fas fa-film"></i> Animation included</span>' : ''}</div>
         </div>
-      </section>${gallerySection}`;
+      </section>`;
+      const carouselRoot = document.querySelector('#project-detail-content [data-project-carousel]');
+      const slides = [...carouselRoot.querySelectorAll('.project-carousel-item')];
+      const status = carouselRoot.querySelector('[data-carousel-status]');
+      let activeSlide = 0;
+      const showSlide = (next) => {
+        activeSlide = (next + slides.length) % slides.length;
+        slides.forEach((slide, index) => slide.classList.toggle('active', index === activeSlide));
+        const kind = slides[activeSlide].dataset.mediaKind === 'video' ? '<i class="fas fa-play-circle"></i> Video' : '<i class="fas fa-image" style="color:#fff"></i> Image';
+        status.innerHTML = `${kind} · ${activeSlide + 1} / ${slides.length}`;
+      };
+      carouselRoot.querySelector('[data-carousel-prev]')?.addEventListener('click', () => showSlide(activeSlide - 1));
+      carouselRoot.querySelector('[data-carousel-next]')?.addEventListener('click', () => showSlide(activeSlide + 1));
       document.querySelectorAll('#project-detail-content [data-gallery-src]').forEach(img => img.addEventListener('click', () => {
         document.getElementById('img-view-title').innerHTML = `<i class="fas fa-image" style="color:var(--blue);margin-right:8px;"></i>${esc(w.title)}`;
         document.getElementById('img-view-src').src = img.dataset.gallerySrc;
