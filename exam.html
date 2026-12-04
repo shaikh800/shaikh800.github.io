@@ -26,6 +26,8 @@
     .facts { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
     .facts .stat-box { min-width: 120px; }
     ul.rules { text-align: left; margin: 0 auto 20px; max-width: 420px; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.9; }
+    .timer.low { animation: final-minute-pulse .9s ease-in-out infinite; }
+    @keyframes final-minute-pulse { 50% { color:#c2410c; transform:scale(1.045); } }
 
     /* Downloaded exam paper: it intentionally excludes score, ranking and review UI. */
     #print-question-paper { display: none; }
@@ -211,6 +213,7 @@ const SESSION = acadSession.get('student');
 
 let examId = '', questions = [], answers = [], endAt = 0, timerInt = null, saveTimer = null, dirty = false, running = false, submitting = false;
 let reviewData = null, rvFilter = 'all', rankingLoaded = false;
+let finalMinuteWarningSent = false, examAudioContext = null;
 
 function $(id) { return document.getElementById(id); }
 function showOnly(id) { ['view-load', 'view-msg', 'view-intro', 'view-run', 'view-result'].forEach(v => $(v).classList.toggle('hide', v !== id)); document.body.classList.toggle('exam-running', id === 'view-run'); window.scrollTo(0, 0); }
@@ -276,6 +279,8 @@ async function applyTo(tid) {
 
 /* ───────── start / run ───────── */
 async function startExam() {
+  armFinalMinuteAudio(); // Must run directly from the student's Start/Continue click.
+  finalMinuteWarningSent = false;
   $('start-btn').disabled = true;
   showLoader('Starting your exam…');
   try {
@@ -318,9 +323,42 @@ function updateProgress() {
   $('run-count').textContent = done + ' / ' + questions.length + ' answered';
   $('prog-fill').style.width = (questions.length ? done / questions.length * 100 : 0) + '%';
 }
+function armFinalMinuteAudio() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) return;
+  if (!examAudioContext) examAudioContext = new AudioEngine();
+  if (examAudioContext.state === 'suspended') examAudioContext.resume().catch(() => {});
+}
+function playFinalMinuteWarning() {
+  const ctx = examAudioContext;
+  if (!ctx || ctx.state !== 'running') return;
+  [784, 988, 1175].forEach((frequency, index) => {
+    const begins = ctx.currentTime + index * .28;
+    const tone = ctx.createOscillator();
+    const volume = ctx.createGain();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(frequency, begins);
+    volume.gain.setValueAtTime(.0001, begins);
+    volume.gain.exponentialRampToValueAtTime(.16, begins + .025);
+    volume.gain.exponentialRampToValueAtTime(.0001, begins + .20);
+    tone.connect(volume).connect(ctx.destination);
+    tone.start(begins); tone.stop(begins + .22);
+  });
+}
+function warnFinalMinute() {
+  if (finalMinuteWarningSent) return;
+  finalMinuteWarningSent = true;
+  playFinalMinuteWarning();
+  $('timer').setAttribute('aria-live', 'assertive');
+  $('timer').setAttribute('aria-label', 'Warning: one minute remaining');
+  $('save-note').textContent = '⚠️ Final 1 minute — submit before time ends';
+  $('save-note').classList.add('err');
+  acadToast('⚠️ Final 1 minute remaining — your exam will submit automatically.', 'err');
+}
 function tick() {
   const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
   const t = $('timer'); t.textContent = fmtClock(left); t.classList.toggle('low', left <= 60);
+  if (left > 0 && left <= 60 && running) warnFinalMinute();
   if (left <= 0 && running && !submitting) { clearInterval(timerInt); doSubmit(true); }
 }
 async function saveNow() {
