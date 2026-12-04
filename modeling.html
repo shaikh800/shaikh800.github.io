@@ -87,9 +87,14 @@
     .project-detail-modal { max-width:1400px; }
     .project-detail-body { padding:0; }
     .project-hero { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,.8fr); height:clamp(420px,58vh,640px); background:var(--surface-soft); overflow:hidden; }
-    .project-hero-visual { position:relative; min-height:0; height:100%; background:#0b0b0b; overflow:hidden; }
+    .project-hero-visual { position:relative; min-height:0; height:100%; background:#e7e5df; overflow:hidden; isolation:isolate; }
+    /* Portrait renders and wide videos keep their full frame. Their own cover is
+       softly enlarged behind them, so the unused sides feel part of the work
+       rather than a hard black letterbox. */
+    .project-hero-visual::before { content:""; position:absolute; z-index:0; inset:-28px; background:var(--project-media-bg,linear-gradient(135deg,#d9d6ce,#f6f4ef)); background-size:cover; background-position:center; filter:blur(26px) saturate(1.08); transform:scale(1.08); opacity:.72; }
+    .project-hero-visual::after { content:""; position:absolute; z-index:1; inset:0; background:rgba(246,244,239,.18); pointer-events:none; }
     .project-hero-visual img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
-    .project-carousel { width:100%; height:100%; min-height:0; }
+    .project-carousel { position:relative; z-index:2; width:100%; height:100%; min-height:0; }
     .project-carousel-item { display:none; width:100%; height:100%; min-height:0; align-items:center; justify-content:center; background:#0b0b0b; }
     .project-carousel-item.active { display:flex; }
     .project-carousel-item iframe { width:100%; height:100%; min-height:inherit; border:0; }
@@ -1175,6 +1180,9 @@
           <div class="project-hero-meta"><span><i class="fas fa-cube"></i> ${esc(w.tool || 'Blender')}</span><span><i class="fas fa-images"></i> ${imageCount} image${imageCount === 1 ? '' : 's'}</span>${hasVideo ? '<span><i class="fas fa-film"></i> Animation included</span>' : ''}</div>
         </div>
       </section>`;
+      const mediaBackdrop = media[0]?.poster || media[0]?.src || cover || '';
+      const heroVisual = document.querySelector('#project-detail-content .project-hero-visual');
+      if (mediaBackdrop) heroVisual.style.setProperty('--project-media-bg', `url(${JSON.stringify(mediaBackdrop)})`);
       const carouselRoot = document.querySelector('#project-detail-content [data-project-carousel]');
       const slides = [...carouselRoot.querySelectorAll('.project-carousel-item')];
       const status = carouselRoot.querySelector('[data-carousel-status]');
