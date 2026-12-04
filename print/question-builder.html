@@ -1007,6 +1007,61 @@
         .wiz-label { font-size: 8.5px; }
         .wiz-circle { width: 25px; height: 25px; }
       }
+      /* One compact command dock: actions first, then the current paper flow.
+         The two parts scroll together, so neither obscures the other. */
+      .builder-control-dock {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        margin: -20px -20px 18px;
+        padding: 12px 20px 14px;
+        background: rgba(243,241,236,.96);
+        border-bottom: 1px solid var(--site-line);
+        box-shadow: 0 10px 24px rgba(39,34,24,.10);
+        backdrop-filter: blur(14px);
+      }
+      .sticky-action-bar {
+        position: static;
+        top: auto;
+        z-index: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0 0 10px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--site-line);
+        box-shadow: none;
+      }
+      .wiz-nav {
+        position: static;
+        top: auto;
+        z-index: auto;
+        margin: 0;
+        padding: 10px 0 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #wizNav[data-visible-steps="1"] .wiz-steps-row { justify-content: center; }
+      #wizNav[data-visible-steps="1"] .wiz-btn { flex: 0 0 76px; }
+      @media (max-width: 768px) {
+        .builder-control-dock {
+          margin: -14px -12px 16px;
+          padding: 10px 12px 12px;
+        }
+        .sticky-action-bar {
+          grid-template-columns: minmax(0, 1fr) repeat(3, 42px);
+          grid-template-areas: "save undo redo reset" "export export export export";
+          gap: 7px;
+        }
+        .sticky-action-bar .sab-save { grid-area: save; }
+        .sticky-action-bar .sab-icon:nth-of-type(1) { grid-area: undo; }
+        .sticky-action-bar .sab-icon:nth-of-type(2) { grid-area: redo; }
+        .sticky-action-bar .sab-icon:nth-of-type(3) { grid-area: reset; }
+        .sticky-action-bar .sab-pdf { grid-area: export; min-height: 38px; }
+        .wiz-nav { padding-top: 11px; }
+      }
       .wiz-hidden { display: none !important; }
       </style>
       <script>
@@ -1028,22 +1083,17 @@
         </button>
       </nav>
       <aside class="panel" id="editorPanel" role="tabpanel" aria-labelledby="tabEdit">
-        <!-- ── Sticky Action Bar (always visible) ── -->
-        <div class="sticky-action-bar">
+        <!-- ── Sticky command dock: actions and paper flow remain together. ── -->
+        <div class="builder-control-dock">
+          <div class="sticky-action-bar">
           <button type="button" class="sab-save" onclick="saveAndBack()">↩ Save &amp; Back</button>
           <button type="button" class="sab-icon" onclick="undoState()" title="Undo" aria-label="Undo last change">↶</button>
           <button type="button" class="sab-icon" onclick="redoState()" title="Redo" aria-label="Redo last change">↷</button>
           <button type="button" class="sab-icon" onclick="resetSample()" title="Start a new blank draft" aria-label="Start a new blank draft">↺</button>
           <button type="button" class="sab-pdf" onclick="switchStep(9)" title="Go to export options">Export</button>
-        </div>
+          </div>
 
-        <div class="teacher-workspace-note" id="teacherWorkspaceNote">
-          <strong>Teacher Panel workspace</strong><span>Draft auto-save is on</span>
-        </div>
-
-        <h1>Question Builder</h1>
-
-        <div class="wiz-nav" id="wizNav">
+          <div class="wiz-nav" id="wizNav" data-visible-steps="1">
           <div class="wiz-track-line"></div>
           <div class="wiz-track-progress" id="wizProgress" style="width:0%"></div>
           <div class="wiz-steps-row">
@@ -1085,7 +1135,13 @@
             </button>
           </div>
           <div class="wiz-subtitle" id="wizSubtitle">Header</div>
+          </div>
         </div>
+        <div class="teacher-workspace-note" id="teacherWorkspaceNote">
+          <strong>Teacher Panel workspace</strong><span>Draft auto-save is on</span>
+        </div>
+
+        <h1>Question Builder</h1>
         <details class="guide-box" id="wizGuideBox">
            <summary>💡 Guidelines & Tips</summary>
            <div class="guide-content">
@@ -2424,6 +2480,8 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
         });
         // Update track progress width to span only visible steps
         var totalSteps = Object.values(show).filter(Boolean).length;
+        var wizard = document.getElementById('wizNav');
+        if (wizard) wizard.dataset.visibleSteps = String(totalSteps);
         var passedSteps = Object.entries(show).filter(function(e) { return e[1] && +e[0] < activeWizStep; }).length;
         var prog = document.getElementById('wizProgress');
         if (prog && totalSteps > 1) prog.style.width = Math.round((passedSteps / (totalSteps - 1)) * 100) + '%';
