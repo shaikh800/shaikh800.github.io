@@ -987,7 +987,10 @@
       .wiz-btn:hover { background: var(--site-soft); }
       .wiz-btn.active { background: #f8f4ee; }
       .wiz-circle { width: 27px; height: 27px; font-size: 9px; }
-      .wiz-label { font-size: 9.5px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      /* Do not enlarge the active dot into its caption. Labels must remain
+         readable even when the editor panel is narrow. */
+      .wiz-btn.active .wiz-circle { transform: none; }
+      .wiz-label { font-size: 9.5px; line-height: 1.25; overflow: visible; text-overflow: clip; max-width: 100%; padding-top: 2px; }
       .wiz-subtitle {
         display: inline-flex;
         align-items: center;
@@ -1063,6 +1066,7 @@
       .wiz-steps-row { min-height: 40px; align-items: center; }
       .wiz-btn { min-height: 40px; }
       .wiz-subtitle { min-height: 20px; margin-top: 2px; }
+      #panelSectionsMount > details.panel-flow-section > summary { cursor: default; pointer-events: none; }
       #wizNav[data-visible-steps="1"] .wiz-steps-row { justify-content: center; }
       #wizNav[data-visible-steps="1"] .wiz-btn { flex: 0 0 76px; }
       #wizNav[data-visible-steps="1"] .wiz-track-line,
@@ -6449,6 +6453,9 @@ function switchStep(n, options) {
   var sub = document.getElementById('wizSubtitle');
   if (sub) sub.textContent = WIZ_LABELS[n] || '';
   applyWizToPanel(n);
+  // Each wizard choice is an editor screen, not an optional accordion.
+  // Always reveal the selected screen so a step cannot appear empty.
+  reopenMainSection();
   updateWizButtons();
   if (opts.persist !== false) {
     try { localStorage.setItem(WIZARD_STEP_STORAGE_KEY, String(n)); } catch(e) {}
