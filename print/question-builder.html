@@ -1046,7 +1046,9 @@
         padding-bottom: 6px !important;
       }
       .wiz-nav {
-        position: static;
+        /* Anchor the absolute progress rail to the wizard itself—not the
+           surrounding control dock above it. */
+        position: relative;
         top: auto;
         z-index: auto;
         margin: 0;
