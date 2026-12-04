@@ -1019,22 +1019,22 @@
   </head>
   <body>
     <div class="app">
-      <nav class="mobile-tabbar" role="tablist">
-        <button class="mobile-tab active" id="tabEdit" onclick="switchMobileTab('edit')" role="tab" aria-selected="true">
+      <nav class="mobile-tabbar" role="tablist" aria-label="Question builder view">
+        <button class="mobile-tab active" id="tabEdit" onclick="switchMobileTab('edit')" role="tab" aria-selected="true" aria-controls="editorPanel" tabindex="0">
           <span class="tab-icon">✏️</span>Edit
         </button>
-        <button class="mobile-tab" id="tabPreview" onclick="switchMobileTab('preview')" role="tab" aria-selected="false">
+        <button class="mobile-tab" id="tabPreview" onclick="switchMobileTab('preview')" role="tab" aria-selected="false" aria-controls="pagesWrap" tabindex="-1">
           <span class="tab-icon">👁️</span>Preview
         </button>
       </nav>
-      <aside class="panel">
+      <aside class="panel" id="editorPanel" role="tabpanel" aria-labelledby="tabEdit">
         <!-- ── Sticky Action Bar (always visible) ── -->
         <div class="sticky-action-bar">
           <button type="button" class="sab-save" onclick="saveAndBack()">↩ Save &amp; Back</button>
-          <button type="button" class="sab-icon" onclick="undoState()" title="Undo">↶</button>
-          <button type="button" class="sab-icon" onclick="redoState()" title="Redo">↷</button>
-          <button type="button" class="sab-icon" onclick="resetSample()" title="Reset Sample">↺</button>
-          <button type="button" class="sab-pdf" onclick="downloadPDFDirect(this)">↓ PDF</button>
+          <button type="button" class="sab-icon" onclick="undoState()" title="Undo" aria-label="Undo last change">↶</button>
+          <button type="button" class="sab-icon" onclick="redoState()" title="Redo" aria-label="Redo last change">↷</button>
+          <button type="button" class="sab-icon" onclick="resetSample()" title="Start a new blank draft" aria-label="Start a new blank draft">↺</button>
+          <button type="button" class="sab-pdf" onclick="switchStep(9)" title="Go to export options">Export</button>
         </div>
 
         <div class="teacher-workspace-note" id="teacherWorkspaceNote">
@@ -1536,7 +1536,7 @@
         <div class="editor-group" id="onlyQuestionEditorList"></div>
       </aside>
 
-      <main class="page-wrap" id="pagesWrap"></main>
+      <main class="page-wrap" id="pagesWrap" role="tabpanel" aria-labelledby="tabPreview"></main>
     </div>
 
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1642,6 +1642,9 @@
         localStorage.getItem(STORAGE_KEY_SESSION) ||
         String(Date.now());
       const STORAGE_KEY = `${STORAGE_KEY_BASE}-${builderSessionId}`;
+      // Wizard position belongs to this draft only.  A global position could
+      // reopen a brand-new paper on a step that does not yet have content.
+      const WIZARD_STEP_STORAGE_KEY = `${STORAGE_KEY}-wizard-step`;
       localStorage.setItem(STORAGE_KEY_SESSION, builderSessionId);
       localStorage.setItem(STORAGE_KEY_CURRENT, builderSessionId);
       const AUTOSAVE_DEBOUNCE_MS = 1200;
@@ -2381,15 +2384,10 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
             9
           );
         }
-        // Auto-fallback: if active step has no content, go to step 1
-        var _hasMcq = state.questions.length > 0;
-        var _hasCq = state.cqs.length > 0;
-        var _hasQ = state.onlyQuestions.length > 0;
-        if ((activeWizStep === 2 && !_hasMcq) || (activeWizStep === 3 && !_hasMcq) || (activeWizStep === 4 && !_hasCq) || (activeWizStep === 5 && !_hasCq) || (activeWizStep === 6 && !_hasQ) || (activeWizStep === 7 && !_hasQ)) {
-          activeWizStep = 1;
-        }
-        applyWizToPanel(activeWizStep);
-        updateWizButtons();
+        // The list of usable steps changes with the paper.  Always reconcile
+        // the selected step after a render so an empty paper cannot land on a
+        // hidden editor.
+        syncWizStep({ persist: false });
       }
 
       function applyWizToPanel(step) {
@@ -2410,12 +2408,16 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
         }
       }
 
-      function updateWizButtons() {
+      function getAvailableWizSteps() {
         var hasMcq = state.questions.length > 0;
         var hasCq = state.cqs.length > 0;
         var hasQ = state.onlyQuestions.length > 0;
         var anyContent = hasMcq || hasCq || hasQ;
-        var show = { 1: true, 2: hasMcq, 3: hasMcq, 4: hasCq, 5: hasCq, 6: hasQ, 7: hasQ, 8: anyContent, 9: true };
+        return { 1: true, 2: hasMcq, 3: hasMcq, 4: hasCq, 5: hasCq, 6: hasQ, 7: hasQ, 8: anyContent, 9: anyContent };
+      }
+
+      function updateWizButtons() {
+        var show = getAvailableWizSteps();
         document.querySelectorAll('.wiz-btn[data-step]').forEach(function(btn) {
           var s = +btn.dataset.step;
           btn.hidden = !show[s];
@@ -3121,7 +3123,8 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
           )
         );
         sections.forEach((section) => {
-          section.open = true;
+          const steps = String(section.dataset.wizStep || "").split(",").map(Number);
+          section.open = steps.includes(activeWizStep);
         });
       }
 
@@ -5598,6 +5601,7 @@ function splitIntoQuestionBlocks(text) {
         try {
           suppressAutosave = true;
           localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(WIZARD_STEP_STORAGE_KEY);
         } catch (err) {
           console.error("Reset failed:", err);
         }
@@ -6235,19 +6239,44 @@ function splitIntoQuestionBlocks(text) {
         if (tab === 'edit') {
           panel.classList.remove('hidden-mobile');
           pageWrap.classList.remove('active-mobile');
+          panel.setAttribute('aria-hidden', 'false');
+          pageWrap.setAttribute('aria-hidden', 'true');
           tabEdit.classList.add('active');
           tabPreview.classList.remove('active');
           tabEdit.setAttribute('aria-selected', 'true');
           tabPreview.setAttribute('aria-selected', 'false');
+          tabEdit.tabIndex = 0;
+          tabPreview.tabIndex = -1;
         } else {
           panel.classList.add('hidden-mobile');
           pageWrap.classList.add('active-mobile');
+          panel.setAttribute('aria-hidden', 'true');
+          pageWrap.setAttribute('aria-hidden', 'false');
           tabEdit.classList.remove('active');
           tabPreview.classList.add('active');
           tabEdit.setAttribute('aria-selected', 'false');
           tabPreview.setAttribute('aria-selected', 'true');
+          tabEdit.tabIndex = -1;
+          tabPreview.tabIndex = 0;
           applyMobilePageScale();
         }
+      }
+
+      function bindMobileTabKeyboard() {
+        const tabs = [document.getElementById('tabEdit'), document.getElementById('tabPreview')].filter(Boolean);
+        tabs.forEach((tab, index) => {
+          tab.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            let nextIndex = index;
+            if (event.key === 'Home') nextIndex = 0;
+            else if (event.key === 'End') nextIndex = tabs.length - 1;
+            else nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            const nextTab = tabs[nextIndex];
+            switchMobileTab(nextTab.id === 'tabEdit' ? 'edit' : 'preview');
+            nextTab.focus();
+          });
+        });
       }
 
       function applyMobilePageScale() {
@@ -6273,9 +6302,13 @@ function splitIntoQuestionBlocks(text) {
         if (window.innerWidth > 768) {
           document.querySelector('.panel')?.classList.remove('hidden-mobile');
           document.getElementById('pagesWrap')?.classList.remove('active-mobile');
+          document.querySelector('.panel')?.setAttribute('aria-hidden', 'false');
+          document.getElementById('pagesWrap')?.setAttribute('aria-hidden', 'false');
         }
         applyMobilePageScale();
       }, { passive: true });
+
+      bindMobileTabKeyboard();
 
 // ── Wizard Step System ──
 const WIZ_MAP = {
@@ -6285,7 +6318,23 @@ const WIZ_MAP = {
 const WIZ_LABELS = { 1:'Header', 2:'MCQ', 3:'MCQ ⚙', 4:'CQ', 5:'CQ ⚙', 6:'Questions', 7:'Q ⚙', 8:'Settings', 9:'Export' };
 let activeWizStep = 1;
 
-function switchStep(n) {
+function normalizeWizStep(step) {
+  var requested = Number(step) || 1;
+  var available = getAvailableWizSteps();
+  if (available[requested]) return requested;
+  // A removed section returns the user to Header, where Add Content is always
+  // available. This is clearer than silently opening another content type.
+  return 1;
+}
+
+function syncWizStep(options) {
+  var opts = options || {};
+  return switchStep(activeWizStep, { persist: opts.persist === true });
+}
+
+function switchStep(n, options) {
+  var opts = options || {};
+  n = normalizeWizStep(n);
   const allIds = Object.values(WIZ_MAP).flat();
   allIds.forEach(function(id) {
     var el = document.getElementById(id);
@@ -6300,17 +6349,28 @@ function switchStep(n) {
   document.querySelectorAll('.wiz-btn').forEach(function(btn) {
     var s = +btn.dataset.step;
     btn.classList.toggle('active', s === n);
-    btn.classList.toggle('done', s < n);
+    btn.classList.toggle('done', s < n && !btn.hidden);
+    btn.setAttribute('aria-current', s === n ? 'step' : 'false');
   });
-  // Update progress bar (0% at step 1, 100% at step 6)
+  // Progress is based only on currently usable steps; the paper can have any
+  // combination of MCQ, CQ and short-question sections.
+  var availableSteps = Object.keys(getAvailableWizSteps()).filter(function(step) {
+    return getAvailableWizSteps()[step];
+  }).map(Number);
+  var currentIndex = Math.max(0, availableSteps.indexOf(n));
   var prog = document.getElementById('wizProgress');
-  if (prog) prog.style.width = Math.round(((n - 1) / 8) * 100) + '%';
+  if (prog) prog.style.width = availableSteps.length > 1
+    ? Math.round((currentIndex / (availableSteps.length - 1)) * 100) + '%'
+    : '0%';
   // Update subtitle
   var sub = document.getElementById('wizSubtitle');
   if (sub) sub.textContent = WIZ_LABELS[n] || '';
   applyWizToPanel(n);
   updateWizButtons();
-  try { localStorage.setItem('qb_wiz_step', n); } catch(e) {}
+  if (opts.persist !== false) {
+    try { localStorage.setItem(WIZARD_STEP_STORAGE_KEY, String(n)); } catch(e) {}
+  }
+  return n;
 }
 
       applyStandaloneTweaks();
@@ -6331,11 +6391,11 @@ function switchStep(n) {
       }
 
 
-      // ── Wizard step restore on load ──
+      // ── Restore only a valid, draft-specific wizard step ──
       (function() {
         var saved = 1;
-        try { saved = parseInt(localStorage.getItem('qb_wiz_step')) || 1; } catch(e) {}
-        switchStep(Math.min(Math.max(saved || 1, 1), 9));
+        try { saved = parseInt(localStorage.getItem(WIZARD_STEP_STORAGE_KEY)) || 1; } catch(e) {}
+        switchStep(Math.min(Math.max(saved || 1, 1), 9), { persist: false });
       })();
 
       // ==========================================
