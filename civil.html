@@ -16,11 +16,11 @@
   <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
   <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  <link rel="stylesheet" href="assets/site.css?v=layout-stable-2">
+  <link rel="stylesheet" href="assets/site.css?v=system-4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=layout-stable-2">
+  <link rel="stylesheet" href="assets/theme.css?v=system-4">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -812,7 +812,7 @@
     </div>
   </div>
 
-  <script src="assets/site.js?v=routefix1"></script>
+  <script src="assets/site.js?v=accessibility-4"></script>
   <script src="assets/site-auth.js"></script>
   <script src="assets/civil-notices.js?v=2"></script>
   <script src="assets/site-data.js"></script>
@@ -867,7 +867,7 @@
     /* Saves ONLY semesters + notices, on top of the latest GitHub copy, so exams
        (and anything else in the file) are never touched. */
     async function pushToGitHub() {
-      const token = localStorage.getItem('site_gh_token');
+      const token = sessionStorage.getItem('site_gh_token');
       if (!token && !siteIsAdmin()) return;      // not logged in as admin: nothing to publish
       const sems = loadSems(), nots = loadNotices();
       const r = await siteDataUpdate(token, d => { d.semesters = sems; d.notices = nots; }, 'Update civil resources');
@@ -1012,9 +1012,9 @@
     // civil.html's own save/sync functions read via localStorage).
     const footerGhToken = document.getElementById('footer-gh-token');
     if (footerGhToken) {
-      footerGhToken.value = localStorage.getItem('site_gh_token') || '';
+      footerGhToken.value = sessionStorage.getItem('site_gh_token') || '';
       footerGhToken.addEventListener('input', e => {
-        localStorage.setItem('site_gh_token', e.target.value.trim());
+        sessionStorage.setItem('site_gh_token', e.target.value.trim());
       });
     }
 
@@ -1056,7 +1056,7 @@
     const CIVIL_PRINT_PROXY_URL = 'https://research-sync-worker.md-shaikh-alam-005.workers.dev/print-file?id=';
     function showCtrlPPreparing(win) {
       if (!win) return;
-      win.document.write('<!doctype html><title>Preparing print</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f1ec;color:#17160f;font:16px system-ui,sans-serif}.card{text-align:center;padding:36px}.spin{width:34px;height:34px;border:4px solid #d8d4ca;border-top-color:#17160f;border-radius:50%;margin:0 auto 20px;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}h1{margin:0 0 8px;font-size:22px}p{margin:0;color:#6f6b62}</style><main class="card"><div class="spin"></div><h1>Preparing your print file</h1><p>Please keep this tab open.</p></main>');
+      win.document.write('<!doctype html><title>Preparing print</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f1ec;color:#17160f;font:16px system-ui,sans-serif}.card{text-align:center;padding:36px}.spin{width:34px;height:34px;border:4px solid #d8d4ca;border-top-color:#17160f;border-radius:50%;margin:0 auto 20px;animation:s .8s linear infinite}@keyframes s{to{transform:rotate(360deg)}}h2{margin:0 0 8px;font-size:22px}p{margin:0;color:#6f6b62}</style><main class="card"><div class="spin"></div><h2>Preparing your print file</h2><p>Please keep this tab open.</p></main>');
       win.document.close();
     }
     function blobToBase64(blob) {

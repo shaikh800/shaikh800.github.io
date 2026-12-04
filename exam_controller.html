@@ -13,6 +13,7 @@
 <link rel="shortcut icon" href="favicon.ico">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Exam Controller</title>
+<meta name="description" content="Legacy exam controller redirecting teachers to the supported Academy panel.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <!-- Resource Hints for Performance -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -790,27 +791,32 @@ const CTRL_SESSION_TOKEN_KEY  = 'shaikh_ctrl_token_v1';
 const CTRL_SESSION_EXPIRY_KEY = 'shaikh_ctrl_expiry_v1';
 const CTRL_GH_TOKEN_KEY  = 'shaikh_gh_token_v1';       // same key as in admin_panel
 const CTRL_GAS_URL_KEY   = 'shaikh_gas_url_v1';
+try {
+  localStorage.removeItem(CTRL_SESSION_TOKEN_KEY);
+  localStorage.removeItem(CTRL_SESSION_EXPIRY_KEY);
+  localStorage.removeItem(CTRL_GH_TOKEN_KEY);
+} catch (e) {}
 
-// Config helpers — uses localStorage (persists on the device)
+// Sensitive configuration is kept only for this browser tab.
 function token(){
   const v = document.getElementById('gh-token').value.trim();
-  if(v) localStorage.setItem(CTRL_GH_TOKEN_KEY, v);
-  return v || localStorage.getItem(CTRL_GH_TOKEN_KEY) || '';
+  if(v) sessionStorage.setItem(CTRL_GH_TOKEN_KEY, v);
+  return v || sessionStorage.getItem(CTRL_GH_TOKEN_KEY) || '';
 }
 function gasUrl(){
   const v = document.getElementById('gas-url-hdr').value.trim();
-  if(v) localStorage.setItem(CTRL_GAS_URL_KEY, v);
-  return v || localStorage.getItem(CTRL_GAS_URL_KEY) || '';
+  if(v) sessionStorage.setItem(CTRL_GAS_URL_KEY, v);
+  return v || sessionStorage.getItem(CTRL_GAS_URL_KEY) || '';
 }
-// Session token — comes from localStorage (with an expiry check)
+// Session token — never survives a tab close.
 function ctrlToken(){
-  return localStorage.getItem(CTRL_SESSION_TOKEN_KEY) || '';
+  return sessionStorage.getItem(CTRL_SESSION_TOKEN_KEY) || '';
 }
 
 // Fill the inputs with saved values
 function loadSavedInputs(){
-  const ghTok = localStorage.getItem(CTRL_GH_TOKEN_KEY);
-  const gasU  = localStorage.getItem(CTRL_GAS_URL_KEY);
+  const ghTok = sessionStorage.getItem(CTRL_GH_TOKEN_KEY);
+  const gasU  = sessionStorage.getItem(CTRL_GAS_URL_KEY);
   if(ghTok) document.getElementById('gh-token').value = ghTok;
   if(gasU)  document.getElementById('gas-url-hdr').value = gasU;
 }
@@ -838,9 +844,9 @@ async function gateUnlock() {
     const data = await res.json();
 
     if (data.status === 'success' && data.token) {
-      localStorage.setItem(CTRL_SESSION_TOKEN_KEY,  data.token);
-      localStorage.setItem(CTRL_SESSION_EXPIRY_KEY, String(data.expiry));
-      localStorage.setItem(CTRL_GAS_URL_KEY, url);
+      sessionStorage.setItem(CTRL_SESSION_TOKEN_KEY,  data.token);
+      sessionStorage.setItem(CTRL_SESSION_EXPIRY_KEY, String(data.expiry));
+      sessionStorage.setItem(CTRL_GAS_URL_KEY, url);
       document.getElementById('ctrl-gate').style.display = 'none';
       loadSavedInputs();
       syncAll();
@@ -859,24 +865,22 @@ async function gateUnlock() {
 }
 
 function ctrlLogout(){
-  // Clear the session token — but keep the GH Token and GAS URL (just enter the password again next time)
-  localStorage.removeItem(CTRL_SESSION_TOKEN_KEY);
-  localStorage.removeItem(CTRL_SESSION_EXPIRY_KEY);
+  sessionStorage.removeItem(CTRL_SESSION_TOKEN_KEY);
+  sessionStorage.removeItem(CTRL_SESSION_EXPIRY_KEY);
   location.reload();
 }
 
 // ── Init ──
 window.onload=()=>{
-  const token  = localStorage.getItem(CTRL_SESSION_TOKEN_KEY);
-  const expiry = localStorage.getItem(CTRL_SESSION_EXPIRY_KEY);
+  const token  = sessionStorage.getItem(CTRL_SESSION_TOKEN_KEY);
+  const expiry = sessionStorage.getItem(CTRL_SESSION_EXPIRY_KEY);
   if(token && expiry && Date.now() < parseInt(expiry)){
     document.getElementById('ctrl-gate').style.display = 'none';
     loadSavedInputs();
     syncAll();
   } else {
-    // Expired or missing — clear the session token, but keep the GH/GAS URL
-    localStorage.removeItem(CTRL_SESSION_TOKEN_KEY);
-    localStorage.removeItem(CTRL_SESSION_EXPIRY_KEY);
+    sessionStorage.removeItem(CTRL_SESSION_TOKEN_KEY);
+    sessionStorage.removeItem(CTRL_SESSION_EXPIRY_KEY);
     document.getElementById('ctrl-gate').style.display = 'flex';
     // pre-fill the GH token and GAS URL
     loadSavedInputs();

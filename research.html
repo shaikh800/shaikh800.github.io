@@ -16,11 +16,11 @@
   <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
   <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  <link rel="stylesheet" href="assets/site.css?v=layout-stable-2">
+  <link rel="stylesheet" href="assets/site.css?v=system-4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=layout-stable-2">
+  <link rel="stylesheet" href="assets/theme.css?v=system-4">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -447,7 +447,7 @@
   <div id="roleGate">
     <div class="gate-card">
       <i class="fab fa-google-drive" style="font-size:30px;color:#0f9d58;margin-bottom:14px;display:block;"></i>
-      <h1>Research Hub</h1>
+      <h2>Research Hub</h2>
       <p class="sub">Continue once with your Google account.</p>
 
       <div class="gate-pw-step open" id="gateMemberForm">
@@ -927,7 +927,7 @@
               <button type="button" class="btn secondary sm" id="ghTokenCheckBtn" style="flex-shrink:0;"><i class="fas fa-rotate"></i> Check</button>
             </div>
             <div id="ghTokenStatus" style="font-size:11.5px;margin-top:6px;min-height:14px;"></div>
-            <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;">Same token you use on the Civil page — GitHub → Settings → Developer Settings → Personal Access Tokens (Fine-grained) → <b>Contents: Read &amp; Write</b>. Paste it, then tap <b>Check</b> to make sure it works.</p>
+            <p style="font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;">Same token you use on the Civil page — GitHub → Settings → Developer Settings → Personal Access Tokens (Fine-grained) → <b>Contents: Read &amp; Write</b>. It is kept only in this browser tab and clears when the tab closes.</p>
           </div>
         </details>
 
@@ -973,7 +973,7 @@
   </footer>
 
 
-  <script src="assets/site.js?v=c4a9c12"></script>
+  <script src="assets/site.js?v=accessibility-4"></script>
   <script src="assets/site-auth.js"></script>
   <script src="assets/site-data.js"></script>
   <script>
@@ -1201,7 +1201,7 @@
       // state. Never copy them back into this public GitHub Pages data file.
       const data = { driveLink: driveLinkSaved, driveId, members, notices, uploads, pendingRequests, geminiManagers, updated: new Date().toISOString() };
       localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-      const token = localStorage.getItem('site_gh_token');
+      const token = sessionStorage.getItem('site_gh_token');
       if (!token && !siteIsAdmin()) return { ok: false, reason: 'no-token' };
       // Re-reads the latest research_data.json right before writing (so changes made by members
       // through the sync Worker in the meantime are seen) and refuses a save that would wipe
@@ -1234,7 +1234,7 @@
     // Saves a change by whichever path can actually reach GitHub right now: this
     // browser's own admin token if it has one, otherwise the sync Worker above.
     async function syncChange(action, payload) {
-      if (localStorage.getItem('site_gh_token') || siteIsAdmin()) return pushToGitHub();
+      if (sessionStorage.getItem('site_gh_token') || siteIsAdmin()) return pushToGitHub();
       return syncWrite(action, payload);
     }
 
@@ -1844,19 +1844,12 @@
     // Persist consent flag so silent re-auth works on return visits
     let _driveAuthGranted = false;
     try { _driveAuthGranted = localStorage.getItem('rh_driveAuthGranted') === '1'; } catch(e) {}
-    // Restore Drive identity from localStorage so we don't force a re-login on page refresh.
-    // Restore even when the token is expired so trySilentReauth can use login_hint (email)
-    // to skip the "Choose an account" picker. isAuthorizedUploader() still guards actual uploads.
+    // Restore only a non-sensitive account hint. OAuth bearer tokens stay in
+    // memory/session storage and are never persisted after a tab closes.
     try {
-      const _savedDriveUser = JSON.parse(localStorage.getItem('rh_currentUser') || 'null');
-      if (_savedDriveUser && _savedDriveUser.email) {
-        if (Date.now() < (_savedDriveUser.expiry - 5000)) {
-          currentUser = _savedDriveUser; // token still valid
-        } else {
-          // Token expired — keep name/email/picture so silent reauth can login_hint,
-          // but null out the token so isAuthorizedUploader() returns false until refreshed
-          currentUser = { name: _savedDriveUser.name, email: _savedDriveUser.email, picture: _savedDriveUser.picture, token: null, expiry: 0 };
-        }
+      const _savedDriveIdentity = JSON.parse(localStorage.getItem('rh_drive_identity') || 'null');
+      if (_savedDriveIdentity && _savedDriveIdentity.email) {
+        currentUser = { name: _savedDriveIdentity.name, email: _savedDriveIdentity.email, picture: _savedDriveIdentity.picture, token: null, expiry: 0 };
       }
     } catch(e) {}
     function initUploadAuth() {
@@ -2045,9 +2038,8 @@
         } catch (e) {
           currentUser = { name: 'Signed in', email: '', picture: '', token, expiry: Date.now() + (resp.expires_in - 60) * 1000 };
         }
-        // Save Drive identity to localStorage so it survives page refresh.
-        // Do NOT save this to the member profile: it is a different Google account.
-        try { localStorage.setItem('rh_currentUser', JSON.stringify({ name: currentUser.name, email: currentUser.email, picture: currentUser.picture, token: currentUser.token, expiry: currentUser.expiry })); } catch(e) {}
+        // Retain an account hint, never an OAuth access token.
+        try { localStorage.setItem('rh_drive_identity', JSON.stringify({ name: currentUser.name, email: currentUser.email, picture: currentUser.picture })); } catch(e) {}
         renderTeamTab();
       };
       _uploadTokenClient.requestAccessToken({ prompt: _driveAuthGranted ? '' : 'consent' });
@@ -2063,7 +2055,7 @@
       currentUser.expiry = 0;
       _driveAuthGranted = false;
       try { localStorage.removeItem('rh_driveAuthGranted'); } catch(e) {}
-      try { localStorage.removeItem('rh_currentUser'); } catch(e) {}
+      try { localStorage.removeItem('rh_drive_identity'); localStorage.removeItem('rh_currentUser'); } catch(e) {}
       renderTeamTab();
     }
     function leaveTeamUploadSession() {
@@ -2074,7 +2066,7 @@
       _authInFlight = false;
       _driveAuthGranted = false;
       try { localStorage.removeItem('rh_driveAuthGranted'); } catch(e) {}
-      try { localStorage.removeItem('rh_currentUser'); } catch(e) {}
+      try { localStorage.removeItem('rh_drive_identity'); localStorage.removeItem('rh_currentUser'); } catch(e) {}
     }
 
     function signOutGoogle() {
@@ -2084,7 +2076,7 @@
       if (role === 'member') {
         stopGeminiLiveSync();
         geminiAccessVerified = false;
-        try { localStorage.removeItem('rh_currentUser'); } catch(e) {}
+        try { localStorage.removeItem('rh_drive_identity'); localStorage.removeItem('rh_currentUser'); } catch(e) {}
         currentUser = null;
         gateUser = null;
         clearMemberProfile();
@@ -2093,7 +2085,7 @@
         gateEl.style.display = 'flex';
         return;
       }
-      try { localStorage.removeItem('rh_currentUser'); } catch(e) {}
+      try { localStorage.removeItem('rh_drive_identity'); localStorage.removeItem('rh_currentUser'); } catch(e) {}
       currentUser = null;
       renderTeamTab();
     }
@@ -2166,7 +2158,7 @@
         if (resp.error) return; // fine — they can still browse; uploading will ask them to reconnect
         currentUser.token = resp.access_token;
         currentUser.expiry = Date.now() + (resp.expires_in - 60) * 1000;
-        try { localStorage.setItem('rh_currentUser', JSON.stringify({ name: currentUser.name, email: currentUser.email, picture: currentUser.picture, token: currentUser.token, expiry: currentUser.expiry })); } catch(e) {}
+        try { localStorage.setItem('rh_drive_identity', JSON.stringify({ name: currentUser.name, email: currentUser.email, picture: currentUser.picture })); } catch(e) {}
         renderTeamTab();
       };
       const _lhint = (currentUser && currentUser.email) ? currentUser.email : '';
@@ -3184,7 +3176,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
       if (role !== 'admin') {
         document.getElementById('panel-access').hidden = true;
       } else {
-        const savedToken = localStorage.getItem('site_gh_token');
+        const savedToken = sessionStorage.getItem('site_gh_token');
         if (savedToken) { document.getElementById('research-gh-token').value = savedToken; verifyGhToken(savedToken); }
       }
       activateTab(initialTab);
@@ -3228,7 +3220,7 @@ Content-Type: ${file.type || 'application/octet-stream'}
     }
     document.getElementById('research-gh-token').addEventListener('input', e => {
       const val = e.target.value.trim();
-      localStorage.setItem('site_gh_token', val);
+      sessionStorage.setItem('site_gh_token', val);
       clearTimeout(ghVerifyTimer);
       if (!val) { updateGhTokenStatus('', ''); return; }
       ghVerifyTimer = setTimeout(() => verifyGhToken(val), 700);
@@ -3237,11 +3229,11 @@ Content-Type: ${file.type || 'application/octet-stream'}
     // and give a manual button — tapping Check always works no matter how the value got there.
     document.getElementById('research-gh-token').addEventListener('blur', e => {
       const val = e.target.value.trim();
-      if (val) { localStorage.setItem('site_gh_token', val); verifyGhToken(val); }
+      if (val) { sessionStorage.setItem('site_gh_token', val); verifyGhToken(val); }
     });
     document.getElementById('ghTokenCheckBtn').addEventListener('click', () => {
       const val = document.getElementById('research-gh-token').value.trim();
-      localStorage.setItem('site_gh_token', val);
+      sessionStorage.setItem('site_gh_token', val);
       verifyGhToken(val);
     });
     function exitToGate() {

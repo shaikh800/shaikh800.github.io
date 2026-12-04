@@ -9,8 +9,8 @@ const SITE_ADMIN_TOKEN_KEY  = 'shaikh_admin_token_v1';
 const SITE_ADMIN_EXPIRY_KEY = 'shaikh_admin_expiry_v1';
 
 function siteIsAdmin() {
-  const token  = localStorage.getItem(SITE_ADMIN_TOKEN_KEY);
-  const expiry = localStorage.getItem(SITE_ADMIN_EXPIRY_KEY);
+  const token  = sessionStorage.getItem(SITE_ADMIN_TOKEN_KEY);
+  const expiry = sessionStorage.getItem(SITE_ADMIN_EXPIRY_KEY);
   return !!(token && expiry && Date.now() < parseInt(expiry, 10));
 }
 
@@ -24,8 +24,11 @@ async function siteAdminLogin(password) {
     });
     const data = await res.json();
     if (data.status === 'success' && data.token) {
-      localStorage.setItem(SITE_ADMIN_TOKEN_KEY, data.token);
-      localStorage.setItem(SITE_ADMIN_EXPIRY_KEY, String(data.expiry));
+      // Keep the bearer token only for the current tab session.  A static
+      // site cannot protect a token persisted in localStorage from a future
+      // script injection, so closing the browser tab now ends this session.
+      sessionStorage.setItem(SITE_ADMIN_TOKEN_KEY, data.token);
+      sessionStorage.setItem(SITE_ADMIN_EXPIRY_KEY, String(data.expiry));
       return { ok: true };
     }
     return { ok: false, message: data.message || 'Incorrect password.' };
@@ -35,19 +38,19 @@ async function siteAdminLogin(password) {
 }
 
 function siteAdminLogout() {
-  localStorage.removeItem(SITE_ADMIN_TOKEN_KEY);
-  localStorage.removeItem(SITE_ADMIN_EXPIRY_KEY);
-  // admin_panel.html's own gate mirrors this same token into sessionStorage
-  // too (so civil.html etc. recognise a login made there). Clearing only
-  // localStorage left that sessionStorage copy behind, so "Logout" here
-  // looked like it worked (admin buttons disappeared) but a later visit to
-  // admin_panel.html auto-logged back in from the leftover session copy,
-  // with no password asked. Clear both so Logout actually logs out.
   try {
     sessionStorage.removeItem(SITE_ADMIN_TOKEN_KEY);
     sessionStorage.removeItem(SITE_ADMIN_EXPIRY_KEY);
   } catch (e) {}
 }
+
+// One-time cleanup of earlier persistent admin sessions.  This deliberately
+// does not migrate them: a fresh sign-in is safer than keeping a bearer token
+// available after a browser restart.
+try {
+  [SITE_ADMIN_TOKEN_KEY, SITE_ADMIN_EXPIRY_KEY, 'site_gh_token', 'gas_admin_token',
+    'shaikh_ctrl_token_v1', 'shaikh_ctrl_expiry_v1'].forEach((key) => localStorage.removeItem(key));
+} catch (e) {}
 
 
 /* ══════════════════════════════════════════════════════════════

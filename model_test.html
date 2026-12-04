@@ -13,6 +13,7 @@
 <link rel="shortcut icon" href="favicon.ico">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Model Test</title>
+<meta name="description" content="Legacy model-test route redirecting students to the supported Academy portal.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <!-- Resource Hints for Performance -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -503,7 +504,7 @@ th { background-color: #f8fafc; }
           <div class="exam-header">
             <div id="pdf-dummy-space" style="display:none; width:80px;"></div>
             <div class="exam-header-center">
-              <h1 id="main-title">Exam</h1>
+              <h2 id="main-title">Exam</h2>
               <p id="main-meta"></p>
               <div id="student-name-display" class="student-badge"></div>
             </div>
@@ -558,7 +559,7 @@ function getGasUrl() {
     return localStorage.getItem('gas_url') || SCRIPT_GAS_URL;
 }
 function getGasAdminToken() {
-    return (document.getElementById('gas-admin-token') && document.getElementById('gas-admin-token').value.trim()) || localStorage.getItem('gas_admin_token') || "";
+    return (document.getElementById('gas-admin-token') && document.getElementById('gas-admin-token').value.trim()) || sessionStorage.getItem('gas_admin_token') || "";
 }
 
 let confirmCallback = null;
@@ -885,7 +886,7 @@ function showAdminScreen() {
   document.getElementById('admin-screen').style.display = 'block';
   document.getElementById('gh-token').value = sessionStorage.getItem('civil_gh_token') || '';
   document.getElementById('gas-url').value = getGasUrl();
-  document.getElementById('gas-admin-token').value = localStorage.getItem('gas_admin_token') || '';
+  document.getElementById('gas-admin-token').value = sessionStorage.getItem('gas_admin_token') || '';
   
   isPublicMode = localStorage.getItem('public_mode') === '1';
   document.getElementById('public-mode-toggle').checked = isPublicMode;
@@ -994,7 +995,7 @@ async function saveAdminConfig() {
   sessionStorage.setItem('civil_gh_token', token);
   if(url) localStorage.setItem('gas_url', url);
   const gasToken = getGasAdminToken();
-  if(gasToken) localStorage.setItem('gas_admin_token', gasToken);
+  if(gasToken) sessionStorage.setItem('gas_admin_token', gasToken);
   if(time) localStorage.setItem('admin_time', time);
 
   const btn = document.getElementById('save-admin-btn');

@@ -27,10 +27,22 @@
     const messageEl = document.getElementById('site-dialog-message');
     const input = document.getElementById('site-dialog-input');
     const confirm = overlay.querySelector('[data-site-dialog="confirm"]');
-    const finish = (result) => { overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true'); document.removeEventListener('keydown', onKey); resolve(result); };
+    const returnFocus = document.activeElement;
+    const finish = (result) => {
+      overlay.classList.remove('open'); overlay.setAttribute('aria-hidden', 'true');
+      document.removeEventListener('keydown', onKey);
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      resolve(result);
+    };
     const onKey = (event) => {
       if (event.key === 'Escape') finish(value === undefined ? false : null);
       if (event.key === 'Enter') finish(value === undefined ? true : input.value);
+      if (event.key === 'Tab') {
+        const focusable = Array.from(overlay.querySelectorAll('button, input:not([hidden])'));
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
     };
     titleEl.textContent = title;
     messageEl.textContent = message;
@@ -48,6 +60,20 @@
   window.sitePrompt = (options) => ask(options);
 })();
 
+/* Make existing visual labels programmatically associated with their controls.
+   The site uses many compact .field blocks; this keeps their current markup
+   and styling while giving keyboard and screen-reader users a real label. */
+(() => {
+  let fieldNumber = 0;
+  document.querySelectorAll('.field').forEach((field) => {
+    const label = field.querySelector('label');
+    const control = field.querySelector('input, select, textarea');
+    if (!label || !control) return;
+    if (!control.id) control.id = `site-field-${++fieldNumber}`;
+    if (!label.htmlFor) label.htmlFor = control.id;
+  });
+})();
+
 /* ── NAV TOGGLE (mobile slide-in sidebar) ─────────────────── */
 const navToggle = document.querySelector(".nav-toggle");
 const siteNav   = document.querySelector(".site-nav");
@@ -58,6 +84,13 @@ function setNavOpen(isOpen) {
   if (navScrim) navScrim.classList.toggle("is-open", isOpen);
   document.body.classList.toggle("nav-open", isOpen);
   navToggle.setAttribute("aria-expanded", String(isOpen));
+  navToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  if (isOpen) {
+    const firstTarget = siteNav.querySelector('a, button');
+    if (firstTarget) requestAnimationFrame(() => firstTarget.focus());
+  } else {
+    navToggle.focus();
+  }
 }
 
 if (navToggle && siteNav) {
@@ -69,6 +102,15 @@ if (navToggle && siteNav) {
     if (!siteNav.classList.contains("is-open")) return;
     if (siteNav.contains(e.target) || navToggle.contains(e.target)) return;
     setNavOpen(false);
+  });
+  siteNav.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(siteNav.querySelectorAll('a, button:not([disabled])'))
+      .filter((el) => !el.hidden && el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   document.querySelectorAll(".site-nav a").forEach((link) => {
     // A group's own label (Civil / 3D / Academy / Research) only toggles its
@@ -137,6 +179,7 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (siteNav?.classList.contains('is-open')) setNavOpen(false);
     document.querySelectorAll(".nav-group.is-open").forEach(closeNavGroup);
   }
 });

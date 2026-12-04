@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Academy Admin Panel</title>
+  <meta name="description" content="Private administration panel for the Md. Shaikh Alam Academy portal.">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -753,6 +754,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 const SESSION_TOKEN_KEY  = 'shaikh_admin_token_v1';
 const SESSION_EXPIRY_KEY = 'shaikh_admin_expiry_v1';
+try {
+  // Remove tokens created by older versions that persisted after the browser
+  // closed. The current panel uses sessionStorage only.
+  ['shaikh_admin_token_v1', 'shaikh_admin_expiry_v1', 'site_gh_token'].forEach((key) => localStorage.removeItem(key));
+} catch (e) {}
 
 // ── State (in-memory only) ──
 let studentsData    = [];
@@ -779,8 +785,7 @@ function ghToken() {
 
 // After login, fill the saved GitHub token into both inputs
 function loadSavedToken() {
-  let saved = sessionStorage.getItem(GH_TOKEN_KEY);
-  if (!saved) { try { saved = localStorage.getItem('site_gh_token'); } catch (e) {} }
+  const saved = sessionStorage.getItem(GH_TOKEN_KEY);
   if (saved) {
     document.getElementById('gh-token').value = saved;
     document.getElementById('dz-gh-token').value = saved;
@@ -816,9 +821,6 @@ async function gateUnlock() {
     if (data.status === 'success' && data.token) {
       sessionStorage.setItem(SESSION_TOKEN_KEY,  data.token);
       sessionStorage.setItem(SESSION_EXPIRY_KEY, String(data.expiry));
-      // Also save to localStorage so site-auth.js siteIsAdmin() recognises the session
-      localStorage.setItem(SESSION_TOKEN_KEY,  data.token);
-      localStorage.setItem(SESSION_EXPIRY_KEY, String(data.expiry));
       if (_wantReturn) { location.replace(_from); return; }   // back to the page the admin came from
       document.getElementById('ctrl-gate').style.display = 'none';
       loadSavedToken();
@@ -841,18 +843,14 @@ function adminLogout() {
   sessionStorage.removeItem(SESSION_TOKEN_KEY);
   sessionStorage.removeItem(SESSION_EXPIRY_KEY);
   sessionStorage.removeItem(GH_TOKEN_KEY);
-  localStorage.removeItem(SESSION_TOKEN_KEY);
-  localStorage.removeItem(SESSION_EXPIRY_KEY);
   location.reload();
 }
 
-// Auto-login: skip the gate if a valid token exists in sessionStorage OR localStorage
+// Auto-login lasts for this browser tab only.
 (function autoLogin() {
-  const token  = sessionStorage.getItem(SESSION_TOKEN_KEY)  || localStorage.getItem(SESSION_TOKEN_KEY);
-  const expiry = sessionStorage.getItem(SESSION_EXPIRY_KEY) || localStorage.getItem(SESSION_EXPIRY_KEY);
+  const token  = sessionStorage.getItem(SESSION_TOKEN_KEY);
+  const expiry = sessionStorage.getItem(SESSION_EXPIRY_KEY);
   if (token && expiry && Date.now() < parseInt(expiry)) {
-    // Mirror to localStorage so site-auth.js siteIsAdmin() works on all pages
-    try { localStorage.setItem(SESSION_TOKEN_KEY, token); localStorage.setItem(SESSION_EXPIRY_KEY, expiry); } catch(e) {}
     if (_wantReturn) { location.replace(_from); return; }
     document.getElementById('ctrl-gate').style.display = 'none';
     document.addEventListener('DOMContentLoaded', () => { loadSavedToken(); loadAll(); });
@@ -881,7 +879,7 @@ function stopLoad() {
 // ════════════════════════════════════════════════════════
 async function gasCall(action, payload = {}) {
   startLoad();
-  const token = sessionStorage.getItem(SESSION_TOKEN_KEY) || localStorage.getItem(SESSION_TOKEN_KEY) || '';
+  const token = sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
   try {
     const res  = await fetch(gasUrl(), {
       method:  'POST',
@@ -895,8 +893,6 @@ async function gasCall(action, payload = {}) {
     if (data && data.status === 'unauthorized') {
       sessionStorage.removeItem(SESSION_TOKEN_KEY);
       sessionStorage.removeItem(SESSION_EXPIRY_KEY);
-      localStorage.removeItem(SESSION_TOKEN_KEY);
-      localStorage.removeItem(SESSION_EXPIRY_KEY);
       toast('⏱️ Session expired! Please log in again.');
       setTimeout(() => location.reload(), 1500);
       return null;

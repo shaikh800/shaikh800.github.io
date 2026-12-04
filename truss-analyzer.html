@@ -207,7 +207,7 @@
   }
 
   /* Academic Report Typography */
-  .a4-page h1 { text-align: center; font-size: 22px; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;}
+  .a4-page h1, .a4-page .report-title { text-align: center; font-size: 22px; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;}
   .a4-page h2 { font-size: 16px; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 4px; color: #000;}
   .a4-page p { margin: 5px 0 12px 0; }
   .a4-page table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
@@ -952,7 +952,7 @@
     const detCheck = m + r - 2*j;
 
     let page1 = `<div class="a4-page">`;
-    page1 += `<h1>Structural Analysis Report</h1>`;
+    page1 += `<h2 class="report-title">Structural Analysis Report</h2>`;
     
     // Copy the canvas SVG for the report
     const svgClone = svg.cloneNode(true);
