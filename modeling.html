@@ -86,11 +86,11 @@
     /* Project page: media always keeps its complete frame, never crops video. */
     .project-detail-modal { max-width:1400px; }
     .project-detail-body { padding:0; }
-    .project-hero { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,.8fr); background:var(--surface-soft); }
-    .project-hero-visual { position:relative; min-height:clamp(400px,58vh,640px); background:#0b0b0b; overflow:hidden; }
-    .project-hero-visual img { display:block; width:100%; height:100%; min-height:clamp(400px,58vh,640px); object-fit:contain; }
-    .project-carousel { width:100%; height:100%; min-height:inherit; }
-    .project-carousel-item { display:none; width:100%; height:100%; min-height:inherit; align-items:center; justify-content:center; background:#0b0b0b; }
+    .project-hero { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(360px,.8fr); height:clamp(420px,58vh,640px); background:var(--surface-soft); overflow:hidden; }
+    .project-hero-visual { position:relative; min-height:0; height:100%; background:#0b0b0b; overflow:hidden; }
+    .project-hero-visual img { display:block; width:100%; height:100%; min-height:0; object-fit:contain; }
+    .project-carousel { width:100%; height:100%; min-height:0; }
+    .project-carousel-item { display:none; width:100%; height:100%; min-height:0; align-items:center; justify-content:center; background:#0b0b0b; }
     .project-carousel-item.active { display:flex; }
     .project-carousel-item iframe { width:100%; height:100%; min-height:inherit; border:0; }
     .project-carousel-item img { cursor:zoom-in; }
@@ -100,7 +100,7 @@
     .project-carousel-arrow.next { right:18px; }
     .project-carousel-status { position:absolute; z-index:2; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:7px; padding:7px 11px; border-radius:999px; background:rgba(8,10,12,.76); color:#fff; font-size:12px; font-weight:800; white-space:nowrap; }
     .project-carousel-status i { color:#f04444; }
-    .project-hero-copy { padding:clamp(32px,4vw,58px); display:flex; flex-direction:column; justify-content:center; }
+    .project-hero-copy { min-height:0; overflow:auto; padding:clamp(32px,4vw,58px); display:flex; flex-direction:column; justify-content:center; }
     .project-hero-copy .work-cat { align-self:flex-start; }
     .project-hero-copy h2 { font-size:clamp(34px,4vw,54px); line-height:.98; margin:8px 0 18px; letter-spacing:-.045em; }
     .project-hero-copy p { color:var(--muted); font-size:15px; line-height:1.8; margin:0; white-space:pre-wrap; }
@@ -125,6 +125,13 @@
     .project-video-frame iframe { display:block; border:0; width:100%; height:100%; }
     .project-media-caption { padding:12px 14px 14px; color:var(--muted); font-size:13px; line-height:1.55; }
     .project-media-caption strong { display:block; color:var(--text); font-size:12px; margin-bottom:3px; }
+    .project-video-poster { position:relative; display:flex; width:100%; height:100%; min-height:0; align-items:center; justify-content:center; border:0; padding:0; overflow:hidden; background:linear-gradient(135deg,#111827,#252525); color:#fff; cursor:pointer; }
+    .project-video-poster img { width:100%; height:100%; object-fit:cover; opacity:.86; transition:transform .25s var(--ease-out),opacity .25s var(--ease-out); }
+    .project-video-poster:hover img, .project-video-poster:focus-visible img { transform:scale(1.025); opacity:.72; }
+    .project-video-poster::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.03),rgba(0,0,0,.42)); pointer-events:none; }
+    .project-video-play { position:absolute; z-index:1; display:flex; align-items:center; justify-content:center; width:76px; height:76px; border-radius:50%; background:rgba(13,13,13,.84); border:1px solid rgba(255,255,255,.3); box-shadow:0 10px 30px rgba(0,0,0,.35); font-size:25px; padding-left:4px; }
+    .project-video-poster:hover .project-video-play, .project-video-poster:focus-visible .project-video-play { background:var(--blue); transform:scale(1.07); }
+    .project-video-poster-label { position:absolute; z-index:1; left:18px; bottom:17px; padding:7px 10px; border-radius:999px; background:rgba(8,10,12,.78); font-size:12px; font-weight:800; }
     .gallery-editor { margin-top:18px; padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-soft); }
     .gallery-editor h4 { margin:0 0 4px; font-size:14px; }
     .gallery-editor-note { color:var(--muted); font-size:12px; line-height:1.45; margin:0 0 12px; }
@@ -136,8 +143,8 @@
     .gallery-remove { border:0; background:none; color:#c92a2a; cursor:pointer; padding:8px; font-size:15px; }
     @media (max-width: 840px) {
       .modal-box.project-detail-modal { width:calc(100vw - 28px); }
-      .project-hero { grid-template-columns:1fr; }
-      .project-hero-visual, .project-hero-visual img, .project-carousel-item, .project-carousel-item iframe { min-height:300px; }
+      .project-hero { grid-template-columns:1fr; height:auto; overflow:visible; }
+      .project-hero-visual, .project-hero-visual img, .project-carousel-item, .project-carousel-item iframe { height:auto; min-height:300px; }
       .project-media-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     .work-thumb-placeholder {
@@ -154,6 +161,7 @@
       .work-footer { gap:10px; }
       .project-hero { grid-template-columns:1fr; }
       .project-hero-visual, .project-hero-visual img, .project-carousel-item, .project-carousel-item iframe { min-height:220px; }
+      .project-video-play { width:62px; height:62px; font-size:21px; }
       .project-hero-copy { padding:24px 20px; }
       .project-carousel-arrow { width:40px; height:40px; font-size:16px; }
       .project-carousel-arrow.prev { left:12px; }
@@ -1121,10 +1129,13 @@
       if (w.imgSrc === 'idb') return await getThumb(w.id);
       return w.img || '';
     }
+    function driveVideoThumbnail(fileId) {
+      return fileId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600` : '';
+    }
     function projectGalleryItems(w, cover) {
       const items = [];
       const videoId = w.videoFileId || extractDriveId(w.videoDriveLink || '');
-      if (videoId) items.push({ type:'video', fileId:videoId, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
+      if (videoId) items.push({ type:'video', fileId:videoId, poster:driveVideoThumbnail(videoId), fallback:cover, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
       if (cover) items.push({ type:'image', src:cover, caption:w.coverCaption || `${w.title} — featured render`, label:'Featured render' });
       if (Array.isArray(w.gallery)) w.gallery.forEach(item => { if (item && item.src) items.push({ ...item, type:'image', label:item.label || 'Project image' }); });
       return items;
@@ -1138,9 +1149,15 @@
       const hasVideo = media.some(item => item.type === 'video');
       const imageCount = media.filter(item => item.type === 'image').length;
       const carouselSlides = media.length ? media.map((item, index) => {
-        if (item.type === 'video') return `<div class="project-carousel-item${index === 0 ? ' active' : ''}" data-media-kind="video">
-          <iframe src="https://drive.google.com/file/d/${encodeURIComponent(item.fileId)}/preview" title="${esc(w.title)} video" loading="${index === 0 ? 'eager' : 'lazy'}" allow="autoplay; fullscreen" allowfullscreen></iframe>
-        </div>`;
+        if (item.type === 'video') {
+          const poster = item.poster || item.fallback || '';
+          return `<div class="project-carousel-item${index === 0 ? ' active' : ''}" data-media-kind="video" data-video-id="${esc(item.fileId)}" data-video-title="${esc(w.title)}">
+            <button class="project-video-poster" type="button" data-video-poster aria-label="Play ${esc(w.title)} animation">
+              ${poster ? `<img src="${esc(poster)}" alt="${esc(item.caption || `${w.title} animation preview`)}" data-video-poster-image data-fallback="${esc(item.fallback || '')}">` : ''}
+              <span class="project-video-play"><i class="fas fa-play"></i></span><span class="project-video-poster-label"><i class="fas fa-play-circle"></i> Play animation</span>
+            </button>
+          </div>`;
+        }
         return `<div class="project-carousel-item${index === 0 ? ' active' : ''}" data-media-kind="image">
           <img src="${esc(item.src)}" alt="${esc(item.caption || w.title)}" loading="${index === 0 ? 'eager' : 'lazy'}" data-gallery-src="${esc(item.src)}" data-gallery-caption="${esc(item.caption || '')}">
         </div>`;
@@ -1170,6 +1187,17 @@
       };
       carouselRoot.querySelector('[data-carousel-prev]')?.addEventListener('click', () => showSlide(activeSlide - 1));
       carouselRoot.querySelector('[data-carousel-next]')?.addEventListener('click', () => showSlide(activeSlide + 1));
+      carouselRoot.querySelectorAll('[data-video-poster-image]').forEach(img => img.addEventListener('error', () => {
+        const fallback = img.dataset.fallback;
+        if (fallback && img.getAttribute('src') !== fallback) img.setAttribute('src', fallback);
+        else img.remove();
+      }));
+      carouselRoot.querySelectorAll('[data-video-poster]').forEach(button => button.addEventListener('click', () => {
+        const slide = button.closest('[data-media-kind="video"]');
+        const fileId = slide.dataset.videoId;
+        const title = slide.dataset.videoTitle || 'Project';
+        slide.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview" title="${esc(title)} video" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }, { once:true }));
       document.querySelector('#project-detail-content .project-description-toggle')?.addEventListener('click', e => {
         const button = e.currentTarget;
         const copy = document.querySelector('#project-detail-content .project-description');
