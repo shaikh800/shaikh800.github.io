@@ -1140,7 +1140,12 @@
     function projectGalleryItems(w, cover) {
       const items = [];
       const videoId = w.videoFileId || extractDriveId(w.videoDriveLink || '');
-      if (videoId) items.push({ type:'video', fileId:videoId, poster:driveVideoThumbnail(videoId), fallback:cover, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
+      // A hand-picked render is a far more reliable animation poster than a
+      // Drive-generated frame. Some Drive videos have no thumbnail until its
+      // processing finishes, so use the cover or first gallery image first.
+      const galleryPoster = Array.isArray(w.gallery) ? (w.gallery.find(item => item && item.src)?.src || '') : '';
+      const projectPoster = cover || galleryPoster;
+      if (videoId) items.push({ type:'video', fileId:videoId, poster:projectPoster || driveVideoThumbnail(videoId), fallback:projectPoster, caption:w.videoCaption || `${w.title} — animation preview`, label:'Blender animation', aspect:w.videoAspect || '16/9' });
       if (cover) items.push({ type:'image', src:cover, caption:w.coverCaption || `${w.title} — featured render`, label:'Featured render' });
       if (Array.isArray(w.gallery)) w.gallery.forEach(item => { if (item && item.src) items.push({ ...item, type:'image', label:item.label || 'Project image' }); });
       return items;
