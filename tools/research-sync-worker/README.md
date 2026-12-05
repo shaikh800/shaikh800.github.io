@@ -80,11 +80,12 @@ site on the next check.
 
 ### Semester 4 public-source mirror
 
-Do not copy an external shared folder with this Worker service account: Google
-service accounts cannot use a normal My Drive storage quota for `files.copy`.
-Use the owner-account Apps Script in `tools/semester4_drive_sync.gs` instead.
-It copies the configured source into `Semester Resources/Semester 4`, where
-this Worker continues to mirror PDFs and images to the Civil page.
+The configured public source is mirrored as Drive **shortcuts** below
+`Semester Resources/Semester 4` only. Shortcuts use no service-account storage
+quota, retain the source's latest content, and allow the Worker to discover new
+source files safely over scheduled runs. The Worker continues to mirror PDFs
+and images from this folder to the Civil page. Source-side files are never
+modified or deleted.
 
 ## Private Research Files in the site
 
