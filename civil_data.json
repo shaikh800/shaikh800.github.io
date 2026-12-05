@@ -278,6 +278,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1GgZEzLClXZorVmvK8cLn2WXjizlWF5CS",
+        "desc": "",
+        "hidden": false,
+        "title": "Numerical PYQ",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1UB2MEFtWGEHZO3qjkQ8vjGTgnOIKr55o/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1GgZEzLClXZorVmvK8cLn2WXjizlWF5CS",
+        "driveSourceFileId": "1UB2MEFtWGEHZO3qjkQ8vjGTgnOIKr55o",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1gm3cYvrjxXOs4vNCrN8JjLON0_uBMTl2",
         "desc": "",
         "hidden": false,
@@ -287,6 +300,45 @@
         "folder": "Semester 4",
         "driveFileId": "1gm3cYvrjxXOs4vNCrN8JjLON0_uBMTl2",
         "driveSourceFileId": "1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1EYwRUWdckb5nWpCkb6whB13M_BJhHLOa",
+        "desc": "",
+        "hidden": false,
+        "title": "Numerical QNA(রকন)",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1fIj0iLQiAmIMGB_9JM380-Xa07pReRZQ/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1EYwRUWdckb5nWpCkb6whB13M_BJhHLOa",
+        "driveSourceFileId": "1fIj0iLQiAmIMGB_9JM380-Xa07pReRZQ",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1M52nj1L4vDxH7BF3NIGR9F75GE6hzHsb",
+        "desc": "",
+        "hidden": false,
+        "title": "Numerical suggation MEC(10) ",
+        "type": "image",
+        "src": "https://drive.google.com/file/d/19y6J4aalvxOHkwBrMNsl7ItijXSrNVSV/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1M52nj1L4vDxH7BF3NIGR9F75GE6hzHsb",
+        "driveSourceFileId": "19y6J4aalvxOHkwBrMNsl7ItijXSrNVSV",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1WBEgMX0Xx8153SJCnl3qxqutCDSwH2Te",
+        "desc": "",
+        "hidden": false,
+        "title": "Numerical",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/14PwhtqrRgsLe6Z42U5_Kt7SvYqpGSdo5/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1WBEgMX0Xx8153SJCnl3qxqutCDSwH2Te",
+        "driveSourceFileId": "14PwhtqrRgsLe6Z42U5_Kt7SvYqpGSdo5",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
         "driveManaged": true
       },
@@ -2411,5 +2463,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T21:09:08.619Z"
+  "updated": "2026-12-05T21:12:05.274Z"
 }
