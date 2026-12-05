@@ -810,6 +810,21 @@ async function syncDriveMirror(env) {
     }
   }
   await walk(env.DRIVE_ROOT_FOLDER_ID, '', []);
+
+  // Older runs placed some selected Semester 4 files inside the source-folder
+  // hierarchy. Move their *shortcuts* (never the source files) to the
+  // Semester 4 root as well, so current material is flattened even if it was
+  // mirrored before this direct-file layout was introduced.
+  const semester4RootId = await ensureSemesterRoot(env, 4);
+  const legacySemester4Shortcuts = found.filter(hit => hit.isSemester4SourceShortcut && !hit.isFlatSemester4Shortcut).slice(0, 2);
+  for (const hit of legacySemester4Shortcuts) {
+    try {
+      const existing = await findSemester4ImportedChild(env, semester4RootId, 'semester4SourceFileId', hit.contentId);
+      if (!existing) await createSemester4Shortcut(env, semester4RootId, { id: hit.contentId, name: hit.file.name });
+    } catch (error) {
+      console.warn('Semester 4 legacy shortcut flatten failed:', (error && error.message) || error);
+    }
+  }
   const latest = await ghFetchFile(env.GITHUB_TOKEN, 'civil_data.json');
   const data = latest.content; data.semesters = data.semesters || {};
   const before = JSON.stringify(data);
