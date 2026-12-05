@@ -3,7 +3,21 @@
     "1": [],
     "2": [],
     "3": [],
-    "4": [],
+    "4": [
+      {
+        "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
+        "desc": "",
+        "hidden": false,
+        "title": "Civil Syllabus",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1jjivVvVe5hy3tret-UoWX90S_DE4SfrB/preview?usp=sharing",
+        "folder": "Semester 4/General",
+        "driveFileId": "1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
+        "driveSourceFileId": "1jjivVvVe5hy3tret-UoWX90S_DE4SfrB",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      }
+    ],
     "5": [
       {
         "id": "mp90kyzi0ezh",
@@ -2111,5 +2125,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:17:07.248Z"
+  "updated": "2026-12-05T20:18:07.664Z"
 }
