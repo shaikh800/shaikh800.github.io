@@ -5,45 +5,6 @@
     "3": [],
     "4": [
       {
-        "id": "drv_1CphAgNOR1UJPOuhD8NYi0DPdjWkFjpoo",
-        "desc": "",
-        "hidden": false,
-        "title": "4th sem.Pre Q FEC.02,03,04&05",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-/preview?usp=sharing",
-        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
-        "driveFileId": "1CphAgNOR1UJPOuhD8NYi0DPdjWkFjpoo",
-        "driveSourceFileId": "1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-",
-        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1Xhp2gaOCIM-YLp4mom2jehPfQgX70A_Y",
-        "desc": "",
-        "hidden": false,
-        "title": "4th semester Ex_questions PDF",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx/preview?usp=sharing",
-        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
-        "driveFileId": "1Xhp2gaOCIM-YLp4mom2jehPfQgX70A_Y",
-        "driveSourceFileId": "16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx",
-        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1ijCcQ4oo_7J7WBqL6ZOLAIaB84bwZ9qF",
-        "desc": "",
-        "hidden": false,
-        "title": "BEC CT",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG/preview?usp=sharing",
-        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
-        "driveFileId": "1ijCcQ4oo_7J7WBqL6ZOLAIaB84bwZ9qF",
-        "driveSourceFileId": "1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG",
-        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
-        "driveManaged": true
-      },
-      {
         "id": "drv_1CEggJbVKs-5BblqtjvZbpVEkz5QlB-2v",
         "desc": "",
         "hidden": false,
@@ -106,6 +67,45 @@
         "driveFileId": "1hFRebXv5BWRMk2LHyPBBT012cF18O370",
         "driveSourceFileId": "1uMj_vOcWHlTJ-_R0l27_U78nMoAbICuh",
         "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1YDjEzKPRnLUjggq1dxr1ASAff8SMyBX1",
+        "desc": "",
+        "hidden": false,
+        "title": "4th sem.Pre Q FEC.02,03,04&05",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1YDjEzKPRnLUjggq1dxr1ASAff8SMyBX1",
+        "driveSourceFileId": "1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1-JAtLOMmzjXxGuaPeMfqE-HKdSe_vWew",
+        "desc": "",
+        "hidden": false,
+        "title": "4th semester Ex_questions PDF",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1-JAtLOMmzjXxGuaPeMfqE-HKdSe_vWew",
+        "driveSourceFileId": "16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1eVNlWkUtwRE1VD39gUwtJ4nmAa2nAzrj",
+        "desc": "",
+        "hidden": false,
+        "title": "BEC CT",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1eVNlWkUtwRE1VD39gUwtJ4nmAa2nAzrj",
+        "driveSourceFileId": "1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
         "driveManaged": true
       }
     ],
@@ -649,7 +649,7 @@
         "title": "Semester 6 - Subjects and Topics",
         "type": "pdf",
         "src": "https://drive.google.com/file/d/1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C/preview?usp=sharing",
-        "folder": "Semester 6/General",
+        "folder": "Semester 6",
         "driveFileId": "1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C",
         "driveFolderId": "1TZzWMzVUfIiTga6xbxknRfBYvbBETBGm",
         "driveManaged": true,
@@ -2216,5 +2216,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:37:11.713Z"
+  "updated": "2026-12-05T20:52:06.451Z"
 }
