@@ -719,10 +719,32 @@ async function createSemester4Shortcut(env, parentId, sourceFile) {
     appProperties: { semester4SourceFileId: sourceFile.id, semester4SourceRoot: env.SEMESTER_4_SOURCE_FOLDER_ID, semester4Flat: 'true' },
   });
 }
+async function resolveSemester4SelectedSourceFolder(env, configuredRoot, configuredPath) {
+  const cacheKey = 'semester4-selected-source-folder-v1';
+  const cached = String(await env.DRIVE_SYNC_STATE.get(cacheKey) || '').trim();
+  if (cached) return cached;
+  // Earlier mirrors already hold a mapped copy of the selected folder. Its
+  // appProperty contains the original shared-folder ID, which is accessible
+  // to the service account even when the user's browser-only parent link is not.
+  try {
+    const latest = await ghFetchFile(env.GITHUB_TOKEN, 'civil_data.json');
+    const item = (latest.content.semesters && latest.content.semesters['4'] || []).find(entry => {
+      const folder = String(entry.folder || '').replace(/^Semester\s*4\/?/i, '').replace(/^\/+/, '');
+      return entry.driveFolderId && folder === configuredPath;
+    });
+    if (!item) return configuredRoot;
+    const meta = await driveRequest(env, 'GET', `/files/${encodeURIComponent(item.driveFolderId)}?fields=appProperties`);
+    const sourceId = String(meta.appProperties && meta.appProperties.semester4SourceFolderId || '').trim();
+    if (sourceId) { await env.DRIVE_SYNC_STATE.put(cacheKey, sourceId); return sourceId; }
+  } catch (error) { console.warn('Semester 4 source-folder resolution failed:', (error && error.message) || error); }
+  return configuredRoot;
+}
 async function mirrorSemester4SourceShortcuts(env) {
-  const sourceRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
-  if (!sourceRoot || !env.DRIVE_ROOT_FOLDER_ID) return { enabled: false };
-  const allowedPath = String(env.SEMESTER_4_SOURCE_PATH || '').split('/').map(x => x.trim()).filter(Boolean);
+  const configuredRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
+  if (!configuredRoot || !env.DRIVE_ROOT_FOLDER_ID) return { enabled: false };
+  const configuredPath = String(env.SEMESTER_4_SOURCE_PATH || '').split('/').map(x => x.trim()).filter(Boolean).join('/');
+  const sourceRoot = await resolveSemester4SelectedSourceFolder(env, configuredRoot, configuredPath);
+  const allowedPath = sourceRoot === configuredRoot ? configuredPath.split('/').filter(Boolean) : [];
   const scope = allowedPath.join('/');
   const stateKey = 'semester4-shortcut-import-v1';
   let state;
@@ -782,7 +804,7 @@ async function syncDriveMirror(env) {
         const matchesSelectedSemester4Path = sourcePath === semester4SourcePath || sourcePath.startsWith(`${semester4SourcePath}/`) || sourcePath.endsWith(`/${semester4SourcePath}`) || sourcePath.includes(`/${semester4SourcePath}/`);
         const isOutOfScopeSemester4Shortcut = isSemester4SourceShortcut && !isFlatSemester4Shortcut && semester4SourcePath && !matchesSelectedSemester4Path;
         if (!isOutOfScopeSemester4Shortcut && semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
-          found.push({ file: f, contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id, contentMime: targetMime, semester, folder: segments.length ? `Semester ${semester}/${segments.join('/')}` : `Semester ${semester}`, folderId: parent, isSemester4Shortcut, isFlatSemester4Shortcut });
+          found.push({ file: f, contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id, contentMime: targetMime, semester, folder: segments.length ? `Semester ${semester}/${segments.join('/')}` : `Semester ${semester}`, folderId: parent, isSemester4Shortcut: isSemester4SourceShortcut, isFlatSemester4Shortcut });
         }
       }
     }
