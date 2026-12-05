@@ -22,10 +22,13 @@
   <style>
     .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     .toolbar .inp { max-width: 280px; }
-    .exam-row { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 10px; }
-    .exam-row h3 { margin: 0 0 4px; font-size: 16px; }
+    /* Keep exam identity readable. Actions live on their own responsive row,
+       rather than squeezing the title into a thin column on wide screens. */
+    .exam-row { display: block; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 10px; }
+    .exam-row h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.35; }
     .exam-row .meta { font-size: 12.5px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
-    .exam-row .right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .exam-row .right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-start; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .exam-row .right .btn { white-space: nowrap; }
     .live-lbl { font-size: 12px; font-weight: 800; font-family: 'Inter', sans-serif; }
     .exam-subject-group { margin: 22px 0 26px; }
     .exam-subject-group:first-child { margin-top: 0; }
@@ -51,7 +54,9 @@
     .exam-note-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
     .exam-note-item b { display: block; margin-bottom: 5px; font-size: 13px; }
     .exam-note-item p { margin: 0; white-space: pre-wrap; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    @media (max-width: 700px) { .exam-row { grid-template-columns: 1fr; } .exam-row .right { justify-content: flex-start; } }
+    /* Portal pages retain an opaque sticky header so content never bleeds through it while scrolling. */
+    .portal-body .site-header::before { background: rgba(243,241,236,.98); }
+    @media (max-width: 700px) { .exam-row { padding: 14px; } .exam-row .right { gap: 7px; } .exam-row .right .btn { padding-left: 10px; padding-right: 10px; } .quick-class .inp { width: 128px; } }
     .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; background: var(--surface); }
     .radio-card.on { border-color: var(--ink); background: var(--surface-soft); }
     .radio-card input { margin-top: 4px; accent-color: var(--ink); }
