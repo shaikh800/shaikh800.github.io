@@ -573,6 +573,13 @@ async function ensureResourceFolder(env, semester, folder, cache = new Map()) {
   }
   return parent;
 }
+async function ensureSemesterRoot(env, semester) {
+  if (!env.DRIVE_ROOT_FOLDER_ID) throw new Error('drive-root-not-configured');
+  const name = `Semester ${semester}`;
+  let folder = await findFolder(env, env.DRIVE_ROOT_FOLDER_ID, name);
+  if (!folder) folder = await driveRequest(env, 'POST', '/files', { name, mimeType: DRIVE_FOLDER_MIME, parents: [env.DRIVE_ROOT_FOLDER_ID] });
+  return folder.id;
+}
 function driveId(item) {
   if (item && item.driveFileId) return item.driveFileId;
   const m = String(item && item.src || '').match(/\/file\/d\/([\w-]+)/);
@@ -678,15 +685,80 @@ async function handleDriveAction(action, payload, env, origin) {
 async function listDriveChildren(env, parentId) {
   const out = []; let pageToken = '';
   do {
-    const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(`'${parentId}' in parents and trashed=false`)}&fields=nextPageToken,files(id,name,mimeType,parents,permissions(type,role))&pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`);
+    const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(`'${parentId}' in parents and trashed=false`)}&fields=nextPageToken,files(id,name,mimeType,parents,modifiedTime,appProperties,permissions(type,role))&pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`);
     out.push(...(data.files || [])); pageToken = data.nextPageToken || '';
   } while (pageToken);
   return out;
+}
+
+/* The shared folder is a one-way source: source -> Semester 4 -> site.
+   Copied items keep their source ID, so reruns are idempotent and teacher
+   changes in their own Drive are never overwritten or deleted. */
+function driveQueryValue(value) {
+  return String(value || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+}
+async function findImportedChild(env, parentId, property, sourceId) {
+  const q = `'${parentId}' in parents and trashed=false and appProperties has { key='${property}' and value='${driveQueryValue(sourceId)}' }`;
+  const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,modifiedTime,appProperties)&pageSize=10`);
+  return data.files && data.files[0];
+}
+async function ensureImportedFolder(env, parentId, sourceFolder) {
+  const property = 'semester4SourceFolderId';
+  let target = await findImportedChild(env, parentId, property, sourceFolder.id);
+  if (!target) {
+    target = await driveRequest(env, 'POST', '/files', {
+      name: sourceFolder.name,
+      mimeType: DRIVE_FOLDER_MIME,
+      parents: [parentId],
+      appProperties: { [property]: sourceFolder.id, semester4SourceRoot: env.SEMESTER_4_SOURCE_FOLDER_ID },
+    });
+  }
+  return target;
+}
+async function copyImportedFile(env, targetParentId, sourceFile) {
+  return driveRequest(env, 'POST', `/files/${encodeURIComponent(sourceFile.id)}/copy?fields=id,name,mimeType,modifiedTime,appProperties`, {
+    name: sourceFile.name,
+    parents: [targetParentId],
+    appProperties: {
+      semester4SourceFileId: sourceFile.id,
+      semester4SourceModifiedTime: sourceFile.modifiedTime || '',
+      semester4SourceRoot: env.SEMESTER_4_SOURCE_FOLDER_ID,
+    },
+  });
+}
+async function mirrorSemester4Source(env) {
+  const sourceRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
+  if (!sourceRoot || !env.DRIVE_ROOT_FOLDER_ID) return { enabled: false, copied: 0, skipped: 0, folders: 0 };
+  if (sourceRoot === env.DRIVE_ROOT_FOLDER_ID) throw new Error('semester4-source-cannot-be-drive-root');
+  const semester4Id = await ensureSemesterRoot(env, 4);
+  const report = { enabled: true, copied: 0, skipped: 0, folders: 0, failures: [] };
+  async function copyTree(sourceParentId, targetParentId) {
+    for (const source of await listDriveChildren(env, sourceParentId)) {
+      if (source.mimeType === DRIVE_FOLDER_MIME) {
+        const targetFolder = await ensureImportedFolder(env, targetParentId, source);
+        report.folders++;
+        await copyTree(source.id, targetFolder.id);
+      } else if (source.mimeType === 'application/vnd.google-apps.shortcut') {
+        report.skipped++;
+      } else if (await findImportedChild(env, targetParentId, 'semester4SourceFileId', source.id)) {
+        report.skipped++;
+      } else {
+        try { await copyImportedFile(env, targetParentId, source); report.copied++; }
+        catch (error) { report.failures.push({ id: source.id, name: source.name, error: (error && error.message) || 'copy-failed' }); }
+      }
+    }
+  }
+  await copyTree(sourceRoot, semester4Id);
+  if (report.failures.length) console.warn('Semester 4 source import incomplete:', JSON.stringify(report.failures));
+  return report;
 }
 async function syncDriveMirror(env) {
   // The connected Semester Resources folder is the source of truth. Always
   // mirror it on the schedule; a browser should never need a manual sync.
   if (!env.DRIVE_SYNC_STATE || !env.DRIVE_ROOT_FOLDER_ID) return;
+  // A missing/inaccessible public source must not break the existing Drive-to-site sync.
+  try { await mirrorSemester4Source(env); }
+  catch (error) { console.warn('Semester 4 source import failed:', (error && error.message) || error); }
   const found = [];
   async function walk(parent, semester, segments) {
     for (const f of await listDriveChildren(env, parent)) {

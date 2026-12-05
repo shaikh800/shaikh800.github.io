@@ -78,6 +78,23 @@ the Drive tree every five minutes. Additions, moves and deletes from the site
 are applied to Drive immediately, while Drive-originated changes appear on the
 site on the next check.
 
+### Semester 4 public-source mirror
+
+The Worker also imports the configured public source folder into the owner's
+`Semester Resources/Semester 4` folder. It runs with the normal scheduled
+Drive sync. The import is one-way and non-destructive:
+
+- new folders and files from the source are copied into **Semester 4 only**;
+- source deletions never delete the owner's copy;
+- source files never overwrite later edits in the owner's Drive;
+- files added or edited in the owner's own `Semester 4` folder are reflected
+  on the site through the normal Drive mirror.
+
+Set `SEMESTER_4_SOURCE_FOLDER_ID` in `wrangler.toml` to the ID after
+`/folders/` in the source URL. The service account needs Viewer access to the
+source folder (a public "Anyone with the link" folder normally already provides
+this) and Editor access to the owner's Semester Resources root.
+
 ## Private Research Files in the site
 
 Research Files can appear inside `mdshaikh.me` without triggering the
