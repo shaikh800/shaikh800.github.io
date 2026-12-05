@@ -665,7 +665,7 @@ const MISTAKES_SHEET = 'Mistake History';
 
 const TEACHER_HEADER = ['ID', 'Name', 'Mobile', 'PassHash', 'Subject', 'Institution', 'Status', 'Time', 'ResetRequest'];
 const LINK_HEADER    = ['StudentID', 'TeacherID', 'Status', 'Time'];
-const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', 'Live', 'AllowMode', 'AllowedIds', 'QCount', 'Created', 'Updated', 'Meta', 'Subject'];
+const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', 'Live', 'AllowMode', 'AllowedIds', 'QCount', 'Created', 'Updated', 'Meta', 'Subject', 'ClassGroup'];
 const EXAMQ_HEADER   = ['ExamID', 'Chunk', 'Json'];
 const ATTEMPT_HEADER = ['ExamID', 'StudentID', 'StartedAt', 'Status', 'AnswersJson', 'SavedAt', 'LayoutJson'];
 const RETAKE_HEADER  = ['ExamID', 'StudentID', 'GrantedAt', 'TeacherID'];
@@ -697,9 +697,10 @@ function rows_(sh) {
 function teachersSheet_() { return v4Sheet_(TEACHERS_SHEET, TEACHER_HEADER).sh; }
 function examsSheet_() {
   const sh = v4Sheet_(EXAMS_SHEET, EXAM_HEADER).sh;
-  // Subject was added after the first v4 deployment. Add its header without
-  // shifting any existing exam columns or breaking old exam rows.
+  // These columns were added after the first v4 deployment. Add their headers
+  // without shifting any existing exam columns or breaking old exam rows.
   if (!sh.getRange(1, 13).getValue()) sh.getRange(1, 13).setValue('Subject').setBackground('#0f172a').setFontColor('#ffffff').setFontWeight('bold');
+  if (!sh.getRange(1, 14).getValue()) sh.getRange(1, 14).setValue('ClassGroup').setBackground('#0f172a').setFontColor('#ffffff').setFontWeight('bold');
   return sh;
 }
 function examQSheet_()    { return v4Sheet_(EXAMQ_SHEET, EXAMQ_HEADER).sh; }
@@ -1072,7 +1073,7 @@ function examFromRow_(r, row) {
   return {
     row: row, id: String(r[0]), teacherId: String(r[1] || 'admin'), title: String(r[2]), code: String(r[3]).toUpperCase(),
     durationMin: Number(r[4]) || 30, live: String(r[5]).toUpperCase() === 'TRUE', allowMode: String(r[6] || 'approved'),
-    allowedIds: allowed.map(String), qCount: Number(r[8]) || 0, created: Number(r[9]) || 0, updated: Number(r[10]) || 0, meta: meta, subject: String(r[12] || '')
+    allowedIds: allowed.map(String), qCount: Number(r[8]) || 0, created: Number(r[9]) || 0, updated: Number(r[10]) || 0, meta: meta, subject: String(r[12] || ''), classGroup: String(r[13] || '')
   };
 }
 function allExams_() {
@@ -1139,12 +1140,13 @@ function cleanQuestions_(list) {
     if (q.stim) item.stim = String(q.stim);
     if (Array.isArray(q.stmts) && q.stmts.length) item.stmts = q.stmts.map(String);
     if (q.exp) item.exp = String(q.exp);
+    if (q.note) item.note = String(q.note).slice(0, 1000);
     out.push(item);
   }
   return { questions: out };
 }
 function examMetaOut_(e, extra) {
-  return Object.assign({ id: e.id, title: e.title, subject: e.subject || '', code: e.code, durationMin: e.durationMin, live: e.live, allowMode: e.allowMode,
+  return Object.assign({ id: e.id, title: e.title, subject: e.subject || '', classGroup: e.classGroup || '', code: e.code, durationMin: e.durationMin, live: e.live, allowMode: e.allowMode,
     allowedIds: e.allowedIds, qCount: e.qCount, teacherId: e.teacherId, teacherName: teacherName_(e.teacherId), created: e.created, updated: e.updated }, extra || {});
 }
 
@@ -1179,6 +1181,7 @@ function teacherExamSave(body) {
   const x = body.exam || {};
   const title = String(x.title || '').trim();
   const subject = String(x.subject || '').trim();
+  const classGroup = String(x.classGroup || '').trim();
   const dur = parseInt(x.durationMin, 10);
   if (!title) return { status: 'error', message: 'পরীক্ষার নাম দিন' };
   if (!(dur >= 1 && dur <= 600)) return { status: 'error', message: 'সময় ১–৬০০ মিনিটের মধ্যে দিন' };
@@ -1207,6 +1210,7 @@ function teacherExamSave(body) {
       sh.getRange(e.row, 9).setValue(cq.questions.length);
       sh.getRange(e.row, 11).setValue(now);
       sh.getRange(e.row, 13).setValue(subject);
+      sh.getRange(e.row, 14).setValue(classGroup);
       saveQuestions_(e.id, cq.questions);
       const regrade = resultsExist && scoringChanged ? recalculateExamResults_(e.id, cq.questions) : { recalculated: 0, unavailable: 0 };
       return { status: 'success', exam: examMetaOut_(getExam_(e.id)), recalculatedCount: regrade.recalculated, unrecalculatedCount: regrade.unavailable };
@@ -1215,7 +1219,7 @@ function teacherExamSave(body) {
     const id = newExamId_();
     const code = newCode_(codes);
     const owner = (a.role === 'admin' && body.teacherId) ? String(body.teacherId) : a.id;
-    sh.appendRow([id, owner, title, code, dur, x.live ? 'TRUE' : 'FALSE', mode, JSON.stringify(allowed), cq.questions.length, now, now, '{}', subject]);
+    sh.appendRow([id, owner, title, code, dur, x.live ? 'TRUE' : 'FALSE', mode, JSON.stringify(allowed), cq.questions.length, now, now, '{}', subject, classGroup]);
     saveQuestions_(id, cq.questions);
     return { status: 'success', exam: examMetaOut_(getExam_(id)) };
   });
@@ -1340,7 +1344,7 @@ function teacherSpecialCreate(body) {
     const code = newCode_(allExams_().map(function (e) { return e.code; }));
     const title = String(body.title || '').trim() || ('Special Model Test — ' + student.name);
     const meta = { kind: 'special-model', studentId: String(student.id), sourceExamIds: sourceIds, generatedAt: now, focusedCount: focused.length, revisionCount: remainder };
-    examsSheet_().appendRow([id, a.id, title, code, duration, body.live ? 'TRUE' : 'FALSE', 'selected', JSON.stringify([String(student.id)]), clean.questions.length, now, now, JSON.stringify(meta), 'Special Model']);
+    examsSheet_().appendRow([id, a.id, title, code, duration, body.live ? 'TRUE' : 'FALSE', 'selected', JSON.stringify([String(student.id)]), clean.questions.length, now, now, JSON.stringify(meta), 'Special Model', 'Private practice']);
     saveQuestions_(id, clean.questions);
     return { status: 'success', exam: examMetaOut_(getExam_(id)), focusedCount: focused.length, revisionCount: remainder, student: { id: student.id, name: student.name } };
   });
@@ -1392,7 +1396,7 @@ function adminImportExams(body) {
       const allowed = (d.allowedIds || []).map(String);
       const code = newCode_(codes); codes.push(code);
       const now = Date.now();
-      sh.appendRow([id, 'admin', String(d.title || 'Exam'), code, dur, it.live === false ? 'FALSE' : 'TRUE', allowed.length ? 'selected' : 'approved', JSON.stringify(allowed), cq.questions.length, Date.parse(it.date) || now, now, '{}', String(d.subject || '')]);
+      sh.appendRow([id, 'admin', String(d.title || 'Exam'), code, dur, it.live === false ? 'FALSE' : 'TRUE', allowed.length ? 'selected' : 'approved', JSON.stringify(allowed), cq.questions.length, Date.parse(it.date) || now, now, '{}', String(d.subject || ''), String(d.classGroup || d.class || '')]);
       saveQuestions_(id, cq.questions);
       added++;
     });
@@ -1653,6 +1657,14 @@ function stripQ_(q) {
   if (q.stmts) o.stmts = q.stmts;
   return o;
 }
+function reviewQ_(q) {
+  const o = { q: q.q, opts: q.opts, ans: q.ans };
+  if (q.stim) o.stim = q.stim;
+  if (q.stmts) o.stmts = q.stmts;
+  if (q.exp) o.exp = q.exp;
+  // q.note intentionally never leaves the teacher-only editing endpoint.
+  return o;
+}
 function remainingSec_(exam, att) {
   return Math.max(0, Math.floor((att.startedAt + exam.durationMin * 60000 - Date.now()) / 1000));
 }
@@ -1795,7 +1807,7 @@ function reviewFor_(e, studentId) {
   if (ans) qs.forEach(function (q, i) { if (ans[i] === -1) s++; else if (ans[i] === q.ans) c++; else w++; });
   return { status: 'success', exam: { id: e.id, title: e.title, durationMin: e.durationMin, teacherName: teacherName_(e.teacherId) },
     result: { score: mine.score, total: qs.length, correct: c, wrong: w, skipped: s, timeSec: mine.timeSec, time: mine.time, rank: mine.rank, participants: ranked.length, name: mine.name, studentId: mine.id },
-    questions: hasAnswers ? qs : null, answers: ans, details: hasAnswers ? null : mine.details };
+    questions: hasAnswers ? qs.map(reviewQ_) : null, answers: ans, details: hasAnswers ? null : mine.details };
 }
 function examReview(body) {
   const a = actor_(body);

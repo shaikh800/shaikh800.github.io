@@ -33,6 +33,9 @@
     .exam-subject-head i { color: var(--blue); }
     .exam-subject-count { color: var(--muted); font-size: 12px; font-weight: 700; }
     .exam-subject-chip { display: inline-flex; align-items: center; gap: 5px; margin-left: 7px; padding: 3px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 11px; font-weight: 800; vertical-align: 1px; }
+    .exam-class-head { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 800; }
+    .exam-class-group + .exam-class-group { margin-top: 14px; }
+    .note-on { color: var(--blue) !important; border-color: var(--blue) !important; }
     @media (max-width: 700px) { .exam-row { grid-template-columns: 1fr; } .exam-row .right { justify-content: flex-start; } }
     .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; background: var(--surface); }
     .radio-card.on { border-color: var(--ink); background: var(--surface-soft); }
@@ -192,6 +195,7 @@
             <button class="btn secondary" onclick="openQuestionBuilderWorkspace('exams')"><i class="fas fa-wand-magic-sparkles"></i> Question Builder</button>
             <button class="btn secondary hide" id="import-btn" onclick="importLegacy()"><i class="fas fa-file-import"></i> Import old exams</button>
             <select class="inp" id="ex-subject-filter" onchange="renderExams()" aria-label="Filter exams by subject" style="max-width:240px;"><option value="">All subjects</option></select>
+            <select class="inp" id="ex-class-filter" onchange="renderExams()" aria-label="Filter exams by class" style="max-width:200px;"><option value="">All classes</option></select>
           </div>
           <div id="ex-loader" class="pane-loader"><i class="fas fa-circle-notch fa-spin"></i> Loading…</div>
           <div id="ex-list"></div>
@@ -209,6 +213,7 @@
             <div class="field"><label>Duration (minutes) *</label><input class="inp" type="number" id="bd-dur" min="1" max="600" value="30"></div>
           </div>
           <div class="field"><label>Subject / exam group</label><input class="inp" id="bd-subject" placeholder="e.g. Bangla 1st Paper, Mathematics"><p class="sub" style="margin:6px 0 0;">Use the same subject name to keep related Model Tests together.</p></div>
+          <div class="field"><label>Class / batch</label><input class="inp" id="bd-class-group" placeholder="e.g. HSC 1st Year, Class 10, FEC 2026"><p class="sub" style="margin:6px 0 0;">Use this to organize the same subject for different classes or batches.</p></div>
           <div class="field">
             <label>Who can take this exam</label>
             <label class="radio-card on" id="rc-approved"><input type="radio" name="allow" value="approved" checked onchange="allowChanged()"><div><b>All my approved students</b><span>Anyone approved under you can take it with the exam code.</span></div></label>
@@ -308,6 +313,15 @@
       <div id="te-msg" class="alert al-error hide"></div>
       <button class="btn primary full" id="te-btn" onclick="submitTeacherProfileUpdate()" style="margin-top:12px;">Save Changes</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-q-note">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-hd"><h3><i class="fas fa-note-sticky" style="color:var(--blue);"></i> Private teacher note</h3><button class="modal-close" onclick="closeModal('modal-q-note')"><i class="fas fa-times"></i></button></div>
+    <p class="sub" style="margin:0 0 12px;line-height:1.55;">This note is only for the teacher. Students cannot see it during an exam or in their review.</p>
+    <textarea class="inp" id="q-note-text" rows="5" maxlength="1000" placeholder="Short reminder, source, teaching tip, or correction note…"></textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:14px;"><button class="btn secondary" onclick="closeModal('modal-q-note')">Cancel</button><button class="btn primary" onclick="saveQuestionNote()"><i class="fas fa-floppy-disk"></i> Save note</button></div>
   </div>
 </div>
 
@@ -560,28 +574,34 @@ function examSubject(e) {
   const match = title.match(/^(.+?)(?:\s*\([^)]*\))?\s+(?:model\s+test|test)\b/i);
   return match ? match[1].trim() : '';
 }
-function refreshSubjectFilter() {
-  const select = $('ex-subject-filter');
-  if (!select) return '';
-  const current = select.value;
+function refreshExamFilters() {
+  const subjectSelect = $('ex-subject-filter'), classSelect = $('ex-class-filter');
+  if (!subjectSelect || !classSelect) return { subject: '', classGroup: '' };
+  const currentSubject = subjectSelect.value, currentClass = classSelect.value;
   const subjects = [...new Set(exams.map(examSubject).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  select.innerHTML = '<option value="">All subjects</option>' + subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-  if (subjects.includes(current)) select.value = current;
-  return select.value;
+  subjectSelect.innerHTML = '<option value="">All subjects</option>' + subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if (subjects.includes(currentSubject)) subjectSelect.value = currentSubject;
+  const subject = subjectSelect.value;
+  const classes = [...new Set(exams.filter(e => !subject || examSubject(e) === subject).map(e => String(e.classGroup || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  classSelect.innerHTML = '<option value="">All classes</option>' + classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if (classes.includes(currentClass)) classSelect.value = currentClass;
+  return { subject: subject, classGroup: classSelect.value };
 }
 function renderExams() {
   const showT = isAdmin() && scope === 'all';
-  const selectedSubject = refreshSubjectFilter();
-  const visibleExams = selectedSubject ? exams.filter(e => examSubject(e) === selectedSubject) : exams;
+  const filters = refreshExamFilters();
+  const visibleExams = exams.filter(e => (!filters.subject || examSubject(e) === filters.subject) && (!filters.classGroup || String(e.classGroup || '').trim() === filters.classGroup));
   const groups = visibleExams.reduce((all, exam) => {
     const subject = examSubject(exam) || 'Uncategorized';
-    (all[subject] || (all[subject] = [])).push(exam);
+    const classGroup = String(exam.classGroup || '').trim() || 'All classes';
+    const subjectGroup = all[subject] || (all[subject] = {});
+    (subjectGroup[classGroup] || (subjectGroup[classGroup] = [])).push(exam);
     return all;
   }, {});
   const examCard = e => `
     <div class="exam-row">
       <div>
-        <h3>${esc(e.title)} ${e.live ? '<span class="chip live">LIVE</span>' : '<span class="chip off">Closed</span>'}${e.subject ? `<span class="exam-subject-chip"><i class="fas fa-book"></i>${esc(e.subject)}</span>` : ''}</h3>
+        <h3>${esc(e.title)} ${e.live ? '<span class="chip live">LIVE</span>' : '<span class="chip off">Closed</span>'}${e.subject ? `<span class="exam-subject-chip"><i class="fas fa-book"></i>${esc(e.subject)}</span>` : ''}${e.classGroup ? `<span class="exam-subject-chip"><i class="fas fa-users"></i>${esc(e.classGroup)}</span>` : ''}</h3>
         <div class="meta"><span><i class="far fa-clock"></i> ${e.durationMin} min</span><span><i class="fas fa-list-ol"></i> ${e.qCount} questions</span><span><i class="fas fa-users"></i> ${e.allowMode === 'selected' ? e.allowedIds.length + ' selected' : 'All my students'}</span><span><i class="fas fa-flag-checkered"></i> ${e.participants} submitted</span>${showT ? `<span><i class="fas fa-chalkboard-user"></i> ${esc(e.teacherName)}</span>` : ''}</div>
       </div>
       <div class="right">
@@ -597,7 +617,11 @@ function renderExams() {
     if (a === 'Uncategorized') return 1;
     if (b === 'Uncategorized') return -1;
     return a.localeCompare(b);
-  }).map(subject => `<section class="exam-subject-group"><h2 class="exam-subject-head"><i class="fas fa-folder-open"></i>${esc(subject)} <span class="exam-subject-count">${groups[subject].length} model test${groups[subject].length === 1 ? '' : 's'}</span></h2>${groups[subject].map(examCard).join('')}</section>`).join('');
+  }).map(subject => {
+    const classGroups = groups[subject];
+    const total = Object.values(classGroups).reduce((sum, list) => sum + list.length, 0);
+    return `<section class="exam-subject-group"><h2 class="exam-subject-head"><i class="fas fa-folder-open"></i>${esc(subject)} <span class="exam-subject-count">${total} model test${total === 1 ? '' : 's'}</span></h2>${Object.keys(classGroups).sort((a, b) => a === 'All classes' ? 1 : b === 'All classes' ? -1 : a.localeCompare(b)).map(classGroup => `<div class="exam-class-group"><h3 class="exam-class-head"><i class="fas fa-users"></i> ${esc(classGroup)}</h3>${classGroups[classGroup].map(examCard).join('')}</div>`).join('')}</section>`;
+  }).join('');
   $('ex-empty').classList.toggle('hide', !!visibleExams.length);
 }
 function copyText(t) { navigator.clipboard.writeText(t).then(() => acadToast('Copied: ' + t, 'ok')).catch(() => acadToast(t)); }
@@ -634,13 +658,14 @@ async function editExam(id) {
   if (guard(d)) return;
   if (d.status !== 'success') return acadToast(d.message || 'Failed', 'err');
   editingId = id;
-  openBuilder({ title: d.exam.title, subject: d.exam.subject, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
+  openBuilder({ title: d.exam.title, subject: d.exam.subject, classGroup: d.exam.classGroup, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
 }
 function openBuilder(draft) {
   draft = draft || {};
   $('bd-title').textContent = editingId ? 'Edit exam' : 'New exam';
   $('bd-name').value = draft.title || ''; $('bd-dur').value = draft.duration || 30;
   $('bd-subject').value = draft.subject || (!editingId && ME && ME.teacher ? (ME.teacher.subject || '') : '');
+  $('bd-class-group').value = draft.classGroup || '';
   qs = (draft.questions || []).map(normQ);
   if (!qs.length) qs = [blankQ()];
   const mode = draft.allowMode === 'selected' ? 'selected' : 'approved';
@@ -651,12 +676,12 @@ function openBuilder(draft) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function closeBuilder() { hide('builder-view'); show('exam-list-view'); editingId = null; }
-function blankQ() { return { q: '', opts: ['', '', '', ''], ans: 0, stim: '', exp: '', stmts: null }; }
+function blankQ() { return { q: '', opts: ['', '', '', ''], ans: 0, stim: '', exp: '', note: '', stmts: null }; }
 function letterToIdx(a) { if (typeof a === 'number') return a; const s = String(a || '').trim().toUpperCase(); return 'ABCD'.indexOf(s[0]) >= 0 && isNaN(+s) ? 'ABCD'.indexOf(s[0]) : (parseInt(s, 10) || 0); }
 function normQ(x) {
   const opts = (x.opts || x.options || ['', '', '', '']).map(String);
   while (opts.length < 4) opts.push('');
-  return { q: String(x.q || x.question || ''), opts: opts.slice(0, Math.max(opts.length, 2)), ans: letterToIdx(x.ans != null ? x.ans : x.answer), stim: x.stim || '', exp: x.exp || x.explanation || '', stmts: x.stmts || null };
+  return { q: String(x.q || x.question || ''), opts: opts.slice(0, Math.max(opts.length, 2)), ans: letterToIdx(x.ans != null ? x.ans : x.answer), stim: x.stim || '', exp: x.exp || x.explanation || '', note: x.note || x.teacherNote || '', stmts: x.stmts || null };
 }
 function buildPick(sel) {
   const ok = students.filter(s => s.status === 'approved' && String(s.teacherId) === String(ME.teacher.id));
@@ -688,6 +713,7 @@ function drawQs() {
       <div class="qh"><span>Question ${i + 1}</span><span class="sp"></span>
         <button class="mini" title="Move up" onclick="moveQ(${i},-1)"><i class="fas fa-arrow-up"></i></button>
         <button class="mini" title="Move down" onclick="moveQ(${i},1)"><i class="fas fa-arrow-down"></i></button>
+        <button class="mini ${q.note ? 'note-on' : ''}" title="Private teacher note${q.note ? ': saved' : ''}" onclick="openQuestionNote(${i})"><i class="fas fa-note-sticky"></i></button>
         <button class="mini" title="Duplicate" onclick="dupQ(${i})"><i class="far fa-clone"></i></button>
         <button class="mini" title="Delete" onclick="delQ(${i})"><i class="fas fa-trash"></i></button></div>
       <div class="field"><label>Question</label><textarea class="inp f-q" rows="2" placeholder="Type the question — use $x^2$ for math">${esc(q.q)}</textarea></div>
@@ -698,6 +724,9 @@ function drawQs() {
     </div>`).join('');
 }
 function addQ() { syncQs(); qs.push(blankQ()); drawQs(); const l = $('q-list').lastElementChild; if (l) l.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+let noteQuestionIndex = null;
+function openQuestionNote(index) { syncQs(); noteQuestionIndex = index; $('q-note-text').value = qs[index].note || ''; openModal('modal-q-note'); $('q-note-text').focus(); }
+function saveQuestionNote() { if (noteQuestionIndex == null || !qs[noteQuestionIndex]) return closeModal('modal-q-note'); qs[noteQuestionIndex].note = $('q-note-text').value.trim(); closeModal('modal-q-note'); noteQuestionIndex = null; drawQs(); }
 function delQ(i) { syncQs(); if (qs.length === 1) { qs = [blankQ()]; } else qs.splice(i, 1); drawQs(); }
 function dupQ(i) { syncQs(); qs.splice(i + 1, 0, JSON.parse(JSON.stringify(qs[i]))); drawQs(); }
 function moveQ(i, d) { syncQs(); const j = i + d; if (j < 0 || j >= qs.length) return; [qs[i], qs[j]] = [qs[j], qs[i]]; drawQs(); }
@@ -718,9 +747,9 @@ function collectExam(live) {
   syncQs();
   const allow = document.querySelector('input[name=allow]:checked').value;
   return {
-    id: editingId || undefined, title: $('bd-name').value.trim(), subject: $('bd-subject').value.trim(), durationMin: parseInt($('bd-dur').value, 10), live: !!live, allowMode: allow,
+    id: editingId || undefined, title: $('bd-name').value.trim(), subject: $('bd-subject').value.trim(), classGroup: $('bd-class-group').value.trim(), durationMin: parseInt($('bd-dur').value, 10), live: !!live, allowMode: allow,
     allowedIds: allow === 'selected' ? Array.from(document.querySelectorAll('#pick-list input:checked')).map(c => c.value) : [],
-    questions: qs.map(q => ({ q: q.q.trim(), opts: trimOpts(q.opts), ans: q.ans, stim: (q.stim || '').trim() || undefined, exp: (q.exp || '').trim() || undefined, stmts: q.stmts || undefined }))
+    questions: qs.map(q => ({ q: q.q.trim(), opts: trimOpts(q.opts), ans: q.ans, stim: (q.stim || '').trim() || undefined, exp: (q.exp || '').trim() || undefined, note: (q.note || '').trim() || undefined, stmts: q.stmts || undefined }))
   };
 }
 async function saveExam(live, force) {
