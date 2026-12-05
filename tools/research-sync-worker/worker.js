@@ -722,11 +722,13 @@ async function createSemester4Shortcut(env, parentId, sourceFile) {
 async function mirrorSemester4SourceShortcuts(env) {
   const sourceRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
   if (!sourceRoot || !env.DRIVE_ROOT_FOLDER_ID) return { enabled: false };
+  const allowedPath = String(env.SEMESTER_4_SOURCE_PATH || '').split('/').map(x => x.trim()).filter(Boolean);
+  const scope = allowedPath.join('/');
   const stateKey = 'semester4-shortcut-import-v1';
   let state;
   try { state = JSON.parse(await env.DRIVE_SYNC_STATE.get(stateKey) || 'null'); } catch (_) { state = null; }
   const semester4Id = await ensureSemesterRoot(env, 4);
-  const queue = state && state.sourceRoot === sourceRoot && Array.isArray(state.queue) && state.queue.length
+  const queue = state && state.sourceRoot === sourceRoot && state.scope === scope && Array.isArray(state.queue) && state.queue.length
     ? state.queue : [{ sourceId: sourceRoot, targetId: semester4Id, offset: 0 }];
   const current = queue[0];
   const children = await listDriveChildren(env, current.sourceId);
@@ -736,9 +738,14 @@ async function mirrorSemester4SourceShortcuts(env) {
   for (const source of children.slice(start, start + 2)) {
     try {
       if (source.mimeType === DRIVE_FOLDER_MIME) {
+        const segments = [...(current.segments || []), source.name];
+        const isAllowedPrefix = !allowedPath.length || segments.every((segment, index) => allowedPath[index] === segment);
+        if (!isAllowedPrefix) continue;
         const target = await ensureSemester4ImportedFolder(env, current.targetId, source);
-        queue.push({ sourceId: source.id, targetId: target.id, offset: 0 }); report.folders++;
+        queue.push({ sourceId: source.id, targetId: target.id, offset: 0, segments }); report.folders++;
       } else if (source.mimeType !== DRIVE_SHORTCUT_MIME) {
+        const currentPath = (current.segments || []).join('/');
+        if (allowedPath.length && currentPath !== scope) continue;
         const existing = await findSemester4ImportedChild(env, current.targetId, 'semester4SourceFileId', source.id);
         if (existing) report.existing++;
         else { await createSemester4Shortcut(env, current.targetId, source); report.shortcuts++; }
@@ -747,7 +754,7 @@ async function mirrorSemester4SourceShortcuts(env) {
   }
   current.offset = start + Math.min(2, Math.max(0, children.length - start));
   if (current.offset >= children.length) queue.shift();
-  await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify({ sourceRoot, queue, updated: new Date().toISOString() }));
+  await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify({ sourceRoot, scope, queue, updated: new Date().toISOString() }));
   if (report.errors.length) console.warn('Semester 4 shortcut mirror incomplete:', JSON.stringify(report.errors));
   return report;
 }
@@ -759,6 +766,7 @@ async function syncDriveMirror(env) {
   try { await mirrorSemester4SourceShortcuts(env); }
   catch (error) { console.warn('Semester 4 shortcut mirror failed:', (error && error.message) || error); }
   const found = [];
+  const semester4SourcePath = String(env.SEMESTER_4_SOURCE_PATH || '').split('/').map(x => x.trim()).filter(Boolean).join('/');
   async function walk(parent, semester, segments) {
     for (const f of await listDriveChildren(env, parent)) {
       if (f.mimeType === DRIVE_FOLDER_MIME) {
@@ -766,7 +774,8 @@ async function syncDriveMirror(env) {
         await walk(f.id, match ? match[1] : semester, match ? [] : (semester ? [...segments, f.name] : segments));
       } else {
         const targetMime = f.mimeType === DRIVE_SHORTCUT_MIME ? String(f.shortcutDetails && f.shortcutDetails.targetMimeType || '') : f.mimeType;
-        if (semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
+        const isOutOfScopeSemester4Shortcut = semester === '4' && semester4SourcePath && f.appProperties && f.appProperties.semester4SourceRoot && !((segments.join('/') === semester4SourcePath) || segments.join('/').startsWith(`${semester4SourcePath}/`));
+        if (!isOutOfScopeSemester4Shortcut && semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
           found.push({ file: f, contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id, contentMime: targetMime, semester, folder: `Semester ${semester}/${segments.length ? segments.join('/') : 'General'}`, folderId: parent });
         }
       }
