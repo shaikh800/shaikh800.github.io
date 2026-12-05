@@ -72,6 +72,7 @@ function doPost(e) {
       case 'teacherExams':         result = teacherExams(body);         break;
       case 'teacherExamGet':       result = teacherExamGet(body);       break;
       case 'teacherExamSave':      result = teacherExamSave(body);      break;
+      case 'teacherExamClassSet':  result = teacherExamClassSet(body);  break;
       case 'teacherExamLive':      result = teacherExamLive(body);      break;
       case 'teacherExamDelete':    result = teacherExamDelete(body);    break;
       case 'teacherDeleteResult':  result = teacherDeleteResult(body);  break;
@@ -1222,6 +1223,23 @@ function teacherExamSave(body) {
     sh.appendRow([id, owner, title, code, dur, x.live ? 'TRUE' : 'FALSE', mode, JSON.stringify(allowed), cq.questions.length, now, now, '{}', subject, classGroup]);
     saveQuestions_(id, cq.questions);
     return { status: 'success', exam: examMetaOut_(getExam_(id)) };
+  });
+}
+// Update only the organisational class/batch label, without opening the full
+// exam editor or touching questions, answers, results, or availability.
+function teacherExamClassSet(body) {
+  const a = needTeacher_(body);
+  if (!a) return UNAUTH_;
+  const o = ownExam_(a, body.examId);
+  if (o.err) return o.err;
+  const classGroup = String(body.classGroup || '').trim().slice(0, 120);
+  return withLock_(function () {
+    const fresh = ownExam_(a, body.examId);
+    if (fresh.err) return fresh.err;
+    const sh = examsSheet_();
+    sh.getRange(fresh.exam.row, 14).setValue(classGroup);
+    sh.getRange(fresh.exam.row, 11).setValue(Date.now());
+    return { status: 'success', exam: examMetaOut_(getExam_(fresh.exam.id)) };
   });
 }
 function specialStudent_(teacher, studentId) {

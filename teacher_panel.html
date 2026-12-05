@@ -35,6 +35,8 @@
     .exam-subject-chip { display: inline-flex; align-items: center; gap: 5px; margin-left: 7px; padding: 3px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--muted); font-size: 11px; font-weight: 800; vertical-align: 1px; }
     .exam-class-head { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 12px; font-weight: 800; }
     .exam-class-group + .exam-class-group { margin-top: 14px; }
+    .quick-class { display: inline-flex; align-items: center; gap: 5px; }
+    .quick-class .inp { width: 142px; min-height: 34px; padding: 6px 9px; font-size: 12px; }
     .note-on { color: var(--blue) !important; border-color: var(--blue) !important; }
     @media (max-width: 700px) { .exam-row { grid-template-columns: 1fr; } .exam-row .right { justify-content: flex-start; } }
     .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; background: var(--surface); }
@@ -606,6 +608,7 @@ function renderExams() {
       </div>
       <div class="right">
         <span class="big-code" title="Exam code">${esc(e.code)}<button onclick="copyText('${esc(e.code)}')" title="Copy code"><i class="far fa-copy"></i></button></span>
+        <span class="quick-class"><input class="inp" data-exam-id="${esc(e.id)}" list="exam-class-options" value="${esc(e.classGroup || '')}" placeholder="Class / batch" aria-label="Class or batch for ${esc(e.title)}"><button class="btn secondary sm" onclick="quickSetClass('${esc(e.id)}',this.previousElementSibling)" title="Save class / batch"><i class="fas fa-check"></i></button></span>
         <label class="switch" title="Live / Closed"><input type="checkbox" ${e.live ? 'checked' : ''} onchange="toggleLive('${esc(e.id)}',this.checked)"><span class="sl"></span></label>
         <button class="btn secondary sm" onclick="copyLink('${esc(e.code)}')"><i class="fas fa-link"></i> Link</button>
         <button class="btn secondary sm" onclick="openResults('${esc(e.id)}')"><i class="fas fa-ranking-star"></i> Results</button>
@@ -613,7 +616,8 @@ function renderExams() {
         <button class="btn danger sm" onclick="deleteExam('${esc(e.id)}')"><i class="fas fa-trash"></i></button>
       </div>
     </div>`;
-  $('ex-list').innerHTML = Object.keys(groups).sort((a, b) => {
+  const classOptions = [...new Set(exams.map(e => String(e.classGroup || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  $('ex-list').innerHTML = '<datalist id="exam-class-options">' + classOptions.map(c => `<option value="${esc(c)}"></option>`).join('') + '</datalist>' + Object.keys(groups).sort((a, b) => {
     if (a === 'Uncategorized') return 1;
     if (b === 'Uncategorized') return -1;
     return a.localeCompare(b);
@@ -626,6 +630,18 @@ function renderExams() {
 }
 function copyText(t) { navigator.clipboard.writeText(t).then(() => acadToast('Copied: ' + t, 'ok')).catch(() => acadToast(t)); }
 function copyLink(code) { copyText(location.origin + location.pathname.replace(/[^/]*$/, '') + 'exam.html?code=' + code); }
+async function quickSetClass(id, input) {
+  const classGroup = input.value.trim();
+  input.disabled = true;
+  const d = await teacherCall('teacherExamClassSet', { examId: id, classGroup });
+  input.disabled = false;
+  if (guard(d)) return;
+  if (d.status !== 'success') return acadToast(d.message || 'Could not save the class', 'err');
+  const exam = exams.find(e => e.id === id);
+  if (exam) exam.classGroup = d.exam.classGroup || '';
+  acadToast(classGroup ? 'Class / batch saved' : 'Class / batch cleared', 'ok');
+  renderExams();
+}
 async function toggleLive(id, on) {
   const d = await teacherCall('teacherExamLive', { examId: id, live: on });
   if (guard(d)) return;
@@ -658,6 +674,10 @@ async function editExam(id) {
   if (guard(d)) return;
   if (d.status !== 'success') return acadToast(d.message || 'Failed', 'err');
   editingId = id;
+  const route = new URL(location.href);
+  route.searchParams.set('editExam', id);
+  route.hash = 'exams';
+  history.pushState({ panel: 'exam-edit', examId: id }, '', route.pathname + route.search + route.hash);
   openBuilder({ title: d.exam.title, subject: d.exam.subject, classGroup: d.exam.classGroup, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
 }
 function openBuilder(draft) {
@@ -675,7 +695,10 @@ function openBuilder(draft) {
   hide('exam-list-view'); show('builder-view');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function closeBuilder() { hide('builder-view'); show('exam-list-view'); editingId = null; }
+function closeBuilder(fromHistory) {
+  hide('builder-view'); show('exam-list-view'); editingId = null;
+  if (!fromHistory && new URL(location.href).searchParams.has('editExam')) history.back();
+}
 function blankQ() { return { q: '', opts: ['', '', '', ''], ans: 0, stim: '', exp: '', note: '', stmts: null }; }
 function letterToIdx(a) { if (typeof a === 'number') return a; const s = String(a || '').trim().toUpperCase(); return 'ABCD'.indexOf(s[0]) >= 0 && isNaN(+s) ? 'ABCD'.indexOf(s[0]) : (parseInt(s, 10) || 0); }
 function normQ(x) {
@@ -898,6 +921,13 @@ window.addEventListener('message', function(ev) {
       switchTab('exams');
     }
   } catch (_) {}
+});
+
+// Editing has its own history entry. Both the in-page Back button and the
+// browser Back button therefore return to the Exams list, never to a previous
+// Question Builder page.
+window.addEventListener('popstate', function() {
+  if (!new URL(location.href).searchParams.has('editExam') && !$('builder-view').classList.contains('hide')) closeBuilder(true);
 });
 
 /* ═════════ start ═════════ */
