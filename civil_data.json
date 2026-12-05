@@ -148,6 +148,32 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1WDnuIQhzLGut3fdUVUUHowYVEfL61SfR",
+        "desc": "",
+        "hidden": false,
+        "title": "13 Doubly Reinforced Beam 04",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1I_cIVoLf_cbkV-ktlqAdrZKc8pLNWDp9/preview?usp=sharing",
+        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
+        "driveFileId": "1WDnuIQhzLGut3fdUVUUHowYVEfL61SfR",
+        "driveSourceFileId": "1I_cIVoLf_cbkV-ktlqAdrZKc8pLNWDp9",
+        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1KtA20t9ocA60uKAyxo5PzN3cmRPR3MDP",
+        "desc": "",
+        "hidden": false,
+        "title": "14 T-Beam 01",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1zUGlkigwOGfJa0e1H59J8pdSFdnq55wD/preview?usp=sharing",
+        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
+        "driveFileId": "1KtA20t9ocA60uKAyxo5PzN3cmRPR3MDP",
+        "driveSourceFileId": "1zUGlkigwOGfJa0e1H59J8pdSFdnq55wD",
+        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
         "desc": "",
         "hidden": false,
@@ -2268,5 +2294,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:32:07.863Z"
+  "updated": "2026-12-05T20:33:09.975Z"
 }
