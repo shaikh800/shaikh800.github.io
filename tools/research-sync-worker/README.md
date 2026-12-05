@@ -80,20 +80,11 @@ site on the next check.
 
 ### Semester 4 public-source mirror
 
-The Worker also imports the configured public source folder into the owner's
-`Semester Resources/Semester 4` folder. It runs with the normal scheduled
-Drive sync. The import is one-way and non-destructive:
-
-- new folders and files from the source are copied into **Semester 4 only**;
-- source deletions never delete the owner's copy;
-- source files never overwrite later edits in the owner's Drive;
-- files added or edited in the owner's own `Semester 4` folder are reflected
-  on the site through the normal Drive mirror.
-
-Set `SEMESTER_4_SOURCE_FOLDER_ID` in `wrangler.toml` to the ID after
-`/folders/` in the source URL. The service account needs Viewer access to the
-source folder (a public "Anyone with the link" folder normally already provides
-this) and Editor access to the owner's Semester Resources root.
+Do not copy an external shared folder with this Worker service account: Google
+service accounts cannot use a normal My Drive storage quota for `files.copy`.
+Use the owner-account Apps Script in `tools/semester4_drive_sync.gs` instead.
+It copies the configured source into `Semester Resources/Semester 4`, where
+this Worker continues to mirror PDFs and images to the Civil page.
 
 ## Private Research Files in the site
 
