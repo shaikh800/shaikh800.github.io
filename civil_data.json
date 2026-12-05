@@ -83,6 +83,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1DWMrYBVKxzK0U4ybU5i-48EvUtFuf_Nq",
+        "desc": "",
+        "hidden": false,
+        "title": "numerical qn analysis doubts",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1DWMrYBVKxzK0U4ybU5i-48EvUtFuf_Nq",
+        "driveSourceFileId": "1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
         "desc": "",
         "hidden": false,
@@ -2203,5 +2216,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:27:09.061Z"
+  "updated": "2026-12-05T20:28:05.000Z"
 }
