@@ -16,7 +16,8 @@
         "hidden": false,
         "driveFileId": "1Mfh0iuY953eg6G4Zxuj5LWIURfSpHPNB",
         "driveFolderId": "1ojxSy5jvyTWw1y71YcjbYEMWRDaI_e0E",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1Mfh0iuY953eg6G4Zxuj5LWIURfSpHPNB"
       },
       {
         "id": "mp90atblbabv",
@@ -29,94 +30,192 @@
         "hidden": false,
         "driveFileId": "1mBBgOcJ3kAQI6Wb-Wxm7CnkBlfLRFjFz",
         "driveFolderId": "15zgLf90oV3ZHOfyPzQG3tEu1fo6SML7B",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1mBBgOcJ3kAQI6Wb-Wxm7CnkBlfLRFjFz"
       }
     ],
     "6": [
       {
-        "id": "drv_1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
+        "id": "drv_1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
         "desc": "",
         "hidden": false,
-        "title": "EE -Lab-6",
+        "title": "BNBC 2020 ( Uploaded by ComplianceBangladesh.Com )",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv/preview?usp=sharing",
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
-        "driveFileId": "1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW/preview?usp=sharing",
+        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
+        "driveFileId": "1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
+        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
+        "driveManaged": true,
+        "driveSourceFileId": "1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW"
       },
       {
-        "id": "drv_1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
+        "id": "drv_19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
         "desc": "",
         "hidden": false,
-        "title": "EE- Lab-1",
+        "title": "Hibbler(8th Edition)",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7/preview?usp=sharing",
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
-        "driveFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF/preview?usp=sharing",
+        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
+        "driveFileId": "19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
+        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
+        "driveManaged": true,
+        "driveSourceFileId": "19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF"
       },
       {
-        "id": "drv_1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
+        "id": "drv_1pfomG6G_juLMS27D05HzHFX577DuOKr2",
         "desc": "",
         "hidden": false,
-        "title": "EE- Lab-1 - Copy",
+        "title": "13. CE3213_Week-10_Column",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3/preview?usp=sharing",
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
-        "driveFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1pfomG6G_juLMS27D05HzHFX577DuOKr2/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2"
       },
       {
-        "id": "drv_1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
+        "id": "drv_1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
         "desc": "",
         "hidden": false,
-        "title": "EE-3 (Turbidity)",
+        "title": "5. CE3213_Week-5_Column",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI/preview?usp=sharing",
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
-        "driveFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-"
       },
       {
-        "id": "drv_1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
+        "id": "drv_1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
         "desc": "",
         "hidden": false,
-        "title": "EE-3 (Turbidity) - Copy",
+        "title": "6. CE3213_Week-6_Column",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO/preview?usp=sharing",
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
-        "driveFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu"
       },
       {
-        "id": "mww63lqbhbvk",
-        "title": "EE -Lab-4+5",
+        "id": "drv_1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
         "desc": "",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd/preview?usp=sharing",
-        "thumb": null,
-        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "hidden": false,
-        "driveFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd",
-        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "title": "7. CE3213_Week-7_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2"
       },
       {
-        "id": "drv_1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
+        "id": "drv_1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
         "desc": "",
         "hidden": false,
-        "title": "Foundation Engineering-1",
+        "title": "8. CE3213_Week-8_Column",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw/preview?usp=sharing",
-        "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
-        "driveFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
-        "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US"
+      },
+      {
+        "id": "drv_1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
+        "desc": "",
+        "hidden": false,
+        "title": "9. CE3213_Week-9_Column",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB"
+      },
+      {
+        "id": "drv_1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC by Jaber part I",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
+        "driveFileId": "1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
+        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
+        "driveManaged": true,
+        "driveSourceFileId": "1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR"
+      },
+      {
+        "id": "drv_19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC by Jaber part II",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
+        "driveFileId": "19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
+        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
+        "driveManaged": true,
+        "driveSourceFileId": "19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb"
+      },
+      {
+        "id": "drv_1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC by Nilson (15th)",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
+        "driveFileId": "1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
+        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
+        "driveManaged": true,
+        "driveSourceFileId": "1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t"
+      },
+      {
+        "id": "drv_1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC Nilson 8th, Column, Footing",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
+        "driveFileId": "1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
+        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
+        "driveManaged": true,
+        "driveSourceFileId": "1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL"
+      },
+      {
+        "id": "drv_1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
+        "desc": "",
+        "hidden": false,
+        "title": "Rcc ques",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T"
+      },
+      {
+        "id": "drv_1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC Question",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true,
+        "driveSourceFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs"
       },
       {
         "id": "mww5x5j0mmr4",
@@ -129,7 +228,21 @@
         "hidden": false,
         "driveFileId": "11lwfiHORNWWQWl9H6eUWHz1rr9LJnW3M",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "11lwfiHORNWWQWl9H6eUWHz1rr9LJnW3M"
+      },
+      {
+        "id": "drv_1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
+        "desc": "",
+        "hidden": false,
+        "title": "Foundation Engineering-1",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw/preview?usp=sharing",
+        "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
+        "driveFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
+        "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
+        "driveManaged": true,
+        "driveSourceFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw"
       },
       {
         "id": "mww5x1my6qyv",
@@ -142,199 +255,8 @@
         "hidden": false,
         "driveFileId": "1nrZKJykndkh2IuFYbDLUuQIuLOysu83v",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
-        "desc": "",
-        "hidden": false,
-        "title": "9. CE3213_Week-9_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
-        "desc": "",
-        "hidden": false,
-        "title": "8. CE3213_Week-8_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
-        "desc": "",
-        "hidden": false,
-        "title": "7. CE3213_Week-7_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
-        "desc": "",
-        "hidden": false,
-        "title": "6. CE3213_Week-6_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
-        "desc": "",
-        "hidden": false,
-        "title": "5. CE3213_Week-5_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1pfomG6G_juLMS27D05HzHFX577DuOKr2",
-        "desc": "",
-        "hidden": false,
-        "title": "13. CE3213_Week-10_Column",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1pfomG6G_juLMS27D05HzHFX577DuOKr2/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
-        "desc": "",
-        "hidden": false,
-        "title": "Rcc ques",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC Question",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
-        "driveFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
-        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC by Jaber part II",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
-        "driveFileId": "19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
-        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC by Nilson (15th)",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
-        "driveFileId": "1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
-        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC Nilson 8th, Column, Footing",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
-        "driveFileId": "1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
-        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
-        "desc": "",
-        "hidden": false,
-        "title": "RCC by Jaber part I",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR/preview?usp=sharing",
-        "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
-        "driveFileId": "1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
-        "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
-        "desc": "",
-        "hidden": false,
-        "title": "Bitumen_Penetration_Test_Report_Standard",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI/preview?usp=sharing",
-        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
-        "driveFileId": "1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
-        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
-        "desc": "",
-        "hidden": false,
-        "title": "Bitumen_Ductility_Test_Report_English",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK/preview?usp=sharing",
-        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
-        "driveFileId": "1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
-        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
-        "desc": "",
-        "hidden": false,
-        "title": "CamScanner 11-10-2026 01.21",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y/preview?usp=sharing",
-        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
-        "driveFileId": "1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
-        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
-        "desc": "",
-        "hidden": false,
-        "title": "Bitumen_Softening_Point_Test_Report_English",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV/preview?usp=sharing",
-        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
-        "driveFileId": "1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
-        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1nrZKJykndkh2IuFYbDLUuQIuLOysu83v"
       },
       {
         "id": "drv_1xgqjBa7S4xWNLeIdAa_RxtX8RXOVcrvT",
@@ -346,7 +268,8 @@
         "folder": "Semester 6/CE 605 Transportation Engineering- I Transport & Traffic Design",
         "driveFileId": "1xgqjBa7S4xWNLeIdAa_RxtX8RXOVcrvT",
         "driveFolderId": "1mgcXz5mQF6-_Fhi397is2NzVSEiMQuAV",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1xgqjBa7S4xWNLeIdAa_RxtX8RXOVcrvT"
       },
       {
         "id": "drv_1bS_KNRBsGT9ylHbQf94ntIAr2mx9xwl6",
@@ -358,31 +281,60 @@
         "folder": "Semester 6/CE 605 Transportation Engineering- I Transport & Traffic Design",
         "driveFileId": "1bS_KNRBsGT9ylHbQf94ntIAr2mx9xwl6",
         "driveFolderId": "1mgcXz5mQF6-_Fhi397is2NzVSEiMQuAV",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1bS_KNRBsGT9ylHbQf94ntIAr2mx9xwl6"
       },
       {
-        "id": "drv_1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
+        "id": "drv_1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
         "desc": "",
         "hidden": false,
-        "title": "Scanned Document 8",
+        "title": "Bitumen_Ductility_Test_Report_English",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz/preview?usp=sharing",
-        "folder": "Semester 6/CE 607 Hydrology",
-        "driveFileId": "1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
-        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK/preview?usp=sharing",
+        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
+        "driveFileId": "1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
+        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
+        "driveManaged": true,
+        "driveSourceFileId": "1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK"
       },
       {
-        "id": "drv_1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
+        "id": "drv_1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
         "desc": "",
         "hidden": false,
-        "title": "Scanned Document 9",
+        "title": "Bitumen_Penetration_Test_Report_Standard",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J/preview?usp=sharing",
-        "folder": "Semester 6/CE 607 Hydrology",
-        "driveFileId": "1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
-        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI/preview?usp=sharing",
+        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
+        "driveFileId": "1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
+        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
+        "driveManaged": true,
+        "driveSourceFileId": "1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI"
+      },
+      {
+        "id": "drv_1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
+        "desc": "",
+        "hidden": false,
+        "title": "Bitumen_Softening_Point_Test_Report_English",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV/preview?usp=sharing",
+        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
+        "driveFileId": "1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
+        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
+        "driveManaged": true,
+        "driveSourceFileId": "1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV"
+      },
+      {
+        "id": "drv_1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
+        "desc": "",
+        "hidden": false,
+        "title": "CamScanner 11-10-2026 01.21",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y/preview?usp=sharing",
+        "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
+        "driveFileId": "1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
+        "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
+        "driveManaged": true,
+        "driveSourceFileId": "1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y"
       },
       {
         "id": "drv_1pbZTVqUstNH8uQzxX-fHNnWksAzBm0Fd",
@@ -394,43 +346,113 @@
         "folder": "Semester 6/CE 607 Hydrology",
         "driveFileId": "1pbZTVqUstNH8uQzxX-fHNnWksAzBm0Fd",
         "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1pbZTVqUstNH8uQzxX-fHNnWksAzBm0Fd"
       },
       {
-        "id": "drv_19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
+        "id": "drv_1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
         "desc": "",
         "hidden": false,
-        "title": "Hibbler(8th Edition)",
+        "title": "Scanned Document 8",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF/preview?usp=sharing",
-        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
-        "driveFileId": "19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
-        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz/preview?usp=sharing",
+        "folder": "Semester 6/CE 607 Hydrology",
+        "driveFileId": "1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
+        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
+        "driveManaged": true,
+        "driveSourceFileId": "1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz"
       },
       {
-        "id": "drv_1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
+        "id": "drv_1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
         "desc": "",
         "hidden": false,
-        "title": "BNBC 2020 ( Uploaded by ComplianceBangladesh.Com )",
+        "title": "Scanned Document 9",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW/preview?usp=sharing",
-        "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
-        "driveFileId": "1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
-        "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J/preview?usp=sharing",
+        "folder": "Semester 6/CE 607 Hydrology",
+        "driveFileId": "1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
+        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
+        "driveManaged": true,
+        "driveSourceFileId": "1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J"
       },
       {
-        "id": "drv_1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
+        "id": "mww63lqbhbvk",
+        "title": "EE -Lab-4+5",
+        "desc": "",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd/preview?usp=sharing",
+        "thumb": null,
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "hidden": false,
+        "driveFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd"
+      },
+      {
+        "id": "drv_1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
         "desc": "",
         "hidden": false,
-        "title": "RCC 2 Previous Question 24-20",
+        "title": "EE -Lab-6",
         "type": "pdf",
-        "src": "https://drive.google.com/file/d/1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-/preview?usp=sharing",
-        "folder": "Semester 6/Questions",
-        "driveFileId": "1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
-        "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "src": "https://drive.google.com/file/d/1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv"
+      },
+      {
+        "id": "drv_1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
+        "desc": "",
+        "hidden": false,
+        "title": "EE- Lab-1 - Copy",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3"
+      },
+      {
+        "id": "drv_1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
+        "desc": "",
+        "hidden": false,
+        "title": "EE- Lab-1",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7"
+      },
+      {
+        "id": "drv_1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
+        "desc": "",
+        "hidden": false,
+        "title": "EE-3 (Turbidity) - Copy",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO"
+      },
+      {
+        "id": "drv_1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
+        "desc": "",
+        "hidden": false,
+        "title": "EE-3 (Turbidity)",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true,
+        "driveSourceFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI"
       },
       {
         "id": "mvmg7ubffvpn",
@@ -443,20 +465,8 @@
         "hidden": false,
         "driveFileId": "1wZWlWzI0bN4zdq1iotEEInzd8cScYHFs",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
-      },
-      {
-        "id": "mvmg8qi5gksy",
-        "title": "Rcc que_261008_224151",
-        "desc": "",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1/preview?usp=sharing",
-        "thumb": null,
-        "folder": "Semester 6/Questions",
-        "hidden": false,
-        "driveFileId": "1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1",
-        "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1wZWlWzI0bN4zdq1iotEEInzd8cScYHFs"
       },
       {
         "id": "mvmg96579d2g",
@@ -469,7 +479,35 @@
         "hidden": false,
         "driveFileId": "1PLb5seBdbRpz_I6uTDDcjSZWy34Nmtq3",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1PLb5seBdbRpz_I6uTDDcjSZWy34Nmtq3"
+      },
+      {
+        "id": "drv_1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
+        "desc": "",
+        "hidden": false,
+        "title": "RCC 2 Previous Question 24-20",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-/preview?usp=sharing",
+        "folder": "Semester 6/Questions",
+        "driveFileId": "1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
+        "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
+        "driveManaged": true,
+        "driveSourceFileId": "1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-"
+      },
+      {
+        "id": "mvmg8qi5gksy",
+        "title": "Rcc que_261008_224151",
+        "desc": "",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1/preview?usp=sharing",
+        "thumb": null,
+        "folder": "Semester 6/Questions",
+        "hidden": false,
+        "driveFileId": "1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1",
+        "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
+        "driveManaged": true,
+        "driveSourceFileId": "1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1"
       },
       {
         "id": "mvmg8d57rr24",
@@ -482,7 +520,8 @@
         "hidden": false,
         "driveFileId": "1HxUzqkyyAWNSDhEmBj3WqBdykqSgjsZy",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1HxUzqkyyAWNSDhEmBj3WqBdykqSgjsZy"
       },
       {
         "id": "mvmg73dob7yu",
@@ -495,7 +534,8 @@
         "hidden": false,
         "driveFileId": "1sSH3MZgXWeLB7Y_LqBQoKtd3lXVOHdmI",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1sSH3MZgXWeLB7Y_LqBQoKtd3lXVOHdmI"
       },
       {
         "id": "drv_1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C",
@@ -507,7 +547,8 @@
         "folder": "Semester 6/General",
         "driveFileId": "1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C",
         "driveFolderId": "1TZzWMzVUfIiTga6xbxknRfBYvbBETBGm",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveSourceFileId": "1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C"
       }
     ],
     "7": [],
@@ -2070,5 +2111,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T19:43:05.365Z"
+  "updated": "2026-12-05T20:17:07.248Z"
 }
