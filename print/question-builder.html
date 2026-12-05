@@ -1737,7 +1737,12 @@
       const isStandalone = query.get("standalone") === "1";
       const isHiddenMode = query.get("hidden") === "1";
       const isTeacherWorkspace = query.get("from") === "teacher-panel";
-      const TEACHER_PANEL_RETURN_URL = "../teacher_panel.html#qbuilder";
+      const requestedTeacherReturn = query.get("returnTo") || "teacher_panel.html#qbuilder";
+      // The Builder only accepts a relative Teacher Panel route. This keeps
+      // the return point exact without allowing an arbitrary redirect.
+      const TEACHER_PANEL_RETURN_URL = /^teacher_panel\.html(?:#[a-z-]+)?$/i.test(requestedTeacherReturn)
+        ? "../" + requestedTeacherReturn
+        : "../teacher_panel.html#qbuilder";
       const TRUSTED_MESSAGE_ORIGIN = window.location.origin;
       let saveFailureNotified = false;
 

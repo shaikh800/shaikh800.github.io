@@ -665,7 +665,7 @@ const MISTAKES_SHEET = 'Mistake History';
 
 const TEACHER_HEADER = ['ID', 'Name', 'Mobile', 'PassHash', 'Subject', 'Institution', 'Status', 'Time', 'ResetRequest'];
 const LINK_HEADER    = ['StudentID', 'TeacherID', 'Status', 'Time'];
-const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', 'Live', 'AllowMode', 'AllowedIds', 'QCount', 'Created', 'Updated', 'Meta'];
+const EXAM_HEADER    = ['ExamID', 'TeacherID', 'Title', 'Code', 'DurationMin', 'Live', 'AllowMode', 'AllowedIds', 'QCount', 'Created', 'Updated', 'Meta', 'Subject'];
 const EXAMQ_HEADER   = ['ExamID', 'Chunk', 'Json'];
 const ATTEMPT_HEADER = ['ExamID', 'StudentID', 'StartedAt', 'Status', 'AnswersJson', 'SavedAt', 'LayoutJson'];
 const RETAKE_HEADER  = ['ExamID', 'StudentID', 'GrantedAt', 'TeacherID'];
@@ -695,7 +695,13 @@ function rows_(sh) {
   return sh.getRange(2, 1, last - 1, sh.getLastColumn()).getValues();
 }
 function teachersSheet_() { return v4Sheet_(TEACHERS_SHEET, TEACHER_HEADER).sh; }
-function examsSheet_()    { return v4Sheet_(EXAMS_SHEET, EXAM_HEADER).sh; }
+function examsSheet_() {
+  const sh = v4Sheet_(EXAMS_SHEET, EXAM_HEADER).sh;
+  // Subject was added after the first v4 deployment. Add its header without
+  // shifting any existing exam columns or breaking old exam rows.
+  if (!sh.getRange(1, 13).getValue()) sh.getRange(1, 13).setValue('Subject').setBackground('#0f172a').setFontColor('#ffffff').setFontWeight('bold');
+  return sh;
+}
 function examQSheet_()    { return v4Sheet_(EXAMQ_SHEET, EXAMQ_HEADER).sh; }
 function attemptsSheet_() {
   const sh = v4Sheet_(ATTEMPTS_SHEET, ATTEMPT_HEADER).sh;
@@ -1066,7 +1072,7 @@ function examFromRow_(r, row) {
   return {
     row: row, id: String(r[0]), teacherId: String(r[1] || 'admin'), title: String(r[2]), code: String(r[3]).toUpperCase(),
     durationMin: Number(r[4]) || 30, live: String(r[5]).toUpperCase() === 'TRUE', allowMode: String(r[6] || 'approved'),
-    allowedIds: allowed.map(String), qCount: Number(r[8]) || 0, created: Number(r[9]) || 0, updated: Number(r[10]) || 0, meta: meta
+    allowedIds: allowed.map(String), qCount: Number(r[8]) || 0, created: Number(r[9]) || 0, updated: Number(r[10]) || 0, meta: meta, subject: String(r[12] || '')
   };
 }
 function allExams_() {
@@ -1138,7 +1144,7 @@ function cleanQuestions_(list) {
   return { questions: out };
 }
 function examMetaOut_(e, extra) {
-  return Object.assign({ id: e.id, title: e.title, code: e.code, durationMin: e.durationMin, live: e.live, allowMode: e.allowMode,
+  return Object.assign({ id: e.id, title: e.title, subject: e.subject || '', code: e.code, durationMin: e.durationMin, live: e.live, allowMode: e.allowMode,
     allowedIds: e.allowedIds, qCount: e.qCount, teacherId: e.teacherId, teacherName: teacherName_(e.teacherId), created: e.created, updated: e.updated }, extra || {});
 }
 
@@ -1172,6 +1178,7 @@ function teacherExamSave(body) {
   if (!a) return UNAUTH_;
   const x = body.exam || {};
   const title = String(x.title || '').trim();
+  const subject = String(x.subject || '').trim();
   const dur = parseInt(x.durationMin, 10);
   if (!title) return { status: 'error', message: 'পরীক্ষার নাম দিন' };
   if (!(dur >= 1 && dur <= 600)) return { status: 'error', message: 'সময় ১–৬০০ মিনিটের মধ্যে দিন' };
@@ -1199,6 +1206,7 @@ function teacherExamSave(body) {
       sh.getRange(e.row, 7, 1, 2).setValues([[mode, JSON.stringify(allowed)]]);
       sh.getRange(e.row, 9).setValue(cq.questions.length);
       sh.getRange(e.row, 11).setValue(now);
+      sh.getRange(e.row, 13).setValue(subject);
       saveQuestions_(e.id, cq.questions);
       const regrade = resultsExist && scoringChanged ? recalculateExamResults_(e.id, cq.questions) : { recalculated: 0, unavailable: 0 };
       return { status: 'success', exam: examMetaOut_(getExam_(e.id)), recalculatedCount: regrade.recalculated, unrecalculatedCount: regrade.unavailable };
@@ -1207,7 +1215,7 @@ function teacherExamSave(body) {
     const id = newExamId_();
     const code = newCode_(codes);
     const owner = (a.role === 'admin' && body.teacherId) ? String(body.teacherId) : a.id;
-    sh.appendRow([id, owner, title, code, dur, x.live ? 'TRUE' : 'FALSE', mode, JSON.stringify(allowed), cq.questions.length, now, now, '{}']);
+    sh.appendRow([id, owner, title, code, dur, x.live ? 'TRUE' : 'FALSE', mode, JSON.stringify(allowed), cq.questions.length, now, now, '{}', subject]);
     saveQuestions_(id, cq.questions);
     return { status: 'success', exam: examMetaOut_(getExam_(id)) };
   });
@@ -1332,7 +1340,7 @@ function teacherSpecialCreate(body) {
     const code = newCode_(allExams_().map(function (e) { return e.code; }));
     const title = String(body.title || '').trim() || ('Special Model Test — ' + student.name);
     const meta = { kind: 'special-model', studentId: String(student.id), sourceExamIds: sourceIds, generatedAt: now, focusedCount: focused.length, revisionCount: remainder };
-    examsSheet_().appendRow([id, a.id, title, code, duration, body.live ? 'TRUE' : 'FALSE', 'selected', JSON.stringify([String(student.id)]), clean.questions.length, now, now, JSON.stringify(meta)]);
+    examsSheet_().appendRow([id, a.id, title, code, duration, body.live ? 'TRUE' : 'FALSE', 'selected', JSON.stringify([String(student.id)]), clean.questions.length, now, now, JSON.stringify(meta), 'Special Model']);
     saveQuestions_(id, clean.questions);
     return { status: 'success', exam: examMetaOut_(getExam_(id)), focusedCount: focused.length, revisionCount: remainder, student: { id: student.id, name: student.name } };
   });
@@ -1384,7 +1392,7 @@ function adminImportExams(body) {
       const allowed = (d.allowedIds || []).map(String);
       const code = newCode_(codes); codes.push(code);
       const now = Date.now();
-      sh.appendRow([id, 'admin', String(d.title || 'Exam'), code, dur, it.live === false ? 'FALSE' : 'TRUE', allowed.length ? 'selected' : 'approved', JSON.stringify(allowed), cq.questions.length, Date.parse(it.date) || now, now, '{}']);
+      sh.appendRow([id, 'admin', String(d.title || 'Exam'), code, dur, it.live === false ? 'FALSE' : 'TRUE', allowed.length ? 'selected' : 'approved', JSON.stringify(allowed), cq.questions.length, Date.parse(it.date) || now, now, '{}', String(d.subject || '')]);
       saveQuestions_(id, cq.questions);
       added++;
     });
