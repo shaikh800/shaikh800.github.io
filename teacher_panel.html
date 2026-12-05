@@ -50,6 +50,10 @@
     .audience-student-pick label { display: flex; gap: 9px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13px; font-weight: 700; }
     .audience-student-pick label:last-child { border-bottom: 0; }
     .audience-student-pick input { accent-color: var(--ink); }
+    .subject-suggestions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .subject-suggestions:empty { display: none; }
+    .subject-suggestions button { border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; background: var(--surface-soft); color: var(--ink); font: 700 11px/1 'Inter',sans-serif; cursor: pointer; }
+    .subject-suggestions button:hover { border-color: var(--ink); background: var(--surface); }
     .exam-notes-list { display: grid; gap: 10px; }
     .exam-note-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
     .exam-note-item b { display: block; margin-bottom: 5px; font-size: 13px; }
@@ -212,7 +216,6 @@
         <div id="exam-list-view">
           <div class="toolbar">
             <button class="btn primary" onclick="newExam()"><i class="fas fa-plus"></i> New exam</button>
-            <button class="btn secondary" onclick="openQuestionBuilderWorkspace('exams')"><i class="fas fa-wand-magic-sparkles"></i> Question Builder</button>
             <button class="btn secondary hide" id="import-btn" onclick="importLegacy()"><i class="fas fa-file-import"></i> Import old exams</button>
             <select class="inp" id="ex-subject-filter" onchange="renderExams()" aria-label="Filter exams by subject" style="max-width:240px;"><option value="">All subjects</option></select>
             <select class="inp" id="ex-class-filter" onchange="renderExams()" aria-label="Filter exams by class" style="max-width:200px;"><option value="">All classes</option></select>
@@ -238,7 +241,7 @@
             <div class="field"><label>Exam name *</label><input class="inp" id="bd-name" placeholder="e.g. Chapter 3 Model Test"></div>
             <div class="field"><label>Duration (minutes) *</label><input class="inp" type="number" id="bd-dur" min="1" max="600" value="30"></div>
           </div>
-          <div class="field"><label>Subject / exam group</label><input class="inp" id="bd-subject" placeholder="e.g. Bangla 1st Paper, Mathematics"><p class="sub" style="margin:6px 0 0;">Use the same subject name to keep related Model Tests together.</p></div>
+          <div class="field"><label>Subject / exam group</label><input class="inp" id="bd-subject" list="bd-subject-options" autocomplete="off" placeholder="e.g. Bangla 1st Paper, Mathematics"><datalist id="bd-subject-options"></datalist><div class="subject-suggestions" id="bd-subject-suggestions" aria-label="Previously used subjects"></div><p class="sub" style="margin:6px 0 0;">Previously used subjects appear above; choose one to keep related Model Tests together.</p></div>
           <div class="field"><label>Class / batch</label><input class="inp" id="bd-class-group" placeholder="e.g. HSC 1st Year, Class 10, FEC 2026"><p class="sub" style="margin:6px 0 0;">Use this to organize the same subject for different classes or batches.</p></div>
           <div class="field">
             <label>Who can take this exam</label>
@@ -625,11 +628,20 @@ function examSubject(e) {
   const match = title.match(/^(.+?)(?:\s*\([^)]*\))?\s+(?:model\s+test|test)\b/i);
   return match ? match[1].trim() : '';
 }
+function usedExamSubjects() {
+  return [...new Set(exams.map(examSubject).map(s => String(s || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+function refreshSubjectSuggestions() {
+  const subjects = usedExamSubjects();
+  $('bd-subject-options').innerHTML = subjects.map(subject => `<option value="${esc(subject)}"></option>`).join('');
+  $('bd-subject-suggestions').innerHTML = subjects.slice(0, 8).map(subject => `<button type="button" data-subject="${esc(subject)}" onclick="chooseExamSubject(this.dataset.subject)"><i class="fas fa-book"></i> ${esc(subject)}</button>`).join('');
+}
+function chooseExamSubject(subject) { $('bd-subject').value = subject; $('bd-subject').focus(); }
 function refreshExamFilters() {
   const subjectSelect = $('ex-subject-filter'), classSelect = $('ex-class-filter');
   if (!subjectSelect || !classSelect) return { subject: '', classGroup: '' };
   const currentSubject = subjectSelect.value, currentClass = classSelect.value;
-  const subjects = [...new Set(exams.map(examSubject).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const subjects = usedExamSubjects();
   subjectSelect.innerHTML = '<option value="">All subjects</option>' + subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   if (subjects.includes(currentSubject)) subjectSelect.value = currentSubject;
   const subject = subjectSelect.value;
@@ -639,6 +651,7 @@ function refreshExamFilters() {
   return { subject: subject, classGroup: classSelect.value };
 }
 function renderExams() {
+  refreshSubjectSuggestions();
   const showT = isAdmin() && scope === 'all';
   const filters = refreshExamFilters();
   const visibleExams = exams.filter(e => (!filters.subject || examSubject(e) === filters.subject) && (!filters.classGroup || String(e.classGroup || '').trim() === filters.classGroup));
@@ -819,10 +832,11 @@ async function editExam(id) {
   route.searchParams.set('editExam', id);
   route.hash = 'exams';
   history.pushState({ panel: 'exam-edit', examId: id }, '', route.pathname + route.search + route.hash);
-  openBuilder({ title: d.exam.title, subject: d.exam.subject, classGroup: d.exam.classGroup, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
+  openBuilder({ title: d.exam.title, subject: d.exam.subject || examSubject(d.exam), classGroup: d.exam.classGroup, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
 }
 function openBuilder(draft) {
   draft = draft || {};
+  refreshSubjectSuggestions();
   $('bd-title').textContent = editingId ? 'Edit exam' : 'New exam';
   $('bd-name').value = draft.title || ''; $('bd-dur').value = draft.duration || 30;
   $('bd-subject').value = draft.subject || (!editingId && ME && ME.teacher ? (ME.teacher.subject || '') : '');
