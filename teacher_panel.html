@@ -38,6 +38,10 @@
     .quick-class { display: inline-flex; align-items: center; gap: 5px; }
     .quick-class .inp { width: 142px; min-height: 34px; padding: 6px 9px; font-size: 12px; }
     .note-on { color: var(--blue) !important; border-color: var(--blue) !important; }
+    .exam-notes-list { display: grid; gap: 10px; }
+    .exam-note-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
+    .exam-note-item b { display: block; margin-bottom: 5px; font-size: 13px; }
+    .exam-note-item p { margin: 0; white-space: pre-wrap; color: var(--muted); font-size: 13px; line-height: 1.55; }
     @media (max-width: 700px) { .exam-row { grid-template-columns: 1fr; } .exam-row .right { justify-content: flex-start; } }
     .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; background: var(--surface); }
     .radio-card.on { border-color: var(--ink); background: var(--surface-soft); }
@@ -327,6 +331,15 @@
   </div>
 </div>
 
+<!-- Teacher-only notes, available directly from an exam card. -->
+<div class="modal-overlay" id="modal-exam-notes">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-hd"><h3><i class="fas fa-note-sticky" style="color:var(--blue);"></i> Question notes</h3><button class="modal-close" onclick="closeModal('modal-exam-notes')"><i class="fas fa-times"></i></button></div>
+    <p class="sub" style="margin:0 0 14px;line-height:1.55;">Private notes for this exam. They are never shown to students.</p>
+    <div id="exam-notes-body"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-paper">
   <div class="modal-box big">
     <div class="modal-hd"><h3 id="paper-title"><i class="fas fa-file-lines"></i> Paper</h3><button class="modal-close" onclick="closeModal('modal-paper')"><i class="fas fa-times"></i></button></div>
@@ -612,6 +625,7 @@ function renderExams() {
         <label class="switch" title="Live / Closed"><input type="checkbox" ${e.live ? 'checked' : ''} onchange="toggleLive('${esc(e.id)}',this.checked)"><span class="sl"></span></label>
         <button class="btn secondary sm" onclick="copyLink('${esc(e.code)}')"><i class="fas fa-link"></i> Link</button>
         <button class="btn secondary sm" onclick="openResults('${esc(e.id)}')"><i class="fas fa-ranking-star"></i> Results</button>
+        <button class="btn secondary sm" onclick="openExamNotes('${esc(e.id)}')" title="View private question notes"><i class="fas fa-note-sticky"></i> Notes</button>
         <button class="btn secondary sm" onclick="editExam('${esc(e.id)}')"><i class="fas fa-pen"></i> Edit</button>
         <button class="btn danger sm" onclick="deleteExam('${esc(e.id)}')"><i class="fas fa-trash"></i></button>
       </div>
@@ -641,6 +655,23 @@ async function quickSetClass(id, input) {
   if (exam) exam.classGroup = d.exam.classGroup || '';
   acadToast(classGroup ? 'Class / batch saved' : 'Class / batch cleared', 'ok');
   renderExams();
+}
+async function openExamNotes(id) {
+  const exam = exams.find(e => e.id === id);
+  $('exam-notes-body').innerHTML = '<div class="pane-loader" style="min-height:120px;"><i class="fas fa-circle-notch fa-spin"></i> Loading notes…</div>';
+  openModal('modal-exam-notes');
+  const d = await teacherCall('teacherExamGet', { examId: id });
+  if (guard(d)) { closeModal('modal-exam-notes'); return; }
+  if (d.status !== 'success') {
+    $('exam-notes-body').innerHTML = '<div class="alert al-error">' + esc(d.message || 'Could not load notes.') + '</div>';
+    return;
+  }
+  const noted = (d.questions || []).map((q, index) => ({ index: index + 1, text: String(q.note || q.teacherNote || '').trim(), question: String(q.q || q.question || '').trim() })).filter(item => item.text);
+  if (!noted.length) {
+    $('exam-notes-body').innerHTML = '<div class="empty-st" style="display:block;padding:22px;text-align:center;"><i class="fas fa-note-sticky"></i><p>No private notes have been added to “' + esc((exam || d.exam || {}).title || 'this exam') + '” yet.</p><button class="btn secondary sm" onclick="closeModal(\'modal-exam-notes\');editExam(\'' + esc(id) + '\')"><i class="fas fa-pen"></i> Add notes in Edit</button></div>';
+    return;
+  }
+  $('exam-notes-body').innerHTML = '<div class="exam-notes-list">' + noted.map(item => '<article class="exam-note-item"><b><i class="fas fa-note-sticky"></i> Question ' + item.index + '</b>' + (item.question ? '<p style="margin-bottom:8px;color:var(--ink);font-weight:600;">' + esc(item.question) + '</p>' : '') + '<p>' + esc(item.text) + '</p></article>').join('') + '</div>';
 }
 async function toggleLive(id, on) {
   const d = await teacherCall('teacherExamLive', { examId: id, live: on });
