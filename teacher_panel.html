@@ -58,8 +58,6 @@
     .exam-note-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
     .exam-note-item b { display: block; margin-bottom: 5px; font-size: 13px; }
     .exam-note-item p { margin: 0; white-space: pre-wrap; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    /* Portal pages retain an opaque sticky header so content never bleeds through it while scrolling. */
-    .portal-body .site-header::before { background: rgba(243,241,236,.98); }
     @media (max-width: 700px) { .exam-row { padding: 14px; } .exam-row .right { gap: 7px; } .exam-row .right .btn { padding-left: 10px; padding-right: 10px; } .quick-class .inp { width: 128px; } }
     .radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; margin-bottom: 8px; background: var(--surface); }
     .radio-card.on { border-color: var(--ink); background: var(--surface-soft); }
@@ -477,10 +475,11 @@ function setScope(s) {
   document.querySelectorAll('.col-teacher').forEach(c => c.classList.toggle('hide', s !== 'all'));
   loadStudents(); loadExams();
 }
-function switchTab(name) {
+function switchTab(name, syncRoute) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $('tab-' + name).classList.add('active');
+  if (syncRoute !== false && !new URL(location.href).searchParams.has('editExam')) history.replaceState(null, '', location.pathname + location.search + '#' + name);
   if (name === 'results') fillResExams();
   if (name === 'special') loadSpecialData();
   // Pick up any draft left by the QB
@@ -500,7 +499,7 @@ function openQuestionBuilderWorkspace(returnTab) {
 }
 function openRouteTab() {
   const tab = location.hash.replace('#', '');
-  if (['students', 'exams', 'results', 'special', 'qbuilder'].includes(tab)) switchTab(tab);
+  if (['students', 'exams', 'results', 'special', 'qbuilder'].includes(tab)) switchTab(tab, false);
 }
 function guard(d) {
   if (d && d.status === 'unauthorized') { acadSession.clear('teacher'); acadToast('Session expired — please log in again', 'err'); setTimeout(() => location.reload(), 900); return true; }
@@ -1084,6 +1083,7 @@ window.addEventListener('message', function(ev) {
 window.addEventListener('popstate', function() {
   if (!new URL(location.href).searchParams.has('editExam') && !$('builder-view').classList.contains('hide')) closeBuilder(true);
 });
+window.addEventListener('hashchange', openRouteTab);
 
 /* ═════════ start ═════════ */
 (async function init() {

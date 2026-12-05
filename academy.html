@@ -50,7 +50,15 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
+    .academy-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+    .academy-actions .btn { text-decoration:none; }
+    .journey-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:22px; }
+    .journey-step { padding:16px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface-soft); }
+    .journey-step span { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; font-size:12px; font-weight:800; margin-bottom:10px; }
+    .journey-step h3 { margin:0 0 5px; font-size:15px; }
+    .journey-step p { margin:0; color:var(--muted); font-size:13px; line-height:1.55; }
     @media (max-width: 900px) { .card-grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { .journey-grid { grid-template-columns:1fr; } }
     @media (max-width: 560px) { .card-grid-3 { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -115,7 +123,7 @@
             <a href="research.html#gemini">Gemini</a>
           </div>
         </div>
-              <div class="nav-actions">          <a class="act-dark" href="mailto:md.shaikh.alam.007@gmail.com"><i class="fas fa-envelope"></i> Get in touch</a>
+              <div class="nav-actions">          <a class="act-dark" href="student_portal.html"><i class="fas fa-user-graduate"></i> Student Portal</a>
         </div>
 </nav>
       <div class="nav-scrim" id="navScrim"></div>
@@ -129,9 +137,13 @@
       <p class="eyebrow">Tuition & Exam Management</p>
       <h1>Academy Hub</h1>
       <p class="lead">All tools for building questions, running exams, and managing students — in one place.</p>
+      <div class="academy-actions">
+        <a class="btn primary" href="student_portal.html"><i class="fas fa-play"></i> Take an exam</a>
+        <a class="btn secondary" href="teacher_panel.html"><i class="fas fa-chalkboard-user"></i> Teacher workspace</a>
+      </div>
       <div class="stats-bar">
-        <div class="stat-item"><span class="stat-num">4</span><span class="stat-label">Tools</span></div>
-        <div class="stat-item"><span class="stat-num">MCQ</span><span class="stat-label">Builder</span></div>
+        <div class="stat-item"><span class="stat-num">Student</span><span class="stat-label">Portal</span></div>
+        <div class="stat-item"><span class="stat-num">Teacher</span><span class="stat-label">Workspace</span></div>
         <div class="stat-item"><span class="stat-num">Live</span><span class="stat-label">Exams</span></div>
       </div>
     </section>
@@ -139,23 +151,23 @@
     <!-- ── EXAM TOOLS ───────────────────────────────────── -->
     <section class="section" data-focus-section id="exam-tools" aria-labelledby="exam-tools-title">
       <div class="section-head reveal">
-        <h2 id="exam-tools-title">Exam Tools</h2>
-        <p>Build question papers and run live, timed exams. The Question Builder is also integrated directly inside the Teacher Panel.</p>
+        <h2 id="exam-tools-title">Start in the right workspace</h2>
+        <p>Students take tests in their portal. Teachers create papers, manage students, and publish exams from one private workspace.</p>
       </div>
       <div class="card-grid-3 reveal-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
 
-        <a class="project-card" href="print/question-builder.html?from=academy">
+        <a class="project-card" href="teacher_panel.html#qbuilder">
           <span class="card-icon"><i class="fas fa-list-check"></i></span>
-          <h3>Question Builder</h3>
-          <p>Create structured MCQ papers with passages, statement questions, and images. Export as print-ready PDF or publish as a live exam directly through the Teacher Panel.</p>
-          <span class="card-meta">Open Question Builder →</span>
+          <h3>Build a question paper</h3>
+          <p>Open the Teacher Workspace to create structured MCQ papers, export a print-ready PDF, or send the draft into an online exam.</p>
+          <span class="card-meta">Open Teacher Workspace</span>
         </a>
 
         <a class="project-card" href="student_portal.html">
           <span class="card-icon"><i class="fas fa-clock"></i></span>
-          <h3>Take a Model Test</h3>
-          <p>Sign in, enter the exam code, and take a live timed MCQ test. Answers are saved securely and results include a full review and rank.</p>
-          <span class="card-meta">Open Student Portal →</span>
+          <h3>Take a model test</h3>
+          <p>Sign in, enter the exam code, take a live timed MCQ test, then review your best score, rank, and completed paper.</p>
+          <span class="card-meta">Open Student Portal</span>
         </a>
 
       </div>
@@ -164,32 +176,17 @@
     <!-- ── ACCESS & MANAGEMENT ──────────────────────────────── -->
     <section class="section" data-focus-section id="access-management" aria-labelledby="access-management-title">
       <div class="section-head reveal">
-        <h2 id="access-management-title">Access &amp; Management</h2>
-        <p>Student access and administrative controls.</p>
+        <h2 id="access-management-title">How the exam flow works</h2>
+        <p>Each role has one clear place to work—students never need teacher tools, and teachers keep control of access.</p>
       </div>
-      <div class="card-grid-3 reveal-grid">
-
-        <a class="project-card" href="student_portal.html">
-          <span class="card-icon"><i class="fas fa-user-graduate"></i></span>
-          <h3>Student Portal</h3>
-          <p>A hub for students to access tuition schedules, resources, and academic materials.</p>
-          <span class="card-meta">Open Portal →</span>
-        </a>
-
-        <a class="project-card" href="teacher_panel.html">
-          <span class="card-icon"><i class="fas fa-chalkboard-user"></i></span>
-          <h3>Teacher Panel</h3>
-          <p>Sign up as a teacher, approve your students, build and run live exams, and see rankings and full papers.</p>
-          <span class="card-meta">Open Panel →</span>
-        </a>
-
-        <a class="project-card" href="admin_panel.html?from=academy.html%23access-management">
-          <span class="card-icon"><i class="fas fa-user-tie"></i></span>
-          <h3>Admin Panel</h3>
-          <p>Manage students, approve profile updates, reset passwords, and review exam results.</p>
-          <span class="card-meta">Open Panel →</span>
-        </a>
-
+      <div class="journey-grid reveal-grid">
+        <article class="journey-step"><span>1</span><h3>Student joins a teacher</h3><p>Students choose a teacher from My Teachers and wait for approval.</p></article>
+        <article class="journey-step"><span>2</span><h3>Teacher builds and shares</h3><p>Teachers choose the class and eligible students, then share the exam code.</p></article>
+        <article class="journey-step"><span>3</span><h3>Student takes and reviews</h3><p>Timed answers save automatically. The highest result remains in the student history.</p></article>
+      </div>
+      <div class="card-grid-3 reveal-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px;">
+        <a class="project-card" href="teacher_panel.html"><span class="card-icon"><i class="fas fa-chalkboard-user"></i></span><h3>Teacher Panel</h3><p>Approve students, organise exams by subject and class, control access, and review results.</p><span class="card-meta">Open Teacher Panel</span></a>
+        <a class="project-card" href="admin_panel.html?from=academy.html%23access-management"><span class="card-icon"><i class="fas fa-user-tie"></i></span><h3>Admin Panel</h3><p>Approve teachers, review student requests, handle resets, and oversee submitted results.</p><span class="card-meta">Open Admin Panel</span></a>
       </div>
     </section>
 

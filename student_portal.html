@@ -89,7 +89,7 @@
             <a href="research.html#gemini">Gemini</a>
           </div>
         </div>
-        <div class="nav-actions"><a class="act-dark" href="mailto:md.shaikh.alam.007@gmail.com"><i class="fas fa-envelope"></i> Get in touch</a></div>
+        <div class="nav-actions"><a class="act-dark" href="teacher_panel.html"><i class="fas fa-chalkboard-user"></i> Teacher Portal</a></div>
 </nav>
   </div>
 </header>
@@ -151,15 +151,18 @@
         <p><i class="fas fa-phone" style="margin-right:5px;"></i><span id="d-mobile">—</span></p>
         <p><i class="fas fa-school" style="margin-right:4px;"></i><span id="d-school">—</span> &nbsp;·&nbsp; <i class="fas fa-book" style="margin-right:4px;"></i><span id="d-class">—</span></p>
       </div>
-      <div class="id-badge"><div class="id-lbl">Student ID</div><div class="id-val" id="d-id">—</div></div>
+      <div class="row" style="align-items:center;">
+        <div class="id-badge"><div class="id-lbl">Student ID</div><div class="id-val" id="d-id">—</div></div>
+        <button class="btn secondary sm" onclick="openEditProfile()"><i class="fas fa-pen"></i> Edit profile</button>
+        <button class="btn secondary sm" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Log out</button>
+      </div>
     </div>
 
     <div class="panel" style="padding:20px 24px 26px;">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="exams" onclick="switchTab('exams',this)"><i class="fas fa-list-check"></i> Exams</button>
+        <button class="tab-btn active" data-tab="exams" onclick="switchTab('exams',this)"><i class="fas fa-list-check"></i> Exams <span class="dot hide" id="dot-exams">0</span></button>
         <button class="tab-btn" data-tab="teachers" onclick="switchTab('teachers',this)"><i class="fas fa-chalkboard-user"></i> My Teachers</button>
         <button class="tab-btn" data-tab="history" onclick="switchTab('history',this)"><i class="fas fa-clock-rotate-left"></i> My History</button>
-        <button class="tab-btn" style="margin-left:auto;color:#b91c1c;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Log Out</button>
       </div>
 
       <!-- Exams -->
@@ -182,6 +185,7 @@
         <div id="exams-empty" class="empty-st hide">
           <i class="fas fa-folder-open"></i>
           <p id="exams-empty-msg">There are no exams for you right now.</p>
+          <button class="btn secondary sm hide" id="find-teacher-btn" onclick="switchTab('teachers')"><i class="fas fa-chalkboard-user"></i> Find a teacher</button>
         </div>
       </div>
 
@@ -327,19 +331,24 @@ function sessionLost() { acadSession.clear('student'); currentUser = null; hide(
 /* ───────────── dashboard ───────────── */
 function showDashboard() {
   hide('auth-section'); show('dashboard-section');
-  $('d-name').innerHTML = esc(currentUser.name) + ' <button class="btn-edit-profile" onclick="openEditProfile()"><i class="fas fa-pen"></i> Edit</button>';
+  $('d-name').textContent = currentUser.name;
   $('d-mobile').textContent = currentUser.mobile || '—';
   $('d-id').textContent = currentUser.id;
   $('d-school').textContent = currentUser.school || 'Not set';
   $('d-class').textContent = currentUser.studentClass || 'Not set';
-  loadExams(); loadTeachers(); loadHistory();
+  loadExams(); loadTeachers(); loadHistory(); openRouteTab();
 }
-function switchTab(name, btn) {
+function switchTab(name, btn, syncRoute) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   $('tab-' + name).classList.add('active');
   if (btn) btn.classList.add('active');
   else { const b = document.querySelector('.tab-btn[data-tab="' + name + '"]'); if (b) b.classList.add('active'); }
+  if (syncRoute !== false) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+}
+function openRouteTab() {
+  const tab = location.hash.replace('#', '');
+  if (['exams', 'teachers', 'history'].includes(tab)) switchTab(tab, null, false);
 }
 function goCode() {
   const c = $('exam-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -369,12 +378,14 @@ function renderExams() {
   $('grid-pending').innerHTML = pend.map(card).join('');
   $('grid-done').innerHTML = done.map(card).join('');
   $('pending-count').textContent = pend.length; $('done-count').textContent = done.length;
+  const dot = $('dot-exams'); dot.textContent = pend.length; dot.classList.toggle('hide', !pend.length);
   $('section-pending').classList.toggle('hide', !pend.length);
   $('section-done').classList.toggle('hide', !done.length);
   if (pend.length || done.length) show('exams-container');
   else {
     const hasTeacher = teacherList.some(t => t.link === 'approved');
-    $('exams-empty-msg').innerHTML = hasTeacher ? 'There are no live exams for you right now.' : 'You are not approved under any teacher yet. Open <b>My Teachers</b> to apply — or enter an exam code above.';
+    $('exams-empty-msg').innerHTML = hasTeacher ? 'There are no live exams for you right now.' : 'You are not approved under any teacher yet. Find a teacher to apply, or enter an exam code above.';
+    $('find-teacher-btn').classList.toggle('hide', hasTeacher);
     show('exams-empty');
   }
 }
@@ -506,6 +517,7 @@ async function submitProfileUpdate() {
     showDashboard();
   }
 })();
+window.addEventListener('hashchange', openRouteTab);
 </script>
 </body>
 </html>

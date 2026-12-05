@@ -439,19 +439,19 @@
 
   <!-- Tabs -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('students',this)">
+    <button class="tab-btn active" data-tab="students" onclick="switchTab('students',this)">
       <i class="fas fa-users"></i> Students
     </button>
-    <button class="tab-btn" onclick="switchTab('results',this)">
+    <button class="tab-btn" data-tab="results" onclick="switchTab('results',this)">
       <i class="fas fa-poll"></i> Exam Results
     </button>
-    <button class="tab-btn" id="tabbtn-teachers" onclick="switchTab('teachers',this)">
+    <button class="tab-btn" data-tab="teachers" id="tabbtn-teachers" onclick="switchTab('teachers',this)">
       <i class="fas fa-chalkboard-user"></i> Teachers <span class="badge danger" id="teachers-badge" style="display:none;margin-left:4px;">0</span>
     </button>
-    <button class="tab-btn" onclick="switchTab('exams',this)">
+    <button class="tab-btn" data-tab="exams" onclick="switchTab('exams',this)">
       <i class="fas fa-list-check"></i> Exam Management
     </button>
-    <button class="tab-btn" onclick="switchTab('danger',this)" style="margin-left:auto; color:#ef4444;">
+    <button class="tab-btn" data-tab="danger" onclick="switchTab('danger',this)" style="margin-left:auto; color:#ef4444;">
       <i class="fas fa-radiation-alt"></i> Danger Zone
     </button>
   </div>
@@ -910,7 +910,7 @@ async function gasCall(action, payload = {}) {
 // ════════════════════════════════════════════════════════
 async function loadAll() {
   await Promise.all([ loadStudents(), loadResults(), loadTeachers() ]);
-  if (location.hash === '#teachers') switchTab('teachers', document.getElementById('tabbtn-teachers'));
+  openAdminRoute();
 }
 // ════════════════════════════════════════════════════════
 //  TEACHERS (approve / suspend / reset / delete)
@@ -1592,12 +1592,18 @@ function toast(msg, dur = 3000) {
   toastTimer = setTimeout(() => { el.style.display = 'none'; }, dur);
 }
 
-function switchTab(name, btn) {
+function switchTab(name, btn, syncRoute) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  (btn || document.querySelector('.tab-btn[data-tab="' + name + '"]')).classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
+  if (syncRoute !== false) history.replaceState(null, '', location.pathname + location.search + '#' + name);
 }
+function openAdminRoute() {
+  const tab = location.hash.replace('#', '');
+  if (['students','results','teachers','exams','danger'].includes(tab)) switchTab(tab, null, false);
+}
+window.addEventListener('hashchange', openAdminRoute);
 
 function closeModal(id) {
   document.getElementById(id).style.display = 'none';
