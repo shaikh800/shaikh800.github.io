@@ -486,6 +486,45 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1NUN_BPjFNOlNBTlLOh3M27N91qb82KAv",
+        "desc": "",
+        "hidden": false,
+        "title": "Singer_s Solution by Jhankar",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/15GGk5tsroZt1hU1sfGzdpyU5VZQRkXU4/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1NUN_BPjFNOlNBTlLOh3M27N91qb82KAv",
+        "driveSourceFileId": "15GGk5tsroZt1hU1sfGzdpyU5VZQRkXU4",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1U6Nt__Xx4TS7KFfV8E-Rfi1yovGSmReH",
+        "desc": "",
+        "hidden": false,
+        "title": "SM 2 math chapter 6",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1xGeUxZNa7W9v_h1SetY0xP-MOrZV9Jz8/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1U6Nt__Xx4TS7KFfV8E-Rfi1yovGSmReH",
+        "driveSourceFileId": "1xGeUxZNa7W9v_h1SetY0xP-MOrZV9Jz8",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1xIKEB7GxFlcQ4Nd24TkrcHGBfu5tMdv5",
+        "desc": "",
+        "hidden": false,
+        "title": "SM-II Mizan sir",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1_If7NTAKYLjBrGAP9HaMo5z4CMxLeqqd/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1xIKEB7GxFlcQ4Nd24TkrcHGBfu5tMdv5",
+        "driveSourceFileId": "1_If7NTAKYLjBrGAP9HaMo5z4CMxLeqqd",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1Om7-4K-4bV9irZnI35S-KJeNK6aQxS3m",
         "desc": "",
         "hidden": false,
@@ -2632,5 +2671,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T21:20:05.638Z"
+  "updated": "2026-12-05T21:22:05.572Z"
 }
