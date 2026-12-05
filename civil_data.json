@@ -109,6 +109,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1-uZrmyWkMLys_CEfzMlzYeT6a-oGsGtv",
+        "desc": "",
+        "hidden": false,
+        "title": "10 Doubly Reinforced Beam 01",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1qrCqq6In5KEyMeDCJHjNZzKHNmY_Gw_a/preview?usp=sharing",
+        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
+        "driveFileId": "1-uZrmyWkMLys_CEfzMlzYeT6a-oGsGtv",
+        "driveSourceFileId": "1qrCqq6In5KEyMeDCJHjNZzKHNmY_Gw_a",
+        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
         "desc": "",
         "hidden": false,
@@ -2229,5 +2242,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:29:04.286Z"
+  "updated": "2026-12-05T20:31:08.384Z"
 }
