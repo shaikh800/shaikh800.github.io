@@ -107,97 +107,6 @@
         "driveSourceFileId": "1uMj_vOcWHlTJ-_R0l27_U78nMoAbICuh",
         "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
         "driveManaged": true
-      },
-      {
-        "id": "drv_1-uZrmyWkMLys_CEfzMlzYeT6a-oGsGtv",
-        "desc": "",
-        "hidden": false,
-        "title": "10 Doubly Reinforced Beam 01",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1qrCqq6In5KEyMeDCJHjNZzKHNmY_Gw_a/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1-uZrmyWkMLys_CEfzMlzYeT6a-oGsGtv",
-        "driveSourceFileId": "1qrCqq6In5KEyMeDCJHjNZzKHNmY_Gw_a",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1XXeyb_vAc6ISGHaSx0IqzBEAX0UZUTSN",
-        "desc": "",
-        "hidden": false,
-        "title": "11 Doubly Reinforced Beam 02",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1jaDj9SeHyiNiQ1mbYq6Od8pmLrQskHay/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1XXeyb_vAc6ISGHaSx0IqzBEAX0UZUTSN",
-        "driveSourceFileId": "1jaDj9SeHyiNiQ1mbYq6Od8pmLrQskHay",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1MHSHVafUzWQkeJrFGLUa4mhKYQJQcQeS",
-        "desc": "",
-        "hidden": false,
-        "title": "12 Doubly Reinforced Beam 03",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1WOiI-LLgtP9WT5u3mO-emKRHD6PClgoh/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1MHSHVafUzWQkeJrFGLUa4mhKYQJQcQeS",
-        "driveSourceFileId": "1WOiI-LLgtP9WT5u3mO-emKRHD6PClgoh",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1WDnuIQhzLGut3fdUVUUHowYVEfL61SfR",
-        "desc": "",
-        "hidden": false,
-        "title": "13 Doubly Reinforced Beam 04",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1I_cIVoLf_cbkV-ktlqAdrZKc8pLNWDp9/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1WDnuIQhzLGut3fdUVUUHowYVEfL61SfR",
-        "driveSourceFileId": "1I_cIVoLf_cbkV-ktlqAdrZKc8pLNWDp9",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1KtA20t9ocA60uKAyxo5PzN3cmRPR3MDP",
-        "desc": "",
-        "hidden": false,
-        "title": "14 T-Beam 01",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1zUGlkigwOGfJa0e1H59J8pdSFdnq55wD/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1KtA20t9ocA60uKAyxo5PzN3cmRPR3MDP",
-        "driveSourceFileId": "1zUGlkigwOGfJa0e1H59J8pdSFdnq55wD",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1pINXmkhYcOJcZVsZHsaKytUwRjIUFUBY",
-        "desc": "",
-        "hidden": false,
-        "title": "15 T-Beam 02",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1TqC05Cc-jPv4PHzAu-Jd4TXDJ48GrG8x/preview?usp=sharing",
-        "folder": "Semester 4/3rd Year/1st Semester 3Y_1S",
-        "driveFileId": "1pINXmkhYcOJcZVsZHsaKytUwRjIUFUBY",
-        "driveSourceFileId": "1TqC05Cc-jPv4PHzAu-Jd4TXDJ48GrG8x",
-        "driveFolderId": "1eEQE-6YJX1RGuC2C-kG3msLKVSXkYWsz",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
-        "desc": "",
-        "hidden": false,
-        "title": "Civil Syllabus",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1jjivVvVe5hy3tret-UoWX90S_DE4SfrB/preview?usp=sharing",
-        "folder": "Semester 4/General",
-        "driveFileId": "1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
-        "driveSourceFileId": "1jjivVvVe5hy3tret-UoWX90S_DE4SfrB",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
       }
     ],
     "5": [
@@ -2307,5 +2216,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:34:06.679Z"
+  "updated": "2026-12-05T20:37:11.713Z"
 }
