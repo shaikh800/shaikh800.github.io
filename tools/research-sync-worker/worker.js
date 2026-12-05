@@ -778,7 +778,9 @@ async function syncDriveMirror(env) {
         const targetMime = f.mimeType === DRIVE_SHORTCUT_MIME ? String(f.shortcutDetails && f.shortcutDetails.targetMimeType || '') : f.mimeType;
         const isSemester4SourceShortcut = semester === '4' && f.appProperties && f.appProperties.semester4SourceRoot;
         const isFlatSemester4Shortcut = isSemester4SourceShortcut && f.appProperties.semester4Flat === 'true';
-        const isOutOfScopeSemester4Shortcut = isSemester4SourceShortcut && !isFlatSemester4Shortcut && semester4SourcePath && !((segments.join('/') === semester4SourcePath) || segments.join('/').startsWith(`${semester4SourcePath}/`));
+        const sourcePath = segments.join('/');
+        const matchesSelectedSemester4Path = sourcePath === semester4SourcePath || sourcePath.startsWith(`${semester4SourcePath}/`) || sourcePath.endsWith(`/${semester4SourcePath}`) || sourcePath.includes(`/${semester4SourcePath}/`);
+        const isOutOfScopeSemester4Shortcut = isSemester4SourceShortcut && !isFlatSemester4Shortcut && semester4SourcePath && !matchesSelectedSemester4Path;
         if (!isOutOfScopeSemester4Shortcut && semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
           found.push({ file: f, contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id, contentMime: targetMime, semester, folder: segments.length ? `Semester ${semester}/${segments.join('/')}` : `Semester ${semester}`, folderId: parent, isSemester4Shortcut, isFlatSemester4Shortcut });
         }
