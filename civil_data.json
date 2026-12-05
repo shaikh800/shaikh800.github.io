@@ -57,6 +57,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_15Zc3NbB88KPyFA_LUG6S9wH_MTS17Dji",
+        "desc": "",
+        "hidden": false,
+        "title": "duplex",
+        "type": "image",
+        "src": "https://drive.google.com/file/d/11II19jpgu_ORZ7qosb-0-EddJvRRSxbm/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "15Zc3NbB88KPyFA_LUG6S9wH_MTS17Dji",
+        "driveSourceFileId": "11II19jpgu_ORZ7qosb-0-EddJvRRSxbm",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1iadbLGet7xJMeyY86GxNHCiwCtLZQEQv",
         "desc": "",
         "hidden": false,
@@ -2177,5 +2190,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T20:25:04.796Z"
+  "updated": "2026-12-05T20:26:08.373Z"
 }
