@@ -330,6 +330,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_19OneNbLTHMiy28UXh2q61fdKzHJOIAsG",
+        "desc": "",
+        "hidden": false,
+        "title": "Flude 7th Chapter",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/16yk3ZvSij_wUu7WI9f3_VERmNgzFsXJF/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "19OneNbLTHMiy28UXh2q61fdKzHJOIAsG",
+        "driveSourceFileId": "16yk3ZvSij_wUu7WI9f3_VERmNgzFsXJF",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
         "id": "drv_16WJdxinQ3Ap8HnhgLH8-Weo4AcxwWXEL",
         "desc": "",
         "hidden": false,
@@ -2827,5 +2840,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T21:33:05.816Z"
+  "updated": "2026-12-05T21:34:05.625Z"
 }
