@@ -73,6 +73,7 @@ function doPost(e) {
       case 'teacherExamGet':       result = teacherExamGet(body);       break;
       case 'teacherExamSave':      result = teacherExamSave(body);      break;
       case 'teacherExamClassSet':  result = teacherExamClassSet(body);  break;
+      case 'teacherExamAudienceSet': result = teacherExamAudienceSet(body); break;
       case 'teacherExamLive':      result = teacherExamLive(body);      break;
       case 'teacherExamDelete':    result = teacherExamDelete(body);    break;
       case 'teacherDeleteResult':  result = teacherDeleteResult(body);  break;
@@ -1240,6 +1241,43 @@ function teacherExamClassSet(body) {
     sh.getRange(fresh.exam.row, 14).setValue(classGroup);
     sh.getRange(fresh.exam.row, 11).setValue(Date.now());
     return { status: 'success', exam: examMetaOut_(getExam_(fresh.exam.id)) };
+  });
+}
+// Update who may take one or more exams without opening their question editor.
+// This intentionally does not touch questions, answer keys, scores, or results.
+function teacherExamAudienceSet(body) {
+  const a = needTeacher_(body);
+  if (!a) return UNAUTH_;
+  const ids = (body.examIds || []).map(String).filter(Boolean).filter(function (id, index, list) { return list.indexOf(id) === index; }).slice(0, 100);
+  if (!ids.length) return { status: 'error', message: 'অন্তত একটি পরীক্ষা বাছাই করুন' };
+  const mode = body.allowMode === 'selected' ? 'selected' : 'approved';
+  const allowed = (body.allowedIds || []).map(String).filter(Boolean).filter(function (id, index, list) { return list.indexOf(id) === index; }).slice(0, 1000);
+  if (mode === 'selected' && !allowed.length) return { status: 'error', message: 'অন্তত একজন স্টুডেন্ট বাছাই করুন অথবা সব অনুমোদিত স্টুডেন্ট দিন' };
+
+  return withLock_(function () {
+    const owned = [];
+    for (let i = 0; i < ids.length; i++) {
+      const o = ownExam_(a, ids[i]);
+      if (o.err) return o.err;
+      owned.push(o.exam);
+    }
+    if (mode === 'selected') {
+      const links = allLinks_();
+      for (let i = 0; i < owned.length; i++) {
+        const e = owned[i];
+        const invalid = allowed.some(function (studentId) {
+          return !links.some(function (link) { return String(link.studentId) === studentId && String(link.teacherId) === String(e.teacherId) && link.status === 'approved'; });
+        });
+        if (invalid) return { status: 'error', message: 'Selected students must be approved under the owner of every chosen exam' };
+      }
+    }
+    const sh = examsSheet_();
+    const now = Date.now();
+    owned.forEach(function (e) {
+      sh.getRange(e.row, 7, 1, 2).setValues([[mode, JSON.stringify(mode === 'selected' ? allowed : [])]]);
+      sh.getRange(e.row, 11).setValue(now);
+    });
+    return { status: 'success', updated: owned.length, exams: owned.map(function (e) { return examMetaOut_(getExam_(e.id)); }) };
   });
 }
 function specialStudent_(teacher, studentId) {

@@ -38,6 +38,15 @@
     .quick-class { display: inline-flex; align-items: center; gap: 5px; }
     .quick-class .inp { width: 142px; min-height: 34px; padding: 6px 9px; font-size: 12px; }
     .note-on { color: var(--blue) !important; border-color: var(--blue) !important; }
+    .exam-select { display: inline-flex; align-items: center; gap: 5px; margin-right: 7px; color: var(--muted); font-size: 11px; font-weight: 800; cursor: pointer; vertical-align: 1px; }
+    .exam-select input { width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; }
+    .bulk-access-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: -4px 0 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+    .bulk-access-bar strong { font-size: 13px; }
+    .bulk-access-bar .sub { margin-right: auto; }
+    .audience-student-pick { max-height: 330px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+    .audience-student-pick label { display: flex; gap: 9px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 13px; font-weight: 700; }
+    .audience-student-pick label:last-child { border-bottom: 0; }
+    .audience-student-pick input { accent-color: var(--ink); }
     .exam-notes-list { display: grid; gap: 10px; }
     .exam-note-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-soft); }
     .exam-note-item b { display: block; margin-bottom: 5px; font-size: 13px; }
@@ -203,6 +212,12 @@
             <select class="inp" id="ex-subject-filter" onchange="renderExams()" aria-label="Filter exams by subject" style="max-width:240px;"><option value="">All subjects</option></select>
             <select class="inp" id="ex-class-filter" onchange="renderExams()" aria-label="Filter exams by class" style="max-width:200px;"><option value="">All classes</option></select>
           </div>
+          <div class="bulk-access-bar hide" id="bulk-access-bar">
+            <strong><span id="bulk-access-count">0</span> exams selected</strong><span class="sub">Choose who can take all selected exams.</span>
+            <button class="btn secondary sm" onclick="openAudiencePicker()"><i class="fas fa-users"></i> Set students</button>
+            <button class="btn secondary sm" onclick="selectVisibleExams()"><i class="fas fa-square-check"></i> Select visible</button>
+            <button class="btn secondary sm" onclick="clearExamSelection()">Clear</button>
+          </div>
           <div id="ex-loader" class="pane-loader"><i class="fas fa-circle-notch fa-spin"></i> Loading…</div>
           <div id="ex-list"></div>
           <div class="empty-st hide" id="ex-empty"><i class="fas fa-file-circle-plus"></i><p>No exams yet. Create your first exam.</p></div>
@@ -340,6 +355,21 @@
   </div>
 </div>
 
+<!-- Set student access without opening the full exam editor. -->
+<div class="modal-overlay" id="modal-exam-audience">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-hd"><h3 id="audience-modal-title"><i class="fas fa-users" style="color:var(--blue);"></i> Exam access</h3><button class="modal-close" onclick="closeModal('modal-exam-audience')"><i class="fas fa-times"></i></button></div>
+    <p class="sub" id="audience-modal-help" style="margin:0 0 14px;line-height:1.55;">Set which approved students can take this exam. This never changes questions or existing results.</p>
+    <label class="radio-card on" id="audience-approved-card"><input type="radio" name="audience-mode" value="approved" checked onchange="audienceModeChanged()"><div><b>All my approved students</b><span>Every approved student under you can take the selected exam(s).</span></div></label>
+    <label class="radio-card" id="audience-selected-card"><input type="radio" name="audience-mode" value="selected" onchange="audienceModeChanged()"><div><b>Only selected students</b><span>Only the students checked below can take the selected exam(s).</span></div></label>
+    <div id="audience-pick-wrap" class="hide">
+      <div class="row" style="margin:8px 0;"><button class="btn secondary sm" onclick="audiencePickAll(true)">Select all</button><button class="btn secondary sm" onclick="audiencePickAll(false)">None</button><span class="sub" id="audience-pick-count"></span></div>
+      <div class="audience-student-pick" id="audience-pick-list"></div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:16px;"><button class="btn secondary" onclick="closeModal('modal-exam-audience')">Cancel</button><button class="btn primary" id="audience-save-btn" onclick="saveExamAudience()"><i class="fas fa-floppy-disk"></i> Save access</button></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-paper">
   <div class="modal-box big">
     <div class="modal-hd"><h3 id="paper-title"><i class="fas fa-file-lines"></i> Paper</h3><button class="modal-close" onclick="closeModal('modal-paper')"><i class="fas fa-times"></i></button></div>
@@ -356,6 +386,7 @@
 let ME = null;                 // { role:'admin'|'teacher', teacher:{...} }
 let scope = 'mine';
 let students = [], exams = [], editingId = null, qs = [], resData = null;
+let selectedExamIds = new Set(), audienceExamIds = [];
 let specialStudents = [], specialModels = [];
 
 function $(id) { return document.getElementById(id); }
@@ -606,6 +637,8 @@ function renderExams() {
   const showT = isAdmin() && scope === 'all';
   const filters = refreshExamFilters();
   const visibleExams = exams.filter(e => (!filters.subject || examSubject(e) === filters.subject) && (!filters.classGroup || String(e.classGroup || '').trim() === filters.classGroup));
+  const knownIds = new Set(exams.map(e => String(e.id)));
+  selectedExamIds.forEach(id => { if (!knownIds.has(String(id))) selectedExamIds.delete(id); });
   const groups = visibleExams.reduce((all, exam) => {
     const subject = examSubject(exam) || 'Uncategorized';
     const classGroup = String(exam.classGroup || '').trim() || 'All classes';
@@ -616,7 +649,7 @@ function renderExams() {
   const examCard = e => `
     <div class="exam-row">
       <div>
-        <h3>${esc(e.title)} ${e.live ? '<span class="chip live">LIVE</span>' : '<span class="chip off">Closed</span>'}${e.subject ? `<span class="exam-subject-chip"><i class="fas fa-book"></i>${esc(e.subject)}</span>` : ''}${e.classGroup ? `<span class="exam-subject-chip"><i class="fas fa-users"></i>${esc(e.classGroup)}</span>` : ''}</h3>
+        <h3><label class="exam-select" title="Include this exam in a bulk student-access update"><input type="checkbox" ${selectedExamIds.has(String(e.id)) ? 'checked' : ''} onchange="toggleExamSelection('${esc(e.id)}',this.checked)"> Select</label>${esc(e.title)} ${e.live ? '<span class="chip live">LIVE</span>' : '<span class="chip off">Closed</span>'}${e.subject ? `<span class="exam-subject-chip"><i class="fas fa-book"></i>${esc(e.subject)}</span>` : ''}${e.classGroup ? `<span class="exam-subject-chip"><i class="fas fa-users"></i>${esc(e.classGroup)}</span>` : ''}</h3>
         <div class="meta"><span><i class="far fa-clock"></i> ${e.durationMin} min</span><span><i class="fas fa-list-ol"></i> ${e.qCount} questions</span><span><i class="fas fa-users"></i> ${e.allowMode === 'selected' ? e.allowedIds.length + ' selected' : 'All my students'}</span><span><i class="fas fa-flag-checkered"></i> ${e.participants} submitted</span>${showT ? `<span><i class="fas fa-chalkboard-user"></i> ${esc(e.teacherName)}</span>` : ''}</div>
       </div>
       <div class="right">
@@ -624,6 +657,7 @@ function renderExams() {
         <span class="quick-class"><input class="inp" data-exam-id="${esc(e.id)}" list="exam-class-options" value="${esc(e.classGroup || '')}" placeholder="Class / batch" aria-label="Class or batch for ${esc(e.title)}"><button class="btn secondary sm" onclick="quickSetClass('${esc(e.id)}',this.previousElementSibling)" title="Save class / batch"><i class="fas fa-check"></i></button></span>
         <label class="switch" title="Live / Closed"><input type="checkbox" ${e.live ? 'checked' : ''} onchange="toggleLive('${esc(e.id)}',this.checked)"><span class="sl"></span></label>
         <button class="btn secondary sm" onclick="copyLink('${esc(e.code)}')"><i class="fas fa-link"></i> Link</button>
+        <button class="btn secondary sm" onclick="openAudiencePicker(['${esc(e.id)}'])" title="Choose students who can take this exam"><i class="fas fa-users"></i> Students</button>
         <button class="btn secondary sm" onclick="openResults('${esc(e.id)}')"><i class="fas fa-ranking-star"></i> Results</button>
         <button class="btn secondary sm" onclick="openExamNotes('${esc(e.id)}')" title="View private question notes"><i class="fas fa-note-sticky"></i> Notes</button>
         <button class="btn secondary sm" onclick="editExam('${esc(e.id)}')"><i class="fas fa-pen"></i> Edit</button>
@@ -641,6 +675,21 @@ function renderExams() {
     return `<section class="exam-subject-group"><h2 class="exam-subject-head"><i class="fas fa-folder-open"></i>${esc(subject)} <span class="exam-subject-count">${total} model test${total === 1 ? '' : 's'}</span></h2>${Object.keys(classGroups).sort((a, b) => a === 'All classes' ? 1 : b === 'All classes' ? -1 : a.localeCompare(b)).map(classGroup => `<div class="exam-class-group"><h3 class="exam-class-head"><i class="fas fa-users"></i> ${esc(classGroup)}</h3>${classGroups[classGroup].map(examCard).join('')}</div>`).join('')}</section>`;
   }).join('');
   $('ex-empty').classList.toggle('hide', !!visibleExams.length);
+  updateBulkAccessBar(visibleExams);
+}
+function updateBulkAccessBar(visibleExams) {
+  const count = selectedExamIds.size;
+  $('bulk-access-count').textContent = count;
+  $('bulk-access-bar').classList.toggle('hide', !count);
+  const selectVisible = $('bulk-access-bar').querySelector('[onclick="selectVisibleExams()"]');
+  if (selectVisible) selectVisible.classList.toggle('hide', !visibleExams.some(e => !selectedExamIds.has(String(e.id))));
+}
+function toggleExamSelection(id, selected) { selected ? selectedExamIds.add(String(id)) : selectedExamIds.delete(String(id)); renderExams(); }
+function clearExamSelection() { selectedExamIds.clear(); renderExams(); }
+function selectVisibleExams() {
+  const filters = refreshExamFilters();
+  exams.filter(e => (!filters.subject || examSubject(e) === filters.subject) && (!filters.classGroup || String(e.classGroup || '').trim() === filters.classGroup)).forEach(e => selectedExamIds.add(String(e.id)));
+  renderExams();
 }
 function copyText(t) { navigator.clipboard.writeText(t).then(() => acadToast('Copied: ' + t, 'ok')).catch(() => acadToast(t)); }
 function copyLink(code) { copyText(location.origin + location.pathname.replace(/[^/]*$/, '') + 'exam.html?code=' + code); }
@@ -672,6 +721,62 @@ async function openExamNotes(id) {
     return;
   }
   $('exam-notes-body').innerHTML = '<div class="exam-notes-list">' + noted.map(item => '<article class="exam-note-item"><b><i class="fas fa-note-sticky"></i> Question ' + item.index + '</b>' + (item.question ? '<p style="margin-bottom:8px;color:var(--ink);font-weight:600;">' + esc(item.question) + '</p>' : '') + '<p>' + esc(item.text) + '</p></article>').join('') + '</div>';
+}
+function audienceStudentsFor(examIds) {
+  const targetOwners = new Set(examIds.map(id => (exams.find(e => String(e.id) === String(id)) || {}).teacherId).filter(Boolean).map(String));
+  // A teacher's own panel has one owner. Admins can view all teachers, but a
+  // student may only be granted access to an exam owned by their teacher.
+  if (targetOwners.size > 1) return [];
+  const ownerId = targetOwners.size ? [...targetOwners][0] : String(ME.teacher.id);
+  return students.filter(s => s.status === 'approved' && String(s.teacherId) === String(ownerId));
+}
+function renderAudienceStudents(preselected) {
+  const allowed = new Set((preselected || []).map(String));
+  const eligible = audienceStudentsFor(audienceExamIds);
+  $('audience-pick-list').innerHTML = eligible.length ? eligible.map(s => `<label><input type="checkbox" value="${esc(s.studentId)}" ${allowed.has(String(s.studentId)) ? 'checked' : ''} onchange="countAudiencePick()"><span>${esc(s.name)} <span class="muted" style="font-weight:500;">#${esc(s.studentId)} · ${esc(s.mobile)}</span></span></label>`).join('') : '<div class="sub" style="padding:14px;">No eligible approved students were found. Select exams from one teacher at a time.</div>';
+  countAudiencePick();
+}
+function countAudiencePick() { $('audience-pick-count').textContent = document.querySelectorAll('#audience-pick-list input:checked').length + ' selected'; }
+function audiencePickAll(on) { document.querySelectorAll('#audience-pick-list input').forEach(input => input.checked = on); countAudiencePick(); }
+function audienceModeChanged() {
+  const selected = document.querySelector('input[name=audience-mode]:checked').value === 'selected';
+  $('audience-pick-wrap').classList.toggle('hide', !selected);
+  $('audience-approved-card').classList.toggle('on', !selected);
+  $('audience-selected-card').classList.toggle('on', selected);
+}
+function openAudiencePicker(ids) {
+  const wanted = (ids || [...selectedExamIds]).map(String);
+  audienceExamIds = [...new Set(wanted)].filter(id => exams.some(e => String(e.id) === id));
+  if (!audienceExamIds.length) return acadToast('Select at least one exam first', 'err');
+  const targets = audienceExamIds.map(id => exams.find(e => String(e.id) === id));
+  const ownerCount = new Set(targets.map(e => String(e.teacherId))).size;
+  if (ownerCount > 1) return acadToast('For bulk access, select exams from one teacher at a time', 'err');
+  const allSelected = targets.every(e => e.allowMode === 'selected');
+  const sharedAllowed = allSelected && targets.every(e => JSON.stringify((e.allowedIds || []).map(String).sort()) === JSON.stringify((targets[0].allowedIds || []).map(String).sort()));
+  const mode = allSelected ? 'selected' : 'approved';
+  document.querySelector('input[name=audience-mode][value=' + mode + ']').checked = true;
+  renderAudienceStudents(sharedAllowed ? (targets[0].allowedIds || []) : []);
+  audienceModeChanged();
+  $('audience-modal-title').innerHTML = '<i class="fas fa-users" style="color:var(--blue);"></i> Exam access · ' + audienceExamIds.length + ' exam' + (audienceExamIds.length === 1 ? '' : 's');
+  $('audience-modal-help').textContent = audienceExamIds.length === 1 ? 'Set which approved students can take this exam. This never changes questions or existing results.' : 'The same access setting will be applied to all selected exams. Questions and existing results will not change.';
+  openModal('modal-exam-audience');
+}
+async function saveExamAudience() {
+  const mode = document.querySelector('input[name=audience-mode]:checked').value;
+  const allowedIds = mode === 'selected' ? Array.from(document.querySelectorAll('#audience-pick-list input:checked')).map(input => input.value) : [];
+  if (mode === 'selected' && !allowedIds.length) return acadToast('Select at least one student, or choose all approved students', 'err');
+  const button = $('audience-save-btn'); button.disabled = true; button.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving…';
+  const d = await teacherCall('teacherExamAudienceSet', { examIds: audienceExamIds, allowMode: mode, allowedIds });
+  button.disabled = false; button.innerHTML = '<i class="fas fa-floppy-disk"></i> Save access';
+  if (guard(d)) return;
+  if (d.status !== 'success') return acadToast(d.message || 'Could not save exam access', 'err');
+  (d.exams || []).forEach(updated => {
+    const local = exams.find(e => String(e.id) === String(updated.id));
+    if (local) { local.allowMode = updated.allowMode; local.allowedIds = updated.allowedIds || []; }
+  });
+  selectedExamIds.clear();
+  closeModal('modal-exam-audience'); renderExams();
+  acadToast('Student access saved for ' + (d.updated || audienceExamIds.length) + ' exam' + ((d.updated || audienceExamIds.length) === 1 ? '' : 's'), 'ok');
 }
 async function toggleLive(id, on) {
   const d = await teacherCall('teacherExamLive', { examId: id, live: on });
