@@ -70,6 +70,19 @@
         "driveManaged": true
       },
       {
+        "id": "drv_1BWElONN_Q-XVzc1tNHdTWeRfKkKulRWZ",
+        "desc": "",
+        "hidden": false,
+        "title": "Chapter 1 to 10 ( without 7)  EA",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1PxPNLDSN4CF6Nfgryd8R8hEWuiclZbRF/preview?usp=sharing",
+        "folder": "Semester 4",
+        "driveFileId": "1BWElONN_Q-XVzc1tNHdTWeRfKkKulRWZ",
+        "driveSourceFileId": "1PxPNLDSN4CF6Nfgryd8R8hEWuiclZbRF",
+        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1iurg3ibulYiFkPjpoG1zs_5RuQQHWPcn",
         "desc": "",
         "hidden": false,
@@ -2814,5 +2827,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-05T21:32:06.491Z"
+  "updated": "2026-12-05T21:33:05.816Z"
 }
