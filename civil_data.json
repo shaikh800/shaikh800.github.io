@@ -15,7 +15,8 @@
         "folder": "Semester 4",
         "driveFileId": "16CfPXvJaIRWMmItaWitBT8AEPVie2Tre",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1ow2FQ4qmC6hGnsKv8tnSbkcetCsvt-70",
@@ -28,7 +29,8 @@
         "folder": "Semester 4",
         "driveFileId": "1ow2FQ4qmC6hGnsKv8tnSbkcetCsvt-70",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1YDjEzKPRnLUjggq1dxr1ASAff8SMyBX1",
@@ -41,7 +43,8 @@
         "driveFileId": "1YDjEzKPRnLUjggq1dxr1ASAff8SMyBX1",
         "driveSourceFileId": "1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1-JAtLOMmzjXxGuaPeMfqE-HKdSe_vWew",
@@ -54,7 +57,8 @@
         "driveFileId": "1-JAtLOMmzjXxGuaPeMfqE-HKdSe_vWew",
         "driveSourceFileId": "16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1hn3SjJEHkgxo6tLwNAku9ssgfJiMmFBm",
@@ -67,7 +71,8 @@
         "folder": "Semester 4",
         "driveFileId": "1hn3SjJEHkgxo6tLwNAku9ssgfJiMmFBm",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1-h7rOWdSDDIs1mIZMW1MbS5I8uTYdq8T",
@@ -80,7 +85,8 @@
         "folder": "Semester 4",
         "driveFileId": "1-h7rOWdSDDIs1mIZMW1MbS5I8uTYdq8T",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1sNIt9-OonPPZz0KZy4qXekb-bCZdC3le",
@@ -93,20 +99,8 @@
         "folder": "Semester 4",
         "driveFileId": "1sNIt9-OonPPZz0KZy4qXekb-bCZdC3le",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_163A3fuM7n8HIXLNYSOyriQSkew_68lvT",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1aAy-G3Ksxs80sWEr02ymCJP9OP5iisYP",
-        "title": "Analytical (derivation)",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1aAy-G3Ksxs80sWEr02ymCJP9OP5iisYP/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "163A3fuM7n8HIXLNYSOyriQSkew_68lvT",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1e_bPBCRorhzhZ-LynFkodoLxRqWXJIX3",
@@ -119,7 +113,8 @@
         "folder": "Semester 4",
         "driveFileId": "1e_bPBCRorhzhZ-LynFkodoLxRqWXJIX3",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1sCR0nh3J28mzfI9KcWRjFovI_DioyYpS",
@@ -132,7 +127,8 @@
         "folder": "Semester 4",
         "driveFileId": "1sCR0nh3J28mzfI9KcWRjFovI_DioyYpS",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1eVNlWkUtwRE1VD39gUwtJ4nmAa2nAzrj",
@@ -145,7 +141,8 @@
         "driveFileId": "1eVNlWkUtwRE1VD39gUwtJ4nmAa2nAzrj",
         "driveSourceFileId": "1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1xnG3lC_eRwepQUYEZfWzwOFez4sMH8x9",
@@ -158,7 +155,8 @@
         "folder": "Semester 4",
         "driveFileId": "1xnG3lC_eRwepQUYEZfWzwOFez4sMH8x9",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1JEkwfvfxloGFSiEt2bdZOdTt5VVbfuVZ",
@@ -171,7 +169,8 @@
         "folder": "Semester 4",
         "driveFileId": "1JEkwfvfxloGFSiEt2bdZOdTt5VVbfuVZ",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1g9MNvwxFmEsNqrf8hXndnUG0CAbjC3AU",
@@ -184,7 +183,8 @@
         "folder": "Semester 4",
         "driveFileId": "1g9MNvwxFmEsNqrf8hXndnUG0CAbjC3AU",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1nDQV77kIJ0Sywy9mtRHl5bLs9RldSwcr",
@@ -197,7 +197,8 @@
         "folder": "Semester 4",
         "driveFileId": "1nDQV77kIJ0Sywy9mtRHl5bLs9RldSwcr",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_18vlokZNcyXSLZ49ZNlAEOtfisFhhYb61",
@@ -210,7 +211,8 @@
         "folder": "Semester 4",
         "driveFileId": "18vlokZNcyXSLZ49ZNlAEOtfisFhhYb61",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1JB2cTy1E_CzdcfXSh4Zgi07EADd8dITf",
@@ -223,7 +225,8 @@
         "folder": "Semester 4",
         "driveFileId": "1JB2cTy1E_CzdcfXSh4Zgi07EADd8dITf",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1b0-N-QcgX9zaN3djdFvgdKZEPBLI2tkd",
@@ -236,33 +239,8 @@
         "folder": "Semester 4",
         "driveFileId": "1b0-N-QcgX9zaN3djdFvgdKZEPBLI2tkd",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1r7C7KrLPEqDJpuzEpBEKloaHtTx3tKHM",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1GIWmKxvvuMzxCQE7WY-fyesI_WF02hSy",
-        "title": "Column Buckling",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1GIWmKxvvuMzxCQE7WY-fyesI_WF02hSy/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1r7C7KrLPEqDJpuzEpBEKloaHtTx3tKHM",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_16OBCI4Ebw02Y9VMzevjvYrWpMoa5RI_W",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1VDV02jdAonHZ4fe_oIXjNUIioNLLDpvx",
-        "title": "Conjugate Beam .",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1VDV02jdAonHZ4fe_oIXjNUIioNLLDpvx/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "16OBCI4Ebw02Y9VMzevjvYrWpMoa5RI_W",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1HZHBeFypLUFLaC6P_YP3JadWazizg9vG",
@@ -275,7 +253,8 @@
         "driveFileId": "1HZHBeFypLUFLaC6P_YP3JadWazizg9vG",
         "driveSourceFileId": "14qRk1liie30X4cVJEuBaJuuECYh2F9Wk",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1giXhc32FJ6IGwqyQMnQp-dYTkfy0qefT",
@@ -288,7 +267,8 @@
         "folder": "Semester 4",
         "driveFileId": "1giXhc32FJ6IGwqyQMnQp-dYTkfy0qefT",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1yfENflLh6nn5sMenB5YGSa2TYGwRxp3A",
@@ -301,7 +281,8 @@
         "folder": "Semester 4",
         "driveFileId": "1yfENflLh6nn5sMenB5YGSa2TYGwRxp3A",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1SvE_XLysaVUiBf4sgBpzs4c5obnmenKG",
@@ -314,7 +295,8 @@
         "driveFileId": "1SvE_XLysaVUiBf4sgBpzs4c5obnmenKG",
         "driveSourceFileId": "11II19jpgu_ORZ7qosb-0-EddJvRRSxbm",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/vnd.dwg"
       },
       {
         "id": "drv_1LI4n4rQMQXUwsPFiGjbMhl_iOxF6ZS0Q",
@@ -327,7 +309,8 @@
         "folder": "Semester 4",
         "driveFileId": "1LI4n4rQMQXUwsPFiGjbMhl_iOxF6ZS0Q",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1ErJWz_Vo9dT2tm3w3uKOhHZkPYj_dpm1",
@@ -340,7 +323,8 @@
         "folder": "Semester 4",
         "driveFileId": "1ErJWz_Vo9dT2tm3w3uKOhHZkPYj_dpm1",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1vulZFUERmvamYjSaINx_q-NRORGXyK13",
@@ -353,7 +337,8 @@
         "folder": "Semester 4",
         "driveFileId": "1vulZFUERmvamYjSaINx_q-NRORGXyK13",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_14neilcHC1CHVl0L1O_7zFjkhc2N2MzJz",
@@ -366,7 +351,8 @@
         "folder": "Semester 4",
         "driveFileId": "14neilcHC1CHVl0L1O_7zFjkhc2N2MzJz",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1CwjOLBix408SjnycEjYUbq_r8j_rekZ9",
@@ -379,20 +365,8 @@
         "folder": "Semester 4",
         "driveFileId": "1CwjOLBix408SjnycEjYUbq_r8j_rekZ9",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1Ai2xGDczqLI7rGiPnyhwfw99IeTZbQWK",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1MsJLSybsiJBr7NC-HjJjmEwp1WjXhkUt",
-        "title": "Full solve of solid-2-1",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1MsJLSybsiJBr7NC-HjJjmEwp1WjXhkUt/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1Ai2xGDczqLI7rGiPnyhwfw99IeTZbQWK",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1K6ftxsa-VlQyrAnLyQASUwNAWz6cIoux",
@@ -405,7 +379,8 @@
         "folder": "Semester 4",
         "driveFileId": "1K6ftxsa-VlQyrAnLyQASUwNAWz6cIoux",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1PlduhUby6kFLc-xNaBkTkuW8p9qaKcRe",
@@ -418,20 +393,8 @@
         "folder": "Semester 4",
         "driveFileId": "1PlduhUby6kFLc-xNaBkTkuW8p9qaKcRe",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1M3lnHW8oad43ooSqejmdYysJojjel0__",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1jDDW0G6vxip04BzoUmOudzPLQMMN-HaD",
-        "title": "Kern of a section",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1jDDW0G6vxip04BzoUmOudzPLQMMN-HaD/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1M3lnHW8oad43ooSqejmdYysJojjel0__",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1aMHitC2fpB6perkazZH8Rs2bkA6zWoph",
@@ -444,20 +407,8 @@
         "driveFileId": "1aMHitC2fpB6perkazZH8Rs2bkA6zWoph",
         "driveSourceFileId": "1y9XtlJ_hW5AHpnNfQAi8tMNUPP-u4iGs",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1ni2QCD2zU-ws_gTxye6ArjHt4fDYXUZE",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1EcysLH_anjD5GaScur-FWT1hOCiYXOoT",
-        "title": "Lecture 1 Tortion",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1EcysLH_anjD5GaScur-FWT1hOCiYXOoT/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1ni2QCD2zU-ws_gTxye6ArjHt4fDYXUZE",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1I-G8NKklIA8Cgh3WO7h99j-hcYleGvWj",
@@ -470,20 +421,8 @@
         "folder": "Semester 4",
         "driveFileId": "1I-G8NKklIA8Cgh3WO7h99j-hcYleGvWj",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1chmaugpIPKCj8UC7rPMUfnIwCFlRQ25B",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1r5lhMZ-id0jMFDWDVFJfMwHicMHlqU6g",
-        "title": "Math (Analytical) + Mohr circle",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1r5lhMZ-id0jMFDWDVFJfMwHicMHlqU6g/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1chmaugpIPKCj8UC7rPMUfnIwCFlRQ25B",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1gtnTFbNnI2KQeCO2gbjLu-1BN_9YMrrl",
@@ -496,7 +435,8 @@
         "folder": "Semester 4",
         "driveFileId": "1gtnTFbNnI2KQeCO2gbjLu-1BN_9YMrrl",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_11eDhimai4f6i1ouc9qis17iI3jjTzafE",
@@ -509,7 +449,8 @@
         "folder": "Semester 4",
         "driveFileId": "11eDhimai4f6i1ouc9qis17iI3jjTzafE",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_133fFxgxfK0IcMTIQI2mgZDAlwHnSEydg",
@@ -522,7 +463,8 @@
         "folder": "Semester 4",
         "driveFileId": "133fFxgxfK0IcMTIQI2mgZDAlwHnSEydg",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1QSFv8ttabi13uusmrbD62zUCMUhnu31s",
@@ -535,7 +477,8 @@
         "folder": "Semester 4",
         "driveFileId": "1QSFv8ttabi13uusmrbD62zUCMUhnu31s",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1Gx4d6SdEf_uDLAvvF_vu5aMHHcVMihxJ",
@@ -548,7 +491,8 @@
         "folder": "Semester 4",
         "driveFileId": "1Gx4d6SdEf_uDLAvvF_vu5aMHHcVMihxJ",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1gm3cYvrjxXOs4vNCrN8JjLON0_uBMTl2",
@@ -561,7 +505,8 @@
         "driveFileId": "1gm3cYvrjxXOs4vNCrN8JjLON0_uBMTl2",
         "driveSourceFileId": "1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1S5Otlg7aM5QpGrnUY8CUjTSKIvnKWtZK",
@@ -574,7 +519,8 @@
         "driveFileId": "1S5Otlg7aM5QpGrnUY8CUjTSKIvnKWtZK",
         "driveSourceFileId": "1uMj_vOcWHlTJ-_R0l27_U78nMoAbICuh",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1x-lE5Pl49ssfJ68G6QFlQ2YYxCo3My1a",
@@ -587,7 +533,8 @@
         "folder": "Semester 4",
         "driveFileId": "1x-lE5Pl49ssfJ68G6QFlQ2YYxCo3My1a",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1BYAPM66bAI8zlkYc9FbacTGZRh1mtVHV",
@@ -600,7 +547,8 @@
         "folder": "Semester 4",
         "driveFileId": "1BYAPM66bAI8zlkYc9FbacTGZRh1mtVHV",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1As1cGxcl7XwGVGOu9ImiFgnMivzECSX2",
@@ -613,7 +561,8 @@
         "folder": "Semester 4",
         "driveFileId": "1As1cGxcl7XwGVGOu9ImiFgnMivzECSX2",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_14N8fDGSTz1vihiFplK2mB8pz2N0BSkbW",
@@ -626,7 +575,8 @@
         "folder": "Semester 4",
         "driveFileId": "14N8fDGSTz1vihiFplK2mB8pz2N0BSkbW",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1TaIyqxRWYlpdnVuKix91KDEfnuffmu2V",
@@ -639,7 +589,8 @@
         "folder": "Semester 4",
         "driveFileId": "1TaIyqxRWYlpdnVuKix91KDEfnuffmu2V",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1ZHr5wecF5MlUZE0rzcCQS5RxMgZuCpB5",
@@ -652,7 +603,8 @@
         "folder": "Semester 4",
         "driveFileId": "1ZHr5wecF5MlUZE0rzcCQS5RxMgZuCpB5",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_17nuqAU72V5Li9m4Ill3qx3nkSYMPV-j8",
@@ -665,7 +617,8 @@
         "folder": "Semester 4",
         "driveFileId": "17nuqAU72V5Li9m4Ill3qx3nkSYMPV-j8",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1yPJZhcYMUTmvuk0q5QJl0ATGQpMwnfTl",
@@ -678,7 +631,8 @@
         "folder": "Semester 4",
         "driveFileId": "1yPJZhcYMUTmvuk0q5QJl0ATGQpMwnfTl",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1r0LiXdy7--h09o8KE91aPIf2A55LKUXg",
@@ -691,46 +645,8 @@
         "folder": "Semester 4",
         "driveFileId": "1r0LiXdy7--h09o8KE91aPIf2A55LKUXg",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1WpZ57Y65Jeh-XnSwrjA1e5HGlQu2trSQ",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1STMtjwYlB90OzABtaqlA_xT-pvFn_pcS",
-        "title": "Singer book Full Solution",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1STMtjwYlB90OzABtaqlA_xT-pvFn_pcS/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1WpZ57Y65Jeh-XnSwrjA1e5HGlQu2trSQ",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_123_z28PL8qDdh2MjwnM7FRM4IGQq3eeW",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1rB4jqT5qaIZUfqCKY8H8aCvutYsnWR8u",
-        "title": "singer solution 2-2[Torsion & Helical spring]",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1rB4jqT5qaIZUfqCKY8H8aCvutYsnWR8u/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "123_z28PL8qDdh2MjwnM7FRM4IGQq3eeW",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_19IHySq3EFyxRTdNNU4rOImtWLNCKKlJt",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1INaCVzTTufJjKh4f3JwDNggsT_DaQw1S",
-        "title": "Singer's Solution by Jhankar",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1INaCVzTTufJjKh4f3JwDNggsT_DaQw1S/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "19IHySq3EFyxRTdNNU4rOImtWLNCKKlJt",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_14KRgmyyVZ0ctkP0VBwFI7bNhYJlPfr9L",
@@ -743,7 +659,8 @@
         "folder": "Semester 4",
         "driveFileId": "14KRgmyyVZ0ctkP0VBwFI7bNhYJlPfr9L",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1LdjMclg-83Upoxt0-JRx6rZyfrh9hbg9",
@@ -756,46 +673,8 @@
         "folder": "Semester 4",
         "driveFileId": "1LdjMclg-83Upoxt0-JRx6rZyfrh9hbg9",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1-MY4b4E76T5LYdI47jkagRfQXAf-aHbv",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1ucMJTd3iVSA6jSuOkEjUjK58EFQAXF0a",
-        "title": "SM 2 math chapter 6",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1ucMJTd3iVSA6jSuOkEjUjK58EFQAXF0a/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1-MY4b4E76T5LYdI47jkagRfQXAf-aHbv",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_10etBMwartRzpZvKKqdXeZD_OTdxVgKC0",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "16wuvW-f6d0vNWLGSgcFKjPeoApo_v23K",
-        "title": "SM singer-chapter-6-solution-manual_compress",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/16wuvW-f6d0vNWLGSgcFKjPeoApo_v23K/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "10etBMwartRzpZvKKqdXeZD_OTdxVgKC0",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1CrjnOe232w37oEqn_UGScBIZxdJmfIHv",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1kXyJYv0jxFpQ1Gd8za54SrTUzxTmvh6S",
-        "title": "SM singer-chapter-6-solution-manual_compress",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1kXyJYv0jxFpQ1Gd8za54SrTUzxTmvh6S/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1CrjnOe232w37oEqn_UGScBIZxdJmfIHv",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1hKrJNFKPw8oInvH16XE0azV-kX7MfVM2",
@@ -808,7 +687,8 @@
         "folder": "Semester 4",
         "driveFileId": "1hKrJNFKPw8oInvH16XE0azV-kX7MfVM2",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1XcHi2jMMzC2jWS39eARWOyeF3-bAoHwK",
@@ -821,7 +701,8 @@
         "folder": "Semester 4",
         "driveFileId": "1XcHi2jMMzC2jWS39eARWOyeF3-bAoHwK",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_1ISfi28tpcSsbEW3vgVHCLvCIe6GJv4-2",
@@ -834,7 +715,8 @@
         "folder": "Semester 4",
         "driveFileId": "1ISfi28tpcSsbEW3vgVHCLvCIe6GJv4-2",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       },
       {
         "id": "drv_18NUIhFr6fu0WGci5_NB3hE_vrx519bGd",
@@ -847,7 +729,8 @@
         "folder": "Semester 4",
         "driveFileId": "18NUIhFr6fu0WGci5_NB3hE_vrx519bGd",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1aJ3j1UyTZfeWqd3vMETCpcHP15H-yWYy",
@@ -860,7 +743,8 @@
         "folder": "Semester 4",
         "driveFileId": "1aJ3j1UyTZfeWqd3vMETCpcHP15H-yWYy",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "image/jpeg"
       }
     ],
     "5": [
@@ -875,7 +759,8 @@
         "hidden": false,
         "driveFileId": "1Mfh0iuY953eg6G4Zxuj5LWIURfSpHPNB",
         "driveFolderId": "1ojxSy5jvyTWw1y71YcjbYEMWRDaI_e0E",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mp90atblbabv",
@@ -888,7 +773,8 @@
         "hidden": false,
         "driveFileId": "1mBBgOcJ3kAQI6Wb-Wxm7CnkBlfLRFjFz",
         "driveFolderId": "15zgLf90oV3ZHOfyPzQG3tEu1fo6SML7B",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       }
     ],
     "6": [
@@ -902,7 +788,8 @@
         "folder": "Semester 6",
         "driveFileId": "1jlw2doD3JqAiRCyxtSjz91TWmy6eqn8C",
         "driveFolderId": "1TZzWMzVUfIiTga6xbxknRfBYvbBETBGm",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
@@ -914,7 +801,8 @@
         "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
         "driveFileId": "1VydNPw5JuJ9RO38-vS7dOg92uIhotDsW",
         "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
@@ -926,7 +814,8 @@
         "folder": "Semester 6/CE 601 Structural Analysis and Design-II",
         "driveFileId": "19YAa9yB54JhIfE2YlD03NK0OvXcUh7lF",
         "driveFolderId": "1JOsNOPx2nbxHxb01ldsNMjVyIppotf_E",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1pfomG6G_juLMS27D05HzHFX577DuOKr2",
@@ -938,7 +827,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1pfomG6G_juLMS27D05HzHFX577DuOKr2",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
@@ -950,7 +840,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1BuvJFZ-F9AeDFyWmHRqdy1H71ZkOGmS-",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
@@ -962,7 +853,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1DashEez2eaG_70hDZXUcf5B2QeMGY5Gu",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
@@ -974,7 +866,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1BAHOzi9KdpVPsvoS1EhonVOjfpxKN0T2",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
@@ -986,7 +879,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1AIswgVIz-uBXTiSqmANyzmMjaDPNK9US",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
@@ -998,7 +892,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1DWwJAQMP7yVzlcWGYSZE467kpM43DHZB",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
@@ -1010,7 +905,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
@@ -1022,7 +918,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
         "driveFileId": "1ygpndUs5Fqu92zS0d5aFHFPdK9Z-nfLs",
         "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mww5x5j0mmr4",
@@ -1035,7 +932,8 @@
         "hidden": false,
         "driveFileId": "11lwfiHORNWWQWl9H6eUWHz1rr9LJnW3M",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
@@ -1047,7 +945,8 @@
         "folder": "Semester 6/CE 604 Principles of Foundation Engineering",
         "driveFileId": "1US2wbW5GG0IWl6aWHnJOQfJF5xeMVeiw",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mww5x1my6qyv",
@@ -1060,7 +959,8 @@
         "hidden": false,
         "driveFileId": "1nrZKJykndkh2IuFYbDLUuQIuLOysu83v",
         "driveFolderId": "1oxzSQQzG9T-2TrrFKxA6BjfEOfYs7S4P",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1xgqjBa7S4xWNLeIdAa_RxtX8RXOVcrvT",
@@ -1072,7 +972,8 @@
         "folder": "Semester 6/CE 605 Transportation Engineering- I Transport & Traffic Design",
         "driveFileId": "1xgqjBa7S4xWNLeIdAa_RxtX8RXOVcrvT",
         "driveFolderId": "1mgcXz5mQF6-_Fhi397is2NzVSEiMQuAV",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1bS_KNRBsGT9ylHbQf94ntIAr2mx9xwl6",
@@ -1084,7 +985,8 @@
         "folder": "Semester 6/CE 605 Transportation Engineering- I Transport & Traffic Design",
         "driveFileId": "1bS_KNRBsGT9ylHbQf94ntIAr2mx9xwl6",
         "driveFolderId": "1mgcXz5mQF6-_Fhi397is2NzVSEiMQuAV",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
@@ -1096,7 +998,8 @@
         "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
         "driveFileId": "1pbSPR5ll4wiExMKgZmXSl_JEze6VAgtK",
         "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_19x5m950j_gOh-kU2cTsJkuxMhwiYPgti",
@@ -1108,7 +1011,8 @@
         "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
         "driveFileId": "19x5m950j_gOh-kU2cTsJkuxMhwiYPgti",
         "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
@@ -1120,7 +1024,8 @@
         "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
         "driveFileId": "1XwBcE6h2UNxaXYHH2oPg3VfJVDdoGmaI",
         "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
@@ -1132,7 +1037,8 @@
         "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
         "driveFileId": "1oq1Fj6RFRJRqafNV7oV6pRiEFpbBMkGV",
         "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
@@ -1144,7 +1050,8 @@
         "folder": "Semester 6/CE 606 Transportation Engineering Sessional I",
         "driveFileId": "1okrKaXyJ5xSIuev0kluNfX5hqwD6_69Y",
         "driveFolderId": "15XsNjG0pY7jxJmymmKxASQH9aT74BDrj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1pbZTVqUstNH8uQzxX-fHNnWksAzBm0Fd",
@@ -1156,7 +1063,8 @@
         "folder": "Semester 6/CE 607 Hydrology",
         "driveFileId": "1pbZTVqUstNH8uQzxX-fHNnWksAzBm0Fd",
         "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
@@ -1168,7 +1076,8 @@
         "folder": "Semester 6/CE 607 Hydrology",
         "driveFileId": "1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
         "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
@@ -1180,7 +1089,8 @@
         "folder": "Semester 6/CE 607 Hydrology",
         "driveFileId": "1owcku4wQqTcAMvi1Z41BmbsSmhjG-p0J",
         "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mww63lqbhbvk",
@@ -1193,7 +1103,8 @@
         "hidden": false,
         "driveFileId": "1YXgpg-Flzg-jLTp3VUjFXLXKxer2ehmd",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
@@ -1205,7 +1116,8 @@
         "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "driveFileId": "1Xq9CQeyHlhaXZH14YRAX0LMFHSo8OYtv",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
@@ -1217,7 +1129,8 @@
         "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "driveFileId": "1Wclqeaa4ECWWkRIwuLoWAFzgq7A-wqt3",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
@@ -1229,7 +1142,8 @@
         "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "driveFileId": "1xwkNgDBKKBhqPXvwJpq0tfFOAdH_uZU7",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
@@ -1241,7 +1155,8 @@
         "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "driveFileId": "1VcVMapvlMTl6uOPgCDngV4FRbYfg9LDO",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
@@ -1253,7 +1168,8 @@
         "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
         "driveFileId": "1PxJWJvuf148ZGMRrxwfwXKWdQkSW3IGI",
         "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mvmg7ubffvpn",
@@ -1266,7 +1182,8 @@
         "hidden": false,
         "driveFileId": "1wZWlWzI0bN4zdq1iotEEInzd8cScYHFs",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mvmg96579d2g",
@@ -1279,7 +1196,8 @@
         "hidden": false,
         "driveFileId": "1PLb5seBdbRpz_I6uTDDcjSZWy34Nmtq3",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
@@ -1291,7 +1209,8 @@
         "folder": "Semester 6/Questions",
         "driveFileId": "1wwEwLybaFQDtF8JAR-nZ2JY_1F-wQ5g-",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mvmg8qi5gksy",
@@ -1304,7 +1223,8 @@
         "hidden": false,
         "driveFileId": "1rv8vgTzF6mkuVoDk04PEE4E-gz4wmlH1",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mvmg8d57rr24",
@@ -1317,7 +1237,8 @@
         "hidden": false,
         "driveFileId": "1HxUzqkyyAWNSDhEmBj3WqBdykqSgjsZy",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "mvmg73dob7yu",
@@ -1330,7 +1251,8 @@
         "hidden": false,
         "driveFileId": "1sSH3MZgXWeLB7Y_LqBQoKtd3lXVOHdmI",
         "driveFolderId": "1Mhkw7_bol4CBTLWTywuLX4D8g1rwfO4_",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
@@ -1342,7 +1264,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
         "driveFileId": "1TEVGpsMwg5aLo0MumkanN3a_zc5TxqKR",
         "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
@@ -1354,7 +1277,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
         "driveFileId": "19fwzceULEwYvAwqSNQ1Bkk5Xzz2stnvb",
         "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
@@ -1366,7 +1290,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
         "driveFileId": "1tDfOCAoMfTJJxpOFYIPKoXF-cHBdge3t",
         "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       },
       {
         "id": "drv_1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
@@ -1378,7 +1303,8 @@
         "folder": "Semester 6/CE 602 Design of Concrete Structures- II/RCC Books",
         "driveFileId": "1kB2lmbSyAkNDxr0g6OHnETQ6AdIVGDwL",
         "driveFolderId": "1XxdMwKH8Z_FGW5pFxDWmDmV7BBa-pIhj",
-        "driveManaged": true
+        "driveManaged": true,
+        "driveMimeType": "application/pdf"
       }
     ],
     "7": [],
@@ -2941,5 +2867,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-07T16:54:58.934Z"
+  "updated": "2026-12-07T16:59:13.894Z"
 }
