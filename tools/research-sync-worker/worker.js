@@ -707,6 +707,9 @@ async function listDriveChildren(env, parentId, pageToken = '') {
 }
 
 const DRIVE_SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
+function isCivilImageMime(mime) {
+  return /^image\/(avif|bmp|gif|jpe?g|png|svg\+xml|webp|x-icon)$/i.test(String(mime || '').trim());
+}
 function driveQueryValue(value) { return String(value || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 async function cleanupStaleSemester4SourceShortcuts(env, semester4Id, shouldStart) {
   const sourceRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
@@ -1110,7 +1113,8 @@ async function syncDriveMirror(env) {
   const publicChecks = [];
   for (const hit of visibleFound) {
     const old = byDriveId.get(hit.file.id);
-    const isPreviewable = hit.contentMime === 'application/pdf' || hit.contentMime.startsWith('image/');
+    const isImage = isCivilImageMime(hit.contentMime);
+    const isPreviewable = hit.contentMime === 'application/pdf' || isImage;
     const title = isPreviewable ? hit.file.name.replace(/\.[^.]+$/, '') : hit.file.name;
     const item = old || { id: `drv_${hit.file.id}`, desc: '', hidden: false };
     if (hit.file.mimeType === DRIVE_SHORTCUT_MIME) item.driveSourceFileId = hit.contentId;
@@ -1119,11 +1123,13 @@ async function syncDriveMirror(env) {
       delete item.driveSourceFileId;
     }
     item.title = title;
-    item.type = hit.contentMime === 'application/pdf' ? 'pdf' : hit.contentMime.startsWith('image/') ? 'image' : 'drive';
+    item.type = hit.contentMime === 'application/pdf' ? 'pdf' : isImage ? 'image' : 'drive';
     item.driveMimeType = hit.contentMime;
-    item.src = isPreviewable
+    item.src = hit.contentMime === 'application/pdf'
       ? `https://drive.google.com/file/d/${hit.contentId}/preview?usp=sharing`
-      : `https://drive.google.com/file/d/${hit.contentId}/view?usp=sharing`;
+      : isImage
+        ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(hit.contentId)}`
+        : `https://drive.google.com/file/d/${hit.contentId}/view?usp=sharing`;
     item.folder = hit.folder; item.driveFileId = hit.file.id; item.driveFolderId = hit.folderId; item.driveManaged = true;
     for (let n = 1; n <= 8; n++) data.semesters[n] = (data.semesters[n] || []).filter(x => x !== item);
     (data.semesters[hit.semester] ||= []).push(item);

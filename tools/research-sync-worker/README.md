@@ -88,9 +88,10 @@ The configured public source is mirrored as Drive **shortcuts** below
 page uses that hierarchy for its Semester 4 folder navigation. Shortcuts use no
 service-account storage quota, retain the source's latest content, and allow
 the Worker to discover new source files safely in bounded scheduled batches.
-The Worker mirrors every non-folder file from this folder; PDFs and images
-keep their site previews, while other files open from Drive. Source-side files
-are never modified or deleted. Scheduled `Drive mirror progress` logs include
+The Worker mirrors every non-folder file from this folder; PDFs keep their
+embedded preview, browser-supported images use direct Drive image URLs, and
+other files open from Drive. Source-side files are never modified or deleted.
+Scheduled `Drive mirror progress` logs include
 the current source path, batch offset, pending-folder count, and any item
 errors; the source import is complete when `semester4.finished` is `true`.
 Source folder shortcuts are traversed using their displayed names without

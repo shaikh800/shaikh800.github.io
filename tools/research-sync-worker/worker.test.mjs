@@ -137,6 +137,8 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     ['source-file', { id: 'source-file', name: 'Programming_Notes.pdf', mimeType: 'application/pdf', parents: ['source-course'] }],
     ['source-slide', { id: 'source-slide', name: 'Lecture_Slides.pptx', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', parents: ['source-course'] }],
     ['source-code', { id: 'source-code', name: 'Program_Source.c', mimeType: 'text/x-csrc', parents: ['source-semester'] }],
+    ['source-image', { id: 'source-image', name: 'Solid - 2.jpg', mimeType: 'image/jpeg', parents: ['source-semester'] }],
+    ['source-dwg', { id: 'source-dwg', name: 'duplex.dwg', mimeType: 'image/vnd.dwg', parents: ['source-semester'] }],
     ['source-folder-shortcut', {
       id: 'source-folder-shortcut',
       name: 'Previous year Question',
@@ -362,7 +364,7 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
   try {
     await runScheduled();
     assert.equal(progressReports[0].semester4.sourcePath, '');
-    assert.equal(progressReports[0].semester4.processed, 4, 'scheduled logs should expose source traversal progress');
+    assert.equal(progressReports[0].semester4.processed, 6, 'scheduled logs should expose source traversal progress');
     assert.ok(files.has('semester4-course'), 'a source folder should be mirrored below Semester 4');
     assert.deepEqual(files.get('shortcut-old').parents, ['semester-4'], 'the existing shortcut remains visible until its source folder is processed');
     await runScheduled();
@@ -379,6 +381,8 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     const previousYear = latestData.semesters[4].find(item => item.title === 'Prior_Year');
     const slideItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-slide');
     const sourceItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-code');
+    const imageItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-image');
+    const dwgItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-dwg');
     assert.ok(files.has('semester4-previous-year'), 'a source folder shortcut should create a mirrored folder');
     assert.ok(previousYear, 'files below a folder shortcut should be reconciled to the site');
     assert.equal(previousYear.folder, 'Semester 4/Previous year Question', 'files below a folder shortcut should retain its displayed path');
@@ -389,6 +393,13 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     assert.equal(slideItem.src, 'https://drive.google.com/file/d/source-slide/view?usp=sharing');
     assert.ok(sourceItem, 'source-code files should be imported');
     assert.equal(sourceItem.type, 'drive');
+    assert.ok(imageItem, 'raster image files should be imported');
+    assert.equal(imageItem.type, 'image');
+    assert.equal(imageItem.src, 'https://drive.google.com/uc?export=view&id=source-image');
+    assert.ok(dwgItem, 'DWG files reported under image MIME types should be imported as Drive links');
+    assert.equal(dwgItem.type, 'drive');
+    assert.equal(dwgItem.title, 'duplex.dwg');
+    assert.equal(dwgItem.src, 'https://drive.google.com/file/d/source-dwg/view?usp=sharing');
     assert.equal(files.get('shortcut-stale').trashed, true, 'only stale Worker-managed destination shortcuts are trashed');
     assert.ok(!latestData.semesters[4].some(item => item.driveFileId === 'shortcut-stale'), 'old-source entries should be replaced on the site');
     assert.equal(kv.get('semester4-selected-source-folder-v2'), 'source-semester', 'the configured source folder should override the old cached selection');

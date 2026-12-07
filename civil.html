@@ -1250,6 +1250,11 @@
       for (const p of patterns) { const m = url.match(p); if (m) return m[1]; }
       return null;
     }
+    function isCivilImageItem(item) {
+      if (item.type !== 'image') return false;
+      if (!item.driveMimeType) return true;
+      return /^image\/(avif|bmp|gif|jpe?g|png|svg\+xml|webp|x-icon)$/i.test(String(item.driveMimeType).trim());
+    }
 
     document.getElementById('r-gdrive').addEventListener('input', function() {
       const id = extractDriveId(this.value.trim());
@@ -1622,11 +1627,16 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       // Render Files
       files.forEach(it => {
         const isPdf = it.type === 'pdf';
-        const isImage = it.type === 'image';
-        const isDriveFile = it.type === 'drive';
+        const isImage = isCivilImageItem(it);
+        const isDriveFile = it.type === 'drive' || (it.type === 'image' && !isImage);
         const fileIcon = isPdf ? 'fa-file-pdf' : isImage ? 'fa-image' : 'fa-file-lines';
         const fileExtension = String(it.title || '').match(/\.([^.]+)$/);
-        const typeLabel = isDriveFile ? (fileExtension ? fileExtension[1].slice(0, 8).toUpperCase() : 'DRIVE FILE') : it.type.toUpperCase();
+        const driveMimeType = String(it.driveMimeType || '').toLowerCase();
+        const driveTypeLabel = fileExtension ? fileExtension[1].slice(0, 8).toUpperCase()
+          : driveMimeType === 'image/vnd.dwg' ? 'DWG'
+            : driveMimeType === 'image/vnd.dxf' ? 'DXF' : 'DRIVE FILE';
+        const typeLabel = isDriveFile ? driveTypeLabel : it.type.toUpperCase();
+        const cardType = isDriveFile ? 'drive' : it.type;
 
         // ── Private / locked card for non-admin ──
         if (it.hidden && !adminMode) {
@@ -1639,7 +1649,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               </div>`;
           } else {
             finalHtml += `
-              <div class="resource-card locked-card type-${it.type}">
+              <div class="resource-card locked-card type-${cardType}">
                 <div class="rc-thumb locked-thumb">
                   <i class="rc-icon fas fa-lock" style="color:var(--muted);opacity:0.45;"></i>
                 </div>
@@ -1693,7 +1703,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         else thumbHtml = `<i class="${fallbackIcon}" aria-hidden="true"></i>`;
 
         finalHtml += `
-          <div class="resource-card type-${it.type}" data-id="${it.id}" data-sem="${n}" style="position:relative;">
+          <div class="resource-card type-${cardType}" data-id="${it.id}" data-sem="${n}" style="position:relative;">
             ${privateBadge}
             <div class="rc-thumb">${thumbHtml}</div>
             <div class="rc-body">
@@ -1796,15 +1806,32 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         src = await getFile(src.slice(4));
         if (!src) { toast('File not found. IndexedDB was cleared.', 'error'); return; }
       }
+      const isImage = isCivilImageItem(item);
       if (item.type === 'pdf') {
         openPdfViewer(src, item.title);
-      } else if (item.type === 'image') {
+      } else if (isImage) {
         document.getElementById('img-modal-title').innerHTML = `<i class="fas fa-image" style="color:var(--green);margin-right:8px;"></i>${esc(item.title)}`;
-        document.getElementById('img-view').src = src;
+        const image = document.getElementById('img-view');
+        const imageId = extractDriveId(src);
+        let triedThumbnail = false;
+        image.onerror = () => {
+          if (imageId && !triedThumbnail) {
+            triedThumbnail = true;
+            image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(imageId)}&sz=w1600`;
+          } else {
+            image.onerror = null;
+            toast('Image preview could not be loaded. Check the Drive file access.', 'error');
+          }
+        };
+        image.src = imageId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(imageId)}` : src;
         document.getElementById('img-desc').textContent = item.desc || '';
         openModal('modal-image');
       } else {
-        if (src) window.open(src, '_blank', 'noopener,noreferrer');
+        const driveId = item.driveSourceFileId || extractDriveId(src);
+        const driveUrl = driveId
+          ? `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view?usp=sharing`
+          : src;
+        if (driveUrl) window.open(driveUrl, '_blank', 'noopener,noreferrer');
         else toast('Drive link is unavailable.', 'error');
       }
     }
