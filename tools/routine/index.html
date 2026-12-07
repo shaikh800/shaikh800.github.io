@@ -960,7 +960,12 @@
       el.classList.add(...(active?deskActive:deskInactive));
     });
 
-    if (isPreview) syncMobilePreview();
+    if (isPreview) {
+      // Always refresh time when switching to preview tab
+      const t=getCurrentTimeFormatted();
+      const mob=document.getElementById('waTimeNowMob'); if(mob) mob.textContent=t;
+      syncMobilePreview();
+    }
     if (isRoutine) renderWeeklyRoutineView();
     // Instant scroll on tab switch (smooth feels laggy on mobile)
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1276,19 +1281,21 @@
 
   function renderPreview(){
     const text=generateMessageText();
-    document.getElementById('waTimeNow').textContent=getCurrentTimeFormatted();
+    const timeNow=getCurrentTimeFormatted();
+    document.getElementById('waTimeNow').textContent=timeNow;
     if(!state.manualEdit){
       state.manualText=text;
       document.getElementById('waManualTextarea').value=text;
     }
     document.getElementById('waPreviewRender').innerHTML=highlightMsg(text);
-    // Sync mobile preview if visible
-    if(state.activeTab==='preview') syncMobilePreview();
+    // Always sync mobile preview (time must stay current regardless of active tab)
+    syncMobilePreview(text, timeNow);
   }
 
-  function syncMobilePreview(){
-    const text=generateMessageText();
-    document.getElementById('waTimeNowMob').textContent=getCurrentTimeFormatted();
+  function syncMobilePreview(cachedText, cachedTime){
+    const text=cachedText||generateMessageText();
+    const timeNow=cachedTime||getCurrentTimeFormatted();
+    document.getElementById('waTimeNowMob').textContent=timeNow;
     if(!state.manualEditMob){
       state.manualTextMob=text;
       document.getElementById('waManualTextareaMob').value=text;
@@ -1520,10 +1527,21 @@
     _cleanupDrag(e.currentTarget);
 
     if (src !== null && tgt !== null && src !== tgt) {
+      // Save times in their current positional order BEFORE reorder
+      const times = state.currentClasses.map(c => c.time);
+      // Move the class object to new position
       const item = state.currentClasses.splice(src, 1)[0];
       state.currentClasses.splice(tgt, 0, item);
+      // Reassign times back to positional slots (slot time stays, content moves)
+      state.currentClasses.forEach((cls, i) => { cls.time = times[i]; });
       showToast('ক্রম পরিবর্তন হয়েছে ✓');
     }
+
+    // Force-refresh time on both previews immediately after reorder
+    const t=getCurrentTimeFormatted();
+    ['waTimeNow','waTimeNowMob'].forEach(id=>{
+      const el=document.getElementById(id); if(el) el.textContent=t;
+    });
 
     renderClassList();
     renderPreview();
@@ -1867,11 +1885,13 @@
     if(now.getHours()>=14) defaultDate.setDate(defaultDate.getDate()+1);
     setDateAndLoad(defaultDate);
 
+    // Live clock: update every second so time is always current
     setInterval(()=>{
+      const t=getCurrentTimeFormatted();
       ['waTimeNow','waTimeNowMob'].forEach(id=>{
-        const el=document.getElementById(id); if(el) el.textContent=getCurrentTimeFormatted();
+        const el=document.getElementById(id); if(el) el.textContent=t;
       });
-    },60000);
+    },1000);
 
     document.addEventListener('keydown',function(e){
       if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); copyMessage(); }
