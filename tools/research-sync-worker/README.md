@@ -84,11 +84,12 @@ complete scan.
 ### Semester 4 public-source mirror
 
 The configured public source is mirrored as Drive **shortcuts** below
-`Semester Resources/Semester 4` only. Shortcuts use no service-account storage
-quota, retain the source's latest content, and allow the Worker to discover new
-source files safely over scheduled runs. The Worker continues to mirror PDFs
-and images from this folder to the Civil page. Source-side files are never
-modified or deleted.
+`Semester Resources/Semester 4`, with its folder hierarchy preserved. The Civil
+page uses that hierarchy for its Semester 4 folder navigation. Shortcuts use no
+service-account storage quota, retain the source's latest content, and allow
+the Worker to discover new source files safely in bounded scheduled batches.
+The Worker mirrors PDFs and images from this folder; source-side files are
+never modified or deleted.
 
 ## Private Research Files in the site
 

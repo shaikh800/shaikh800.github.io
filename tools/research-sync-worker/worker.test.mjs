@@ -37,7 +37,7 @@ test('Drive scans resume in bounded pages and reconcile only when complete', asy
       }],
     },
   };
-  const kv = new Map();
+  const kv = new Map([['semester4-selected-source-folder-v1', 'source-root']]);
   const fetchCalls = [];
   let githubWrites = 0;
   const encodeGithubContent = value => Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
@@ -118,6 +118,216 @@ test('Drive scans resume in bounded pages and reconcile only when complete', asy
     await runScheduled();
     assert.equal(fetchCalls.filter(call => call.url.hostname === 'www.googleapis.com').length, 1);
     assert.ok(fetchCalls.length <= 2, 'public-access repair should process only a small queued batch');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('Semester 4 source folders are mirrored and existing shortcuts move into them', async () => {
+  const originalFetch = globalThis.fetch;
+  const folderMime = 'application/vnd.google-apps.folder';
+  const shortcutMime = 'application/vnd.google-apps.shortcut';
+  const files = new Map([
+    ['root', { id: 'root', name: 'Resources', mimeType: folderMime, parents: [] }],
+    ['semester-4', { id: 'semester-4', name: 'Semester 4', mimeType: folderMime, parents: ['root'] }],
+    ['source-root', { id: 'source-root', name: 'FEC_CIVIL_11', mimeType: folderMime, parents: [] }],
+    ['source-year', { id: 'source-year', name: '2nd Year', mimeType: folderMime, parents: ['source-root'] }],
+    ['source-semester', { id: 'source-semester', name: '2nd Semester 2Y_2S', mimeType: folderMime, parents: ['source-year'] }],
+    ['source-course', { id: 'source-course', name: 'CE_401-[Computer Programming Sessional]', mimeType: folderMime, parents: ['source-semester'] }],
+    ['source-file', { id: 'source-file', name: 'Programming_Notes.pdf', mimeType: 'application/pdf', parents: ['source-course'] }],
+    ['source-shortcut', {
+      id: 'source-shortcut',
+      name: 'Question_Bank.pdf',
+      mimeType: shortcutMime,
+      parents: ['source-semester'],
+      shortcutDetails: { targetId: 'shared-file', targetMimeType: 'application/pdf' },
+    }],
+    ['shared-file', { id: 'shared-file', name: 'Question_Bank.pdf', mimeType: 'application/pdf', parents: ['shared-parent'] }],
+    ['legacy-year', { id: 'legacy-year', name: '2nd Year', mimeType: folderMime, parents: ['semester-4'] }],
+    ['legacy-folder', { id: 'legacy-folder', name: '2nd Semester 2Y_2S', mimeType: folderMime, parents: ['legacy-year'] }],
+    ['shortcut-old', {
+      id: 'shortcut-old',
+      name: 'Programming_Notes.pdf',
+      mimeType: shortcutMime,
+      parents: ['semester-4'],
+      appProperties: {
+        semester4SourceFileId: 'source-file',
+        semester4SourceRoot: 'source-root',
+        semester4Flat: 'true',
+      },
+      shortcutDetails: { targetId: 'source-file', targetMimeType: 'application/pdf' },
+    }],
+    ['shortcut-wrapped-old', {
+      id: 'shortcut-wrapped-old',
+      name: 'Question_Bank.pdf',
+      mimeType: shortcutMime,
+      parents: ['legacy-folder'],
+      appProperties: {
+        semester4SourceFileId: 'shared-file',
+        semester4SourceRoot: 'source-root',
+        semester4Flat: 'true',
+      },
+      shortcutDetails: { targetId: 'shared-file', targetMimeType: 'application/pdf' },
+    }],
+    ['shortcut-duplicate', {
+      id: 'shortcut-duplicate',
+      name: 'Programming_Notes.pdf',
+      mimeType: shortcutMime,
+      parents: ['legacy-folder'],
+      appProperties: {
+        semester4SourceFileId: 'source-file',
+        semester4SourceRoot: 'source-root',
+        semester4Flat: 'true',
+        semester4Nested: 'true',
+      },
+      shortcutDetails: { targetId: 'source-file', targetMimeType: 'application/pdf' },
+    }],
+  ]);
+  let latestData = {
+    semesters: {
+      4: [{
+        id: 'drv_shortcut-old',
+        title: 'Programming_Notes',
+        type: 'pdf',
+        src: 'https://drive.google.com/file/d/source-file/preview?usp=sharing',
+        folder: 'Semester 4',
+        driveFileId: 'shortcut-old',
+        driveFolderId: 'semester-4',
+        driveSourceFileId: 'source-file',
+        driveManaged: true,
+      }, {
+        id: 'drv_shortcut-wrapped-old',
+        title: 'Question_Bank',
+        type: 'pdf',
+        src: 'https://drive.google.com/file/d/shared-file/preview?usp=sharing',
+        folder: 'Semester 4/2nd Year/2nd Semester 2Y_2S',
+        driveFileId: 'shortcut-wrapped-old',
+        driveFolderId: 'legacy-folder',
+        driveSourceFileId: 'shared-file',
+        driveManaged: true,
+      }],
+    },
+  };
+  const kv = new Map([['semester4-selected-source-folder-v1', 'source-root']]);
+  let githubWrites = 0;
+  const encodeGithubContent = value => Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
+
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(input);
+    const method = init.method || 'GET';
+
+    if (url.hostname === 'oauth2.googleapis.com') {
+      return Response.json({ access_token: 'test-token', expires_in: 3600 });
+    }
+
+    if (url.hostname === 'www.googleapis.com' && url.pathname === '/drive/v3/files') {
+      if (method === 'POST') {
+        const body = JSON.parse(init.body);
+        const id = body.mimeType === folderMime ? 'semester4-course' : 'shortcut-new';
+        const created = { ...body, id, parents: body.parents || [] };
+        files.set(id, created);
+        return Response.json(created);
+      }
+
+      const q = url.searchParams.get('q') || '';
+      const sourceFileMatch = q.match(/key='semester4SourceFileId' and value='([^']+)'/);
+      if (sourceFileMatch) {
+        const matches = Array.from(files.values()).filter(file =>
+          !file.trashed && file.appProperties && file.appProperties.semester4SourceFileId === sourceFileMatch[1]
+        );
+        return Response.json({ files: matches.map(file => ({ ...file })) });
+      }
+      const sourceFolderMatch = q.match(/key='semester4SourceFolderId' and value='([^']+)'/);
+      if (sourceFolderMatch) {
+        const match = Array.from(files.values()).find(file => !file.trashed && file.appProperties && file.appProperties.semester4SourceFolderId === sourceFolderMatch[1]);
+        return Response.json({ files: match ? [{ ...match }] : [] });
+      }
+
+      const nameMatch = q.match(/^name='([^']+)'/);
+      const parentMatch = q.match(/'([^']+)' in parents/);
+      if (nameMatch && parentMatch) {
+        const match = Array.from(files.values()).find(file =>
+          !file.trashed && file.name === nameMatch[1] && file.mimeType === folderMime && (file.parents || []).includes(parentMatch[1])
+        );
+        return Response.json({ files: match ? [{ ...match }] : [] });
+      }
+
+      const parent = parentMatch && parentMatch[1];
+      return Response.json({
+        files: Array.from(files.values()).filter(file => !file.trashed && (file.parents || []).includes(parent)),
+      });
+    }
+
+    const fileMatch = url.pathname.match(/^\/drive\/v3\/files\/([^/]+)$/);
+    if (url.hostname === 'www.googleapis.com' && fileMatch && method === 'GET') {
+      return Response.json(files.get(decodeURIComponent(fileMatch[1])));
+    }
+    if (url.hostname === 'www.googleapis.com' && fileMatch && method === 'PATCH') {
+      const file = files.get(decodeURIComponent(fileMatch[1]));
+      const query = url.searchParams;
+      const removeParents = (query.get('removeParents') || '').split(',').filter(Boolean);
+      file.parents = (file.parents || []).filter(parent => !removeParents.includes(parent));
+      if (query.has('addParents')) file.parents.push(query.get('addParents'));
+      const body = JSON.parse(init.body);
+      Object.assign(file, body);
+      file.appProperties = { ...(file.appProperties || {}), ...(body.appProperties || {}) };
+      return Response.json(file);
+    }
+
+    if (url.hostname === 'api.github.com' && url.pathname.endsWith('/contents/civil_data.json')) {
+      if (method === 'PUT') {
+        const body = JSON.parse(init.body);
+        latestData = JSON.parse(Buffer.from(body.content, 'base64').toString('utf8'));
+        githubWrites++;
+        return Response.json({ content: { sha: 'updated-sha' } });
+      }
+      return Response.json({ content: encodeGithubContent(latestData), sha: 'current-sha' });
+    }
+
+    throw new Error(`Unexpected mocked request: ${method} ${url.href}`);
+  };
+
+  const env = {
+    DRIVE_ROOT_FOLDER_ID: 'root',
+    SEMESTER_4_SOURCE_FOLDER_ID: 'source-root',
+    SEMESTER_4_SOURCE_PATH: '2nd Year/2nd Semester 2Y_2S',
+    GOOGLE_SERVICE_ACCOUNT_EMAIL: 'worker@example.test',
+    GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: 'unused-after-token-cache',
+    GITHUB_TOKEN: 'test-github-token',
+    DRIVE_SYNC_STATE: {
+      async get(key) { return kv.has(key) ? kv.get(key) : null; },
+      async put(key, value) { kv.set(key, String(value)); },
+      async delete(key) { kv.delete(key); },
+    },
+  };
+  const runScheduled = async () => {
+    const pending = [];
+    worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env, {
+      waitUntil(promise) { pending.push(promise); },
+    });
+    await Promise.all(pending);
+  };
+
+  try {
+    await runScheduled();
+    await runScheduled();
+    await runScheduled();
+    assert.ok(files.has('semester4-course'), 'a source folder should be mirrored below Semester 4');
+    assert.deepEqual(files.get('shortcut-old').parents, ['semester-4'], 'the existing shortcut remains visible until its source folder is processed');
+    const writesBeforeMove = githubWrites;
+
+    await runScheduled();
+    assert.deepEqual(files.get('shortcut-old').parents, ['semester4-course']);
+    assert.equal(files.get('shortcut-old').appProperties.semester4Nested, 'true');
+    assert.deepEqual(files.get('shortcut-wrapped-old').parents, ['semester-4']);
+    assert.equal(files.get('shortcut-wrapped-old').appProperties.semester4SourceFileId, 'source-shortcut');
+    assert.equal(files.get('shortcut-duplicate').trashed, true, 'duplicate imported shortcuts should be removed without touching the source file');
+    assert.deepEqual(files.get('source-file').parents, ['source-course'], 'the source file itself must not be moved');
+    assert.deepEqual(files.get('shared-file').parents, ['shared-parent'], 'a source shortcut target must not be moved');
+    assert.equal(latestData.semesters[4].length, 2, 'moving existing shortcuts must not duplicate site resources');
+    assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-old').folder, 'Semester 4/CE_401-[Computer Programming Sessional]', 'configured parent folders should not appear in the site path');
+    assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-wrapped-old').folder, 'Semester 4');
+    assert.equal(githubWrites, writesBeforeMove + 1, 'the nested path should be reconciled in one update');
   } finally {
     globalThis.fetch = originalFetch;
   }
