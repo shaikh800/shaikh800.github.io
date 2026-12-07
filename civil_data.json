@@ -7504,6 +7504,110 @@
         "driveFileId": "1Gyw6Ed0GHqDHM2ldsOkr1b1vs-H6lmcL",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
         "driveManaged": true
+      },
+      {
+        "id": "drv_1CphAgNOR1UJPOuhD8NYi0DPdjWkFjpoo",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-",
+        "title": "4th sem.Pre Q FEC.02,03,04&05",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1O3lCr2Ew-fU5AV1_mWtCjDlsFWmhj1V-/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1CphAgNOR1UJPOuhD8NYi0DPdjWkFjpoo",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1Xhp2gaOCIM-YLp4mom2jehPfQgX70A_Y",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx",
+        "title": "4th semester Ex_questions PDF",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/16RtrmwcnyiVko-ll2AidSZoMpV9yhVNx/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1Xhp2gaOCIM-YLp4mom2jehPfQgX70A_Y",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1ijCcQ4oo_7J7WBqL6ZOLAIaB84bwZ9qF",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG",
+        "title": "BEC CT",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1bnZODY-lyhud5yKbtyVwU4aNNyVQ7NMG/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1ijCcQ4oo_7J7WBqL6ZOLAIaB84bwZ9qF",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1CEggJbVKs-5BblqtjvZbpVEkz5QlB-2v",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "14qRk1liie30X4cVJEuBaJuuECYh2F9Wk",
+        "title": "Conjugate Beam method ",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/14qRk1liie30X4cVJEuBaJuuECYh2F9Wk/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1CEggJbVKs-5BblqtjvZbpVEkz5QlB-2v",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_15Zc3NbB88KPyFA_LUG6S9wH_MTS17Dji",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "11II19jpgu_ORZ7qosb-0-EddJvRRSxbm",
+        "title": "duplex",
+        "type": "image",
+        "src": "https://drive.google.com/file/d/11II19jpgu_ORZ7qosb-0-EddJvRRSxbm/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "15Zc3NbB88KPyFA_LUG6S9wH_MTS17Dji",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1JsAIq7Jo0t_k4cNga7HS-YKYON8SaR_A",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "1y9XtlJ_hW5AHpnNfQAi8tMNUPP-u4iGs",
+        "title": "LAMINAR, TURBULENT AND PIPE PROBLEMS",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1y9XtlJ_hW5AHpnNfQAi8tMNUPP-u4iGs/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1JsAIq7Jo0t_k4cNga7HS-YKYON8SaR_A",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1DWMrYBVKxzK0U4ybU5i-48EvUtFuf_Nq",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc",
+        "title": "numerical qn analysis doubts",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1c7Hc7-gtt7QEPoyEmbir4HZGy0LOhoDc/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1DWMrYBVKxzK0U4ybU5i-48EvUtFuf_Nq",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1hFRebXv5BWRMk2LHyPBBT012cF18O370",
+        "desc": "",
+        "hidden": false,
+        "driveSourceFileId": "1uMj_vOcWHlTJ-_R0l27_U78nMoAbICuh",
+        "title": "Program.C",
+        "type": "pdf",
+        "src": "https://drive.google.com/file/d/1uMj_vOcWHlTJ-_R0l27_U78nMoAbICuh/preview?usp=sharing",
+        "folder": "Semester 4/2nd Year/2nd Semester 2Y_2S",
+        "driveFileId": "1hFRebXv5BWRMk2LHyPBBT012cF18O370",
+        "driveFolderId": "122Wv59UXM_uqHg4cZ1baC99noFzgmF3H",
+        "driveManaged": true
       }
     ],
     "5": [
@@ -9584,5 +9688,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-07T14:33:00.862Z"
+  "updated": "2026-12-07T14:55:09.004Z"
 }
