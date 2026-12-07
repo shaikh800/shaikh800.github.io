@@ -708,6 +708,57 @@ async function listDriveChildren(env, parentId, pageToken = '') {
 
 const DRIVE_SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
 function driveQueryValue(value) { return String(value || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+async function cleanupStaleSemester4SourceShortcuts(env, semester4Id, shouldStart) {
+  const sourceRoot = String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
+  const stateKey = 'semester4-stale-shortcut-cleanup-v1';
+  let state;
+  try { state = JSON.parse(await env.DRIVE_SYNC_STATE.get(stateKey) || 'null'); } catch (_) { state = null; }
+  if (!state || state.sourceRoot !== sourceRoot || state.targetRoot !== semester4Id) {
+    if (!shouldStart) return null;
+    state = { sourceRoot, targetRoot: semester4Id, queue: [{ parentId: semester4Id, offset: 0, pageToken: '' }] };
+  }
+  if (!state.queue.length) return { scanned: 0, trashed: 0, pendingFolders: 0, finished: true };
+
+  const current = state.queue[0];
+  const page = await listDriveChildren(env, current.parentId, current.pageToken || '');
+  const start = Math.max(0, Number(current.offset) || 0);
+  let scanned = 0;
+  let trashed = 0;
+  let index = start;
+  for (; index < page.files.length && scanned < 100; index++) {
+    const file = page.files[index];
+    const properties = file.appProperties || {};
+    const isStaleWorkerShortcut = file.mimeType === DRIVE_SHORTCUT_MIME &&
+      properties.semester4SourceFileId &&
+      properties.semester4SourceRoot &&
+      properties.semester4SourceRoot !== sourceRoot;
+    if (isStaleWorkerShortcut) {
+      if (trashed >= 5) break;
+      await driveRequest(env, 'PATCH', `/files/${encodeURIComponent(file.id)}`, { trashed: true });
+      trashed++;
+    }
+    if (file.mimeType === DRIVE_FOLDER_MIME) {
+      state.queue.push({ parentId: file.id, offset: 0, pageToken: '' });
+    }
+    scanned++;
+  }
+  current.offset = index;
+  if (current.offset >= page.files.length) {
+    if (page.nextPageToken) {
+      current.pageToken = page.nextPageToken;
+      current.offset = 0;
+    } else {
+      state.queue.shift();
+    }
+  }
+  await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify(state));
+  return {
+    scanned,
+    trashed,
+    pendingFolders: state.queue.length,
+    finished: state.queue.length === 0,
+  };
+}
 async function findSemester4ImportedChild(env, parentId, property, sourceId) {
   const q = `'${parentId}' in parents and trashed=false and appProperties has { key='${property}' and value='${driveQueryValue(sourceId)}' }`;
   const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(q)}&fields=files(id,name,mimeType,parents,appProperties,shortcutDetails(targetId,targetMimeType))&pageSize=10`);
@@ -724,8 +775,16 @@ async function ensureSemester4ImportedFolder(env, parentId, sourceFolder) {
     name: sourceFolder.name, mimeType: DRIVE_FOLDER_MIME, parents: [parentId],
     appProperties: { semester4SourceFolderId: sourceFolder.id, semester4SourceRoot: env.SEMESTER_4_SOURCE_FOLDER_ID },
   });
-  else if (target.name !== sourceFolder.name) {
-    target = await driveRequest(env, 'PATCH', `/files/${encodeURIComponent(target.id)}`, { name: sourceFolder.name });
+  else if (target.name !== sourceFolder.name ||
+    !target.appProperties || target.appProperties.semester4SourceRoot !== env.SEMESTER_4_SOURCE_FOLDER_ID) {
+    target = await driveRequest(env, 'PATCH', `/files/${encodeURIComponent(target.id)}`, {
+      name: sourceFolder.name,
+      appProperties: {
+        ...(target.appProperties || {}),
+        semester4SourceFolderId: sourceFolder.id,
+        semester4SourceRoot: env.SEMESTER_4_SOURCE_FOLDER_ID,
+      },
+    });
   }
   return target;
 }
@@ -763,9 +822,13 @@ async function placeSemester4Shortcut(env, parentId, sourceFile, existingFiles) 
   return existing;
 }
 async function resolveSemester4SelectedSourceFolder(env, configuredRoot, configuredPath) {
-  const cacheKey = 'semester4-selected-source-folder-v1';
+  const cacheKey = 'semester4-selected-source-folder-v2';
   const cached = String(await env.DRIVE_SYNC_STATE.get(cacheKey) || '').trim();
   const pathSegments = configuredPath.split('/').filter(Boolean);
+  if (!pathSegments.length) {
+    if (cached !== configuredRoot) await env.DRIVE_SYNC_STATE.put(cacheKey, configuredRoot);
+    return { id: configuredRoot, isSelectedRoot: true };
+  }
   if (cached && (cached !== configuredRoot || !pathSegments.length)) {
     return { id: cached, isSelectedRoot: true };
   }
@@ -816,7 +879,7 @@ async function mirrorSemester4SourceShortcuts(env) {
   const sourceRoot = resolvedSource.id;
   const allowedPath = resolvedSource.isSelectedRoot ? [] : configuredPath.split('/').filter(Boolean);
   const scope = allowedPath.join('/');
-  const stateKey = 'semester4-shortcut-import-v3';
+  const stateKey = 'semester4-shortcut-import-v4';
   let state;
   try { state = JSON.parse(await env.DRIVE_SYNC_STATE.get(stateKey) || 'null'); } catch (_) { state = null; }
   const semester4Id = await ensureSemesterRoot(env, 4);
@@ -874,7 +937,7 @@ async function mirrorSemester4SourceShortcuts(env) {
           ? String(source.shortcutDetails && source.shortcutDetails.targetMimeType || '')
           : source.mimeType;
         if ((source.mimeType === DRIVE_SHORTCUT_MIME && !targetId) ||
-          !(targetMime === 'application/pdf' || targetMime.startsWith('image/'))) continue;
+          !targetMime || targetMime === DRIVE_FOLDER_MIME) continue;
         let existing = await findSemester4ImportedShortcut(env, source.id);
         if (!existing.length && targetId && targetId !== source.id) {
           existing = await findSemester4ImportedShortcut(env, targetId);
@@ -898,6 +961,8 @@ async function mirrorSemester4SourceShortcuts(env) {
   report.pendingFolders = queue.length;
   report.finished = queue.length === 0;
   await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify({ sourceRoot, scope, mode: 'nested', queue, updated: new Date().toISOString() }));
+  const cleanup = await cleanupStaleSemester4SourceShortcuts(env, semester4Id, report.finished);
+  if (cleanup) report.cleanup = cleanup;
   if (report.errors.length) console.warn('Semester 4 shortcut mirror incomplete:', JSON.stringify(report.errors));
   return report;
 }
@@ -995,12 +1060,15 @@ async function syncDriveMirror(env) {
       } else {
         const targetMime = f.mimeType === DRIVE_SHORTCUT_MIME ? String(f.shortcutDetails && f.shortcutDetails.targetMimeType || '') : f.mimeType;
         const isSemester4SourceShortcut = current.semester === '4' && f.appProperties && f.appProperties.semester4SourceRoot;
+        const isStaleSemester4SourceShortcut = isSemester4SourceShortcut &&
+          f.appProperties.semester4SourceRoot !== String(env.SEMESTER_4_SOURCE_FOLDER_ID || '').trim();
         const isNestedSemester4Shortcut = isSemester4SourceShortcut && f.appProperties.semester4Nested === 'true';
         const isFlatSemester4Shortcut = isSemester4SourceShortcut && f.appProperties.semester4Flat === 'true' && !isNestedSemester4Shortcut;
         const sourcePath = current.segments.join('/');
         const matchesSelectedSemester4Path = sourcePath === semester4SourcePath || sourcePath.startsWith(`${semester4SourcePath}/`) || sourcePath.endsWith(`/${semester4SourcePath}`) || sourcePath.includes(`/${semester4SourcePath}/`);
         const isOutOfScopeSemester4Shortcut = isSemester4SourceShortcut && !isFlatSemester4Shortcut && !isNestedSemester4Shortcut && semester4SourcePath && !matchesSelectedSemester4Path;
-        if (!isOutOfScopeSemester4Shortcut && current.semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
+        if (!isStaleSemester4SourceShortcut && !isOutOfScopeSemester4Shortcut && current.semester &&
+          targetMime && targetMime !== DRIVE_FOLDER_MIME) {
           const folderSegments = [...current.segments];
           const configuredPathSegments = semester4SourcePath.split('/').filter(Boolean);
           if (isSemester4SourceShortcut && configuredPathSegments.length &&
@@ -1042,15 +1110,20 @@ async function syncDriveMirror(env) {
   const publicChecks = [];
   for (const hit of visibleFound) {
     const old = byDriveId.get(hit.file.id);
-    const title = hit.file.name.replace(/\.[^.]+$/, '');
+    const isPreviewable = hit.contentMime === 'application/pdf' || hit.contentMime.startsWith('image/');
+    const title = isPreviewable ? hit.file.name.replace(/\.[^.]+$/, '') : hit.file.name;
     const item = old || { id: `drv_${hit.file.id}`, desc: '', hidden: false };
     if (hit.file.mimeType === DRIVE_SHORTCUT_MIME) item.driveSourceFileId = hit.contentId;
     else {
       if (!old || old.driveSourceFileId) publicChecks.push({ id: hit.contentId, title });
       delete item.driveSourceFileId;
     }
-    item.title = title; item.type = hit.contentMime.startsWith('image/') ? 'image' : 'pdf';
-    item.src = `https://drive.google.com/file/d/${hit.contentId}/preview?usp=sharing`;
+    item.title = title;
+    item.type = hit.contentMime === 'application/pdf' ? 'pdf' : hit.contentMime.startsWith('image/') ? 'image' : 'drive';
+    item.driveMimeType = hit.contentMime;
+    item.src = isPreviewable
+      ? `https://drive.google.com/file/d/${hit.contentId}/preview?usp=sharing`
+      : `https://drive.google.com/file/d/${hit.contentId}/view?usp=sharing`;
     item.folder = hit.folder; item.driveFileId = hit.file.id; item.driveFolderId = hit.folderId; item.driveManaged = true;
     for (let n = 1; n <= 8; n++) data.semesters[n] = (data.semesters[n] || []).filter(x => x !== item);
     (data.semesters[hit.semester] ||= []).push(item);

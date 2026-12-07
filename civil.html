@@ -1081,8 +1081,8 @@
     }
     function printableResourceName(item) {
       const clean = String(item.title || 'semester-resource').replace(/[\\/:*?"<>|]+/g, '-').trim() || 'semester-resource';
-      const suffix = item.type === 'pdf' ? '.pdf' : '.jpg';
-      return clean.toLowerCase().endsWith(suffix) ? clean : clean + suffix;
+      const suffix = item.type === 'pdf' ? '.pdf' : item.type === 'image' ? '.jpg' : '';
+      return !suffix || clean.toLowerCase().endsWith(suffix) ? clean : clean + suffix;
     }
     async function sendResourceToCtrlP(item, button) {
       const original = button.innerHTML;
@@ -1622,6 +1622,11 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       // Render Files
       files.forEach(it => {
         const isPdf = it.type === 'pdf';
+        const isImage = it.type === 'image';
+        const isDriveFile = it.type === 'drive';
+        const fileIcon = isPdf ? 'fa-file-pdf' : isImage ? 'fa-image' : 'fa-file-lines';
+        const fileExtension = String(it.title || '').match(/\.([^.]+)$/);
+        const typeLabel = isDriveFile ? (fileExtension ? fileExtension[1].slice(0, 8).toUpperCase() : 'DRIVE FILE') : it.type.toUpperCase();
 
         // ── Private / locked card for non-admin ──
         if (it.hidden && !adminMode) {
@@ -1655,18 +1660,17 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
 
         if (currentViewMode === 'view-list') {
           // ── Research-style slim row ──
-          const iconCls = isPdf ? 'pdf' : 'img';
-          const iconFa  = isPdf ? 'fa-file-pdf' : 'fa-image';
+          const iconCls = isPdf ? 'pdf' : isImage ? 'img' : 'file';
           finalHtml += `
             <div class="civil-drive-row" data-id="${it.id}" data-sem="${n}">
               ${it.hidden && adminMode ? '<i class="fas fa-lock dr-icon" style="color:#ef4444;" title="Private"></i>' : ''}
-              <i class="fas ${iconFa} dr-icon ${iconCls}"></i>
+              <i class="fas ${fileIcon} dr-icon ${iconCls}"></i>
               <span class="dr-name">${esc(it.title)}</span>
-              <span class="dr-meta">${it.type.toUpperCase()}</span>
+              <span class="dr-meta">${esc(typeLabel)}</span>
               <div class="dr-actions">
                 <button class="civ-icon-action" data-id="${it.id}" data-sem="${n}" title="Open"><i class="fas fa-eye"></i></button>
-                ${extractDriveId(it.src) ? `<button class="civ-icon-action download-btn" data-drive-id="${extractDriveId(it.src)}" title="Download"><i class="fas fa-download"></i></button>` : ''}
-                <button class="civ-icon-action ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send to CtrlP"><i class="fas fa-print"></i></button>
+                ${!isDriveFile && extractDriveId(it.src) ? `<button class="civ-icon-action download-btn" data-drive-id="${extractDriveId(it.src)}" title="Download"><i class="fas fa-download"></i></button>` : ''}
+                ${!isDriveFile ? `<button class="civ-icon-action ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send to CtrlP"><i class="fas fa-print"></i></button>` : ''}
                 ${!isLocal ? `<button class="civ-icon-action share-btn" data-id="${it.id}" data-sem="${n}" title="Copy page link"><i class="fas fa-share-nodes"></i></button>` : ''}
                 <button class="civ-icon-action move-btn admin-only" data-id="${it.id}" data-sem="${n}" title="Move"><i class="fas fa-folder-tree"></i></button>
                 <button class="civ-icon-action edit-btn admin-only" data-id="${it.id}" data-sem="${n}" title="Edit"><i class="fas fa-pen-to-square"></i></button>
@@ -1682,10 +1686,10 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
 
         // Some Drive PDFs do not provide a thumbnail (or provide it late).  Do
         // not expose the broken-image alt text as a giant, empty preview card.
-        const fallbackIcon = `rc-icon fas ${isPdf ? 'fa-file-pdf' : 'fa-image'}`;
+        const fallbackIcon = `rc-icon fas ${fileIcon}`;
         const fallback = `this.replaceWith(Object.assign(document.createElement('i'),{className:'${fallbackIcon}','aria-hidden':'true'}))`;
-        if (fid) thumbHtml = `<img src="https://drive.google.com/thumbnail?id=${fid}&sz=w400" alt="" loading="lazy" onerror="${fallback}">`;
-        else if (!isPdf && it.thumb) thumbHtml = `<img src="${it.thumb}" alt="" loading="lazy" onerror="${fallback}">`;
+        if (fid && !isDriveFile) thumbHtml = `<img src="https://drive.google.com/thumbnail?id=${fid}&sz=w400" alt="" loading="lazy" onerror="${fallback}">`;
+        else if (isImage && it.thumb) thumbHtml = `<img src="${it.thumb}" alt="" loading="lazy" onerror="${fallback}">`;
         else thumbHtml = `<i class="${fallbackIcon}" aria-hidden="true"></i>`;
 
         finalHtml += `
@@ -1697,10 +1701,10 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               ${it.desc ? `<div class="rc-desc">${esc(it.desc)}</div>` : ''}
             </div>
             <div class="rc-meta">
-              <span class="rc-type"><i class="fas ${isPdf?'fa-file-pdf':'fa-image'}"></i> ${it.type.toUpperCase()}</span>
+              <span class="rc-type"><i class="fas ${fileIcon}"></i> ${esc(typeLabel)}</span>
               <div class="rc-actions">
-                ${fid ? `<button class="rc-download download-btn" data-drive-id="${fid}" title="Download ${esc(it.title)}"><i class="fas fa-download"></i> Download</button>` : ''}
-                <button class="rc-download rc-ctrlp ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send ${esc(it.title)} to CtrlP"><i class="fas fa-print"></i> CtrlP</button>
+                ${fid && !isDriveFile ? `<button class="rc-download download-btn" data-drive-id="${fid}" title="Download ${esc(it.title)}"><i class="fas fa-download"></i> Download</button>` : ''}
+                ${!isDriveFile ? `<button class="rc-download rc-ctrlp ctrlp-resource-btn" data-id="${it.id}" data-sem="${n}" title="Send ${esc(it.title)} to CtrlP"><i class="fas fa-print"></i> CtrlP</button>` : ''}
                 <button class="rc-btn move admin-only" data-id="${it.id}" data-sem="${n}" title="Move"><i class="fas fa-folder-tree"></i></button>
                 <button class="rc-btn edit admin-only" data-id="${it.id}" data-sem="${n}" title="Edit"><i class="fas fa-pen"></i></button>
                 <button class="rc-btn del  admin-only" data-id="${it.id}" data-sem="${n}" title="Delete"><i class="fas fa-trash-alt"></i></button>
@@ -1794,11 +1798,14 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       }
       if (item.type === 'pdf') {
         openPdfViewer(src, item.title);
-      } else {
+      } else if (item.type === 'image') {
         document.getElementById('img-modal-title').innerHTML = `<i class="fas fa-image" style="color:var(--green);margin-right:8px;"></i>${esc(item.title)}`;
         document.getElementById('img-view').src = src;
         document.getElementById('img-desc').textContent = item.desc || '';
         openModal('modal-image');
+      } else {
+        if (src) window.open(src, '_blank', 'noopener,noreferrer');
+        else toast('Drive link is unavailable.', 'error');
       }
     }
 

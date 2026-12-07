@@ -10,14 +10,13 @@ enabled = true
 binding = "DRIVE_SYNC_STATE"
 id = "5a0961e559014043826c1f9e488b2ae4"
 
-[triggers]
-crons = ["* * * * *"]
-
 # Public URL of the Google Apps Script admin login (same value as SITE_GAS_URL in assets/site-auth.js).
 # The Worker asks it whether an admin session token is valid.
 [vars]
 GAS_URL = "https://script.google.com/macros/s/AKfycbyl1RaM9sL_kHY8_ZBGHKmPnvAbi8PFWw0f4yKezlGiDHQKouaIkdZx8poSrE4jy3jw/exec"
 # Public source mirrored as non-copying Drive shortcuts under Semester 4 only.
-SEMESTER_4_SOURCE_FOLDER_ID = "1rarewxSCGnV92n5c6ZYuzElwLX95ShRZ"
-# Within the shared source, only this path is allowed into Semester 4.
-SEMESTER_4_SOURCE_PATH = "2nd Year/2nd Semester 2Y_2S"
+SEMESTER_4_SOURCE_FOLDER_ID = "1kZ17fAFq3K7T8FaXnsS4UIlYzO06OWm_"
+SEMESTER_4_SOURCE_PATH = ""
+
+[triggers]
+crons = ["* * * * *"]

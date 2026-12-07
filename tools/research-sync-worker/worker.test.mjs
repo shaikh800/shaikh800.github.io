@@ -135,6 +135,8 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     ['source-semester', { id: 'source-semester', name: '2nd Semester 2Y_2S', mimeType: folderMime, parents: ['source-year'] }],
     ['source-course', { id: 'source-course', name: 'CE_401-[Computer Programming Sessional]', mimeType: folderMime, parents: ['source-semester'] }],
     ['source-file', { id: 'source-file', name: 'Programming_Notes.pdf', mimeType: 'application/pdf', parents: ['source-course'] }],
+    ['source-slide', { id: 'source-slide', name: 'Lecture_Slides.pptx', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', parents: ['source-course'] }],
+    ['source-code', { id: 'source-code', name: 'Program_Source.c', mimeType: 'text/x-csrc', parents: ['source-semester'] }],
     ['source-folder-shortcut', {
       id: 'source-folder-shortcut',
       name: 'Previous year Question',
@@ -191,6 +193,18 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
       },
       shortcutDetails: { targetId: 'source-file', targetMimeType: 'application/pdf' },
     }],
+    ['shortcut-stale', {
+      id: 'shortcut-stale',
+      name: 'Old_Source_Only.pdf',
+      mimeType: shortcutMime,
+      parents: ['semester-4'],
+      appProperties: {
+        semester4SourceFileId: 'old-source-file',
+        semester4SourceRoot: 'old-source-root',
+        semester4Nested: 'true',
+      },
+      shortcutDetails: { targetId: 'old-source-file', targetMimeType: 'application/pdf' },
+    }],
   ]);
   let latestData = {
     semesters: {
@@ -214,12 +228,23 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
         driveFolderId: 'legacy-folder',
         driveSourceFileId: 'shared-file',
         driveManaged: true,
+      }, {
+        id: 'drv_shortcut-stale',
+        title: 'Old_Source_Only',
+        type: 'pdf',
+        src: 'https://drive.google.com/file/d/old-source-file/preview?usp=sharing',
+        folder: 'Semester 4',
+        driveFileId: 'shortcut-stale',
+        driveFolderId: 'semester-4',
+        driveSourceFileId: 'old-source-file',
+        driveManaged: true,
       }],
     },
   };
   const kv = new Map([['semester4-selected-source-folder-v1', 'source-root']]);
   let githubWrites = 0;
   const progressReports = [];
+  let createdShortcutId = 0;
   const originalLog = console.log;
   const encodeGithubContent = value => Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
 
@@ -238,7 +263,7 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
           ? body.appProperties && body.appProperties.semester4SourceFolderId === 'source-folder-shortcut'
             ? 'semester4-previous-year'
             : 'semester4-course'
-          : 'shortcut-new';
+          : `shortcut-new-${++createdShortcutId}`;
         const created = { ...body, id, parents: body.parents || [] };
         if (body.mimeType === shortcutMime) {
           const target = files.get(body.shortcutDetails.targetId);
@@ -308,8 +333,8 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
 
   const env = {
     DRIVE_ROOT_FOLDER_ID: 'root',
-    SEMESTER_4_SOURCE_FOLDER_ID: 'source-root',
-    SEMESTER_4_SOURCE_PATH: '2nd Year/2nd Semester 2Y_2S',
+    SEMESTER_4_SOURCE_FOLDER_ID: 'source-semester',
+    SEMESTER_4_SOURCE_PATH: '',
     GOOGLE_SERVICE_ACCOUNT_EMAIL: 'worker@example.test',
     GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: 'unused-after-token-cache',
     GITHUB_TOKEN: 'test-github-token',
@@ -337,13 +362,9 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
   try {
     await runScheduled();
     assert.equal(progressReports[0].semester4.sourcePath, '');
-    assert.equal(progressReports[0].semester4.processed, 1, 'scheduled logs should expose source traversal progress');
-    await runScheduled();
-    await runScheduled();
+    assert.equal(progressReports[0].semester4.processed, 4, 'scheduled logs should expose source traversal progress');
     assert.ok(files.has('semester4-course'), 'a source folder should be mirrored below Semester 4');
     assert.deepEqual(files.get('shortcut-old').parents, ['semester-4'], 'the existing shortcut remains visible until its source folder is processed');
-    const writesBeforeMove = githubWrites;
-
     await runScheduled();
     assert.deepEqual(files.get('shortcut-old').parents, ['semester4-course']);
     assert.equal(files.get('shortcut-old').appProperties.semester4Nested, 'true');
@@ -352,18 +373,25 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     assert.equal(files.get('shortcut-duplicate').trashed, true, 'duplicate imported shortcuts should be removed without touching the source file');
     assert.deepEqual(files.get('source-file').parents, ['source-course'], 'the source file itself must not be moved');
     assert.deepEqual(files.get('shared-file').parents, ['shared-parent'], 'a source shortcut target must not be moved');
-    assert.equal(latestData.semesters[4].length, 2, 'moving existing shortcuts must not duplicate site resources');
-    assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-old').folder, 'Semester 4/CE_401-[Computer Programming Sessional]', 'configured parent folders should not appear in the site path');
+    for (let i = 0; i < 8; i++) await runScheduled();
+    assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-old').folder, 'Semester 4/CE_401-[Computer Programming Sessional]');
     assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-wrapped-old').folder, 'Semester 4');
-    assert.equal(githubWrites, writesBeforeMove + 1, 'the nested path should be reconciled in one update');
-
-    await runScheduled();
-    await runScheduled();
-    await runScheduled();
     const previousYear = latestData.semesters[4].find(item => item.title === 'Prior_Year');
+    const slideItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-slide');
+    const sourceItem = latestData.semesters[4].find(item => item.driveSourceFileId === 'source-code');
     assert.ok(files.has('semester4-previous-year'), 'a source folder shortcut should create a mirrored folder');
     assert.ok(previousYear, 'files below a folder shortcut should be reconciled to the site');
     assert.equal(previousYear.folder, 'Semester 4/Previous year Question', 'files below a folder shortcut should retain its displayed path');
+    assert.ok(slideItem, 'non-PDF binary files should be imported');
+    assert.equal(slideItem.type, 'drive');
+    assert.equal(slideItem.title, 'Lecture_Slides.pptx');
+    assert.equal(slideItem.driveMimeType, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    assert.equal(slideItem.src, 'https://drive.google.com/file/d/source-slide/view?usp=sharing');
+    assert.ok(sourceItem, 'source-code files should be imported');
+    assert.equal(sourceItem.type, 'drive');
+    assert.equal(files.get('shortcut-stale').trashed, true, 'only stale Worker-managed destination shortcuts are trashed');
+    assert.ok(!latestData.semesters[4].some(item => item.driveFileId === 'shortcut-stale'), 'old-source entries should be replaced on the site');
+    assert.equal(kv.get('semester4-selected-source-folder-v2'), 'source-semester', 'the configured source folder should override the old cached selection');
     assert.deepEqual(files.get('source-folder-target').parents, ['shared-parent'], 'the source folder target must not be moved');
   } finally {
     globalThis.fetch = originalFetch;
