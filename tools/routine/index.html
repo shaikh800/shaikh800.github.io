@@ -48,8 +48,8 @@
       --bad:#B84B45; --bad-soft:#F7E5E1;
       --warn:#95662C; --warm:#C1703F; --warm-soft:#F4E5D9;
       --radius:14px;
-      --nav-h: 64px;
-      --fab-h: 60px;
+      --nav-h: 56px;
+      --fab-h: 54px;
     }
     .dark{
       --bg:#1D1A16; --surface:#27231D; --surface-2:#332D25;
@@ -62,6 +62,15 @@
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+    /* ---- Fix for Samsung Internet / mobile browser bars ---- */
+    /* dvh = dynamic viewport height (excludes browser UI bars) */
+    @supports (height: 100dvh) {
+      #viewPreviewMobile { min-height: calc(100dvh - var(--nav-h) - var(--fab-h) - 56px); }
+      @media (max-width: 1023px) {
+        body { padding-bottom: calc(var(--nav-h) + var(--fab-h) + env(safe-area-inset-bottom, 0px) + 8px); }
+      }
+    }
 
     /* GPU-accelerated tab transitions */
     #viewBuilder, #viewPreviewMobile, #viewRoutine {
@@ -593,12 +602,12 @@
   style="bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 6px)">
   <div class="flex gap-3 max-w-sm mx-auto">
     <button onclick="copyMessage()"
-      class="flex-1 h-13 min-h-[52px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
+      class="flex-1 min-h-[46px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
       Copy
     </button>
     <button onclick="sendWhatsApp()"
-      class="flex-1 h-13 min-h-[52px] rounded-2xl bg-[#25D366] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
+      class="flex-1 min-h-[46px] rounded-2xl bg-[#25D366] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
       <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
       Send WhatsApp
     </button>
@@ -608,7 +617,7 @@
 <!-- ==================== MOBILE BOTTOM NAV ==================== -->
 <nav id="mobileBottomBar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--line)] shadow-[0_-4px_24px_rgba(0,0,0,0.08)]"
   style="padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px))">
-  <div class="grid grid-cols-3 h-16 max-w-sm mx-auto">
+  <div class="grid grid-cols-3 max-w-sm mx-auto" style="height: var(--nav-h)">
 
     <!-- Builder -->
     <button id="tabBtnBuilderMobile" onclick="switchTab('builder')"
