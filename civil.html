@@ -1813,17 +1813,17 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         document.getElementById('img-modal-title').innerHTML = `<i class="fas fa-image" style="color:var(--green);margin-right:8px;"></i>${esc(item.title)}`;
         const image = document.getElementById('img-view');
         const imageId = extractDriveId(src);
-        let triedThumbnail = false;
+        let triedDirectImage = false;
         image.onerror = () => {
-          if (imageId && !triedThumbnail) {
-            triedThumbnail = true;
-            image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(imageId)}&sz=w1600`;
+          if (imageId && !triedDirectImage) {
+            triedDirectImage = true;
+            image.src = `https://drive.google.com/uc?export=view&id=${encodeURIComponent(imageId)}`;
           } else {
             image.onerror = null;
             toast('Image preview could not be loaded. Check the Drive file access.', 'error');
           }
         };
-        image.src = imageId ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(imageId)}` : src;
+        image.src = imageId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(imageId)}&sz=w1600` : src;
         document.getElementById('img-desc').textContent = item.desc || '';
         openModal('modal-image');
       } else {
