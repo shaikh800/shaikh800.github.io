@@ -71,17 +71,20 @@
       }
     }
 
-    /* GPU-accelerated tab transitions */
-    #viewBuilder, #viewPreviewMobile, #viewRoutine {
-      will-change: opacity;
-    }
-
     /* Larger active feedback for bottom nav */
     .mob-tab:active { opacity: 0.6; transform: scale(0.9); }
     .mob-tab { transition: transform 0.1s, opacity 0.1s; }
 
     /* Smooth card transitions on add/remove */
-    .cls-card { transition: box-shadow 0.2s, opacity 0.2s; }
+    .cls-card { transition: transform 0.18s ease, box-shadow 0.2s, opacity 0.2s; }
+    @media (hover: hover) {
+      .cls-card:hover { transform: translateY(-2px); }
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--good);
+      outline-offset: 2px;
+    }
 
     /* Pressed state for class cards */
     .cls-card:active { box-shadow: none; }
@@ -119,11 +122,124 @@
       from { transform: translate(-50%, 16px); opacity: 0; }
       to   { transform: translate(-50%, 0);    opacity: 1; }
     }
+    @keyframes viewEnter {
+      from { transform: translateY(8px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes classEnter {
+      from { transform: translateY(10px) scale(0.985); opacity: 0; }
+      to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .view-enter { animation: viewEnter 0.24s cubic-bezier(0.2,0.7,0.2,1) both; }
+    .cls-card-enter { animation: classEnter 0.24s cubic-bezier(0.2,0.7,0.2,1) both; }
+    .routine-day-row, .routine-day-card {
+      animation: fadeScale 0.22s cubic-bezier(0.2,0.7,0.2,1) both;
+      animation-delay: calc(var(--stagger-index, 0) * 35ms);
+    }
     .modal-sheet { animation: slideUp 0.22s cubic-bezier(0.16,1,0.3,1); }
     @media (min-width:768px) {
       .modal-sheet { animation: fadeScale 0.18s cubic-bezier(0.16,1,0.3,1); }
     }
     .toast-animate { animation: toastIn 0.2s ease-out forwards; }
+    .app-loading-screen { display: none; }
+    @media (display-mode: standalone) {
+      .app-loading-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        display: grid;
+        place-items: center;
+        padding: max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+        color: var(--ink);
+        background: var(--bg);
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+      }
+      .app-loading-screen.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .app-loader-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      .app-loader-mark-wrap {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 82px;
+        height: 82px;
+        margin-bottom: 24px;
+      }
+      .app-loader-mark {
+        display: grid;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 20px;
+        color: var(--accent-ink);
+        background: var(--accent);
+        box-shadow: 0 8px 24px rgba(23, 22, 15, 0.16);
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        animation: loaderPulse 1.6s ease-in-out infinite;
+      }
+      .app-loader-orbit {
+        position: absolute;
+        inset: 0;
+        border: 2px solid var(--line);
+        border-top-color: var(--good);
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: loaderSpin 1s linear infinite;
+      }
+      .app-loader-title {
+        font-size: 20px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+      .app-loader-caption {
+        margin-top: 6px;
+        color: var(--ink-dim);
+        font-size: 14px;
+      }
+      .app-loader-dots {
+        display: flex;
+        gap: 6px;
+        margin-top: 22px;
+      }
+      .app-loader-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--good);
+        animation: loaderDot 0.9s ease-in-out infinite;
+      }
+      .app-loader-dots span:nth-child(2) { animation-delay: 0.12s; }
+      .app-loader-dots span:nth-child(3) { animation-delay: 0.24s; }
+    }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+    @keyframes loaderPulse {
+      50% { transform: scale(0.94); box-shadow: 0 4px 14px rgba(23, 22, 15, 0.1); }
+    }
+    @keyframes loaderDot {
+      50% { opacity: 0.35; transform: translateY(-4px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+      .app-loading-screen.is-hidden { transition-delay: 0s; }
+    }
 
     /* ---- Bottom safe area ---- */
     .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -257,6 +373,18 @@
   </style>
 </head>
 <body class="bg-[var(--bg)] text-[var(--ink)] min-h-screen transition-colors duration-200">
+<script>window.c10RoutineLoadingStartedAt=performance.now();</script>
+<div id="appLoadingScreen" class="app-loading-screen" role="status" aria-live="polite" aria-busy="true">
+  <div class="app-loader-content">
+    <div class="app-loader-mark-wrap" aria-hidden="true">
+      <span class="app-loader-orbit"></span>
+      <span class="app-loader-mark">C10</span>
+    </div>
+    <div class="app-loader-title">Civil-10 Routine</div>
+    <div class="app-loader-caption">রুটিন প্রস্তুত হচ্ছে</div>
+    <div class="app-loader-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  </div>
+</div>
 
 <!-- ==================== TOP HEADER ==================== -->
 <header class="sticky top-0 z-30 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--line)]">
@@ -327,11 +455,11 @@
           <button onclick="setQuickDate('tomorrow')" id="btnQuickTomorrow"
             class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Tomorrow</button>
           <button onclick="setQuickDate('nextClass')" id="btnQuickNextClass"
-            class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Next</button>
+            class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Next class</button>
           <div class="shrink-0">
-            <input type="date" id="datePicker" onchange="handleDatePickerChange(this.value)"
+            <input type="date" id="datePicker" aria-hidden="true" tabindex="-1" onchange="handleDatePickerChange(this.value)"
               class="min-h-[46px] px-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] w-[46px] opacity-0 absolute" style="clip:rect(0,0,0,0)" />
-            <button onclick="document.getElementById('datePicker').showPicker?document.getElementById('datePicker').showPicker():document.getElementById('datePicker').click()"
+            <button type="button" aria-label="Pick a date" onclick="document.getElementById('datePicker').showPicker?document.getElementById('datePicker').showPicker():document.getElementById('datePicker').click()"
               class="min-h-[46px] min-w-[46px] rounded-xl border border-[var(--line)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-dim)]" title="Pick a date">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
             </button>
@@ -773,9 +901,6 @@
   <span id="toastText">Done!</span>
 </div>
 
-<!-- ==================== HIDDEN DATE PICKER (real input, used by calendar button) ==================== -->
-<input type="date" id="datePicker" onchange="handleDatePickerChange(this.value)" style="position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none" />
-
 <!-- ==================== APPLICATION LOGIC ==================== -->
 <script>
   // =========================================================================
@@ -899,7 +1024,18 @@
   function formatDisplayDate(d){ return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; }
   function parseInputDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
   function getDayName(d){ return DAYS_OF_WEEK[d.getDay()]; }
-  function getNextClassDate(from){ const d=getLocalDateOnly(from); d.setDate(d.getDate()+1); while(d.getDay()===5||d.getDay()===6) d.setDate(d.getDate()+1); return d; }
+  function getNextClassDate(from){
+    const date=getLocalDateOnly(from);
+    for(let offset=1;offset<=14;offset++){
+      date.setDate(date.getDate()+1);
+      const dayIndex=date.getDay();
+      if(dayIndex!==5&&dayIndex!==6&&(state.weeklyRoutine[DAYS_OF_WEEK[dayIndex]]||[]).length>0) return date;
+    }
+    date.setTime(getLocalDateOnly(from).getTime());
+    date.setDate(date.getDate()+1);
+    while(date.getDay()===5||date.getDay()===6) date.setDate(date.getDate()+1);
+    return date;
+  }
   function getCurrentTimeFormatted(){ const n=new Date(); let h=n.getHours(); const m=String(n.getMinutes()).padStart(2,'0'); const a=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${m} ${a}`; }
   function parseTimeToMinutes(t){ if(!t) return 9999; const s=t.split('-')[0].trim().replace(':','.'); const[hS,mS]=s.split('.'); let h=parseInt(hS,10); const m=parseInt(mS||'0',10); if(isNaN(h)) return 9999; if(h>=1&&h<=7) h+=12; return h*60+(isNaN(m)?0:m); }
 
@@ -935,6 +1071,14 @@
     document.getElementById('viewBuilder').classList.toggle('hidden', !isBuilder);
     document.getElementById('viewPreviewMobile').classList.toggle('hidden', !isPreview);
     document.getElementById('viewRoutine').classList.toggle('hidden', !isRoutine);
+    const activeView = isBuilder
+      ? document.getElementById('viewBuilder')
+      : isPreview
+        ? document.getElementById('viewPreviewMobile')
+        : document.getElementById('viewRoutine');
+    activeView.classList.remove('view-enter');
+    void activeView.offsetWidth;
+    activeView.classList.add('view-enter');
 
     // Floating action bar: show on builder + preview, hide on routine
     const fab = document.getElementById('mobileActionBar');
@@ -1111,7 +1255,9 @@
             </div>
 
             <!-- Big checkbox -->
-            <button onclick="toggleClassActive(${idx})" aria-label="Toggle class"
+            <button onclick="toggleClassActive(${idx})"
+              aria-label="${cls.active?'Remove':'Include'} ${escapeHtml(cls.code?`${cls.code} ${cls.subject}`:cls.subject)} in message"
+              aria-pressed="${cls.active}"
               class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                 cls.active ? 'bg-[var(--good)] text-white' : 'border-2 border-[var(--line)] bg-[var(--surface)]'
               }">
@@ -1184,6 +1330,12 @@
   }
 
   function toggleClassActive(idx){ state.currentClasses[idx].active=!state.currentClasses[idx].active; renderClassList(); renderPreview(); }
+  function animateNewClassCard(idx){
+    const card=document.querySelector(`#classListContainer [data-idx="${idx}"]`);
+    if(!card) return;
+    card.classList.add('cls-card-enter');
+    card.addEventListener('animationend',()=>card.classList.remove('cls-card-enter'),{once:true});
+  }
   function toggleAllClasses(v){ state.currentClasses.forEach(c=>c.active=v); renderClassList(); renderPreview(); }
   function moveClass(idx,dir){
     const t=idx+dir; if(t<0||t>=state.currentClasses.length) return;
@@ -1271,7 +1423,10 @@
     return lines.join('\n');
   }
 
-  function getFinalMessage(){ return state.manualEdit?state.manualText:generateMessageText(); }
+  function getFinalMessage(){
+    if(state.activeTab==='preview') return getFinalMessageMob();
+    return state.manualEdit?state.manualText:generateMessageText();
+  }
   function getFinalMessageMob(){ return state.manualEditMob?state.manualTextMob:generateMessageText(); }
 
   function highlightMsg(text){
@@ -1458,19 +1613,20 @@
     drag.ghost.style.transform =
       `translate3d(${drag.pendingX}px,${drag.pendingY}px,0) scale(1.03) rotate(0.4deg)`;
 
-    // Hit-test: finger Y is pendingX + offsetX because pendingY = fingerY - offsetY
-    // So fingerY = pendingY + offsetY → that IS the actual touch point
+    // The pointer position is the ghost origin plus its original touch offset.
     const ghostCY = drag.pendingY + drag.offsetY;
-    let newTarget  = drag.sourceIdx;
-
-    drag.cardRects.forEach((r, i) => {
-      if (i === drag.sourceIdx) return;
-      const midY = r.top + r.height / 2;
-      if (ghostCY > midY) newTarget = i;
-    });
+    const src = drag.sourceIdx;
+    let newTarget = drag.cardRects.length - 1;
+    for(let i=0;i<drag.cardRects.length;i++){
+      if(i===src) continue;
+      const rect=drag.cardRects[i];
+      if(ghostCY<rect.top+rect.height/2){
+        newTarget=i<src?i:i-1;
+        break;
+      }
+    }
 
     if (newTarget !== drag.targetIdx) {
-      const prev = drag.targetIdx;
       drag.targetIdx = newTarget;
       _haptic('swap');
 
@@ -1619,7 +1775,9 @@
     if(mode==='builder'){
       if(editIndex!==null){ state.currentClasses[editIndex]={...state.currentClasses[editIndex],time,code,subject,teacher,note}; showToast('Class updated'); }
       else{ state.currentClasses.push({id:Date.now(),time,code,subject,teacher,note,active:true}); showToast('Class added'); }
-      renderClassList(); renderPreview();
+      renderClassList();
+      if(editIndex===null) animateNewClassCard(state.currentClasses.length-1);
+      renderPreview();
     } else {
       if(!state.weeklyRoutine[routineDay]) state.weeklyRoutine[routineDay]=[];
       if(editIndex!==null){ state.weeklyRoutine[routineDay][editIndex]={time,code,subject,teacher,note}; showToast(`Updated ${routineDay}`); }
@@ -1666,6 +1824,7 @@
     const parts=cls.teacher.split(' & ').map(t=>t.trim());
     state.currentClasses.push({...cls,id:Date.now()+Math.random(),active:true,originalTeacher:cls.teacher,teacher:parts[0]});
     renderClassList(); renderPreview();
+    animateNewClassCard(state.currentClasses.length-1);
     switchTab('builder'); showToast(`Added ${cls.subject}`);
   }
   function deleteRoutineClass(dayName,classIdx){ state.weeklyRoutine[dayName].splice(classIdx,1); saveWeeklyRoutine(); renderWeeklyRoutineView(); showToast('Removed'); }
@@ -1674,7 +1833,7 @@
     const workDays=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
 
     // Desktop table
-    document.getElementById('routineDesktopTbody').innerHTML=workDays.map(day=>{
+    document.getElementById('routineDesktopTbody').innerHTML=workDays.map((day,dayIndex)=>{
       const classes=state.weeklyRoutine[day]||[];
       const findSlot=slot=>{ const i=classes.findIndex(c=>c.time===slot); return i>=0?{cls:classes[i],idx:i}:null; };
       const cell=slot=>{
@@ -1684,13 +1843,13 @@
         if(state.routineEditMode) return`<td class="p-3 align-top"><div class="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--line)]"><div class="font-bold text-xs text-[var(--good)]">${escapeHtml(cls.code||cls.subject)}</div><div class="font-semibold text-xs">${escapeHtml(cls.subject)}</div><div class="text-[11px] text-[var(--ink-dim)] mb-2">${escapeHtml(cls.teacher)}</div><div class="flex gap-1.5"><button onclick="openClassModal(${idx},'routine','${day}')" class="px-2 py-1 rounded bg-[var(--surface)] text-[11px] font-semibold border border-[var(--line)]">Edit</button><button onclick="deleteRoutineClass('${day}',${idx})" class="px-2 py-1 rounded bg-[var(--bad-soft)] text-[var(--bad)] text-[11px] font-semibold">Del</button></div></div></td>`;
         return`<td class="p-2.5 align-top"><button onclick="addSingleClassFromRoutine('${day}',${idx})" class="w-full text-left p-2.5 rounded-xl border border-transparent hover:bg-[var(--surface-2)] transition-all"><div class="font-bold text-xs text-[var(--ink)]">${escapeHtml(cls.code?`${cls.code} · ${cls.subject}`:cls.subject)}</div><div class="text-xs text-[var(--ink-dim)] mt-0.5">${escapeHtml(cls.teacher)}</div></button></td>`;
       };
-      return`<tr><td class="p-3.5 font-bold bg-[var(--surface-2)]"><button onclick="loadWholeDayFromRoutine('${day}')" class="text-left"><div>${day}</div><div class="text-[11px] font-normal text-[var(--good)]">Load →</div></button></td>${cell('9.50-10.40')}${cell('10.40-11.30')}${cell('11.30-12.20')}${cell('12.20-1.10')}<td class="p-2 text-center text-xs text-[var(--ink-dim)] bg-[var(--surface-2)]">Break</td>${cell('2.00-4.30')}</tr>`;
+      return`<tr class="routine-day-row" style="--stagger-index:${dayIndex}"><td class="p-3.5 font-bold bg-[var(--surface-2)]"><button onclick="loadWholeDayFromRoutine('${day}')" class="text-left"><div>${day}</div><div class="text-[11px] font-normal text-[var(--good)]">Load →</div></button></td>${cell('9.50-10.40')}${cell('10.40-11.30')}${cell('11.30-12.20')}${cell('12.20-1.10')}<td class="p-2 text-center text-xs text-[var(--ink-dim)] bg-[var(--surface-2)]">Break</td>${cell('2.00-4.30')}</tr>`;
     }).join('');
 
     // Mobile stacked cards
-    document.getElementById('routineMobileContainer').innerHTML=workDays.map(day=>{
+    document.getElementById('routineMobileContainer').innerHTML=workDays.map((day,dayIndex)=>{
       const classes=state.weeklyRoutine[day]||[];
-      return`<div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] overflow-hidden shadow-sm">
+      return`<div class="routine-day-card bg-[var(--surface)] rounded-2xl border border-[var(--line)] overflow-hidden shadow-sm" style="--stagger-index:${dayIndex}">
         <div class="px-4 py-3 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
           <button onclick="loadWholeDayFromRoutine('${day}')" class="font-bold text-sm text-[var(--ink)] flex items-center gap-2">
             ${day} <span class="text-xs font-semibold text-[var(--good)]">Load Day →</span>
@@ -1875,34 +2034,47 @@
   // =========================================================================
   // 18. INITIALIZATION
   // =========================================================================
+  function hideAppLoadingScreen(){
+    const screen=document.getElementById('appLoadingScreen');
+    if(!screen) return;
+    screen.setAttribute('aria-busy','false');
+    const minVisibleMs=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:500;
+    const elapsed=performance.now()-window.c10RoutineLoadingStartedAt;
+    window.setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>screen.classList.add('is-hidden'))),Math.max(0,minVisibleMs-elapsed));
+  }
+
   window.onload=function(){
-    initTheme();
-    initSettingsUI();
-    switchTab('builder');
+    try {
+      initTheme();
+      initSettingsUI();
+      switchTab('builder');
 
-    const now=new Date();
-    const defaultDate=getLocalDateOnly(now);
-    if(now.getHours()>=14) defaultDate.setDate(defaultDate.getDate()+1);
-    setDateAndLoad(defaultDate);
+      const now=new Date();
+      const defaultDate=getLocalDateOnly(now);
+      if(now.getHours()>=14) defaultDate.setDate(defaultDate.getDate()+1);
+      setDateAndLoad(defaultDate);
 
-    // Live clock: update every second so time is always current
-    setInterval(()=>{
-      const t=getCurrentTimeFormatted();
-      ['waTimeNow','waTimeNowMob'].forEach(id=>{
-        const el=document.getElementById(id); if(el) el.textContent=t;
+      // Live clock: update every second so time is always current
+      setInterval(()=>{
+        const t=getCurrentTimeFormatted();
+        ['waTimeNow','waTimeNowMob'].forEach(id=>{
+          const el=document.getElementById(id); if(el) el.textContent=t;
+        });
+      },1000);
+
+      document.addEventListener('keydown',function(e){
+        if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); copyMessage(); }
       });
-    },1000);
 
-    document.addEventListener('keydown',function(e){
-      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); copyMessage(); }
-    });
-
-    // Close overflow menus when clicking outside
-    document.addEventListener('click',function(e){
-      if(state.openOverflowIdx!==null && !e.target.closest('[onclick^="toggleOverflowMenu"]') && !e.target.closest('.cls-overflow-menu')){
-        state.openOverflowIdx=null; renderClassList();
-      }
-    });
+      // Close overflow menus when clicking outside
+      document.addEventListener('click',function(e){
+        if(state.openOverflowIdx!==null && !e.target.closest('[onclick^="toggleOverflowMenu"]') && !e.target.closest('.cls-overflow-menu')){
+          state.openOverflowIdx=null; renderClassList();
+        }
+      });
+    } finally {
+      hideAppLoadingScreen();
+    }
   };
 </script>
 
