@@ -1242,13 +1242,25 @@
     lines.push(getDayName(state.selectedDate));
     const active=state.currentClasses.filter(c=>c.active);
     if(active.length>0){
+      const theoryClasses=active.filter(c=>parseTimeToMinutes(c.time)<840);
+      const labClasses=active.filter(c=>parseTimeToMinutes(c.time)>=840);
       lines.push('');
-      active.forEach(cls=>{
+      theoryClasses.forEach(cls=>{
         const sub=(s.showCode&&cls.code)?`${cls.code} - ${cls.subject}`:cls.subject;
         const sp=s.compact?'':' ';
         lines.push(`#(${cls.time})${sp}${cls.teacher} (${sub})`);
         if(cls.note&&cls.note.trim()) lines.push(`  ↳ ${cls.note.trim()}`);
       });
+      if(labClasses.length>0){
+        if(theoryClasses.length>0) lines.push('');
+        lines.push('Lab clas');
+        labClasses.forEach(cls=>{
+          const sub=(s.showCode&&cls.code)?`${cls.code} - ${cls.subject}`:cls.subject;
+          const sp=s.compact?'':' ';
+          lines.push(`#(${cls.time})${sp}${cls.teacher} (${sub})`);
+          if(cls.note&&cls.note.trim()) lines.push(`  ↳ ${cls.note.trim()}`);
+        });
+      }
     }
     if(s.footer&&s.footer.trim()){ lines.push(''); lines.push(s.footer.trim()); }
     return lines.join('\n');
