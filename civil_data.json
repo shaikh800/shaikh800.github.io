@@ -239,19 +239,6 @@
         "driveManaged": true
       },
       {
-        "id": "drv_1ZOZKh9AUDFqGMD-EvI6VvfgNtctXaZ4x",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1jeGuBWkY2TVvoiBhS7UmUCINLmBsMtq6",
-        "title": "Class note all subject by nabir hasan-08",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1jeGuBWkY2TVvoiBhS7UmUCINLmBsMtq6/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1ZOZKh9AUDFqGMD-EvI6VvfgNtctXaZ4x",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
         "id": "drv_1r7C7KrLPEqDJpuzEpBEKloaHtTx3tKHM",
         "desc": "",
         "hidden": false,
@@ -534,32 +521,6 @@
         "src": "https://drive.google.com/file/d/1B7yH0iEWHauHfwJaq2TO0CdC4sEE_bKy/preview?usp=sharing",
         "folder": "Semester 4",
         "driveFileId": "133fFxgxfK0IcMTIQI2mgZDAlwHnSEydg",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1f1F2e-JY50PwWqMYjw55YmSZzQFX_KJ2",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1Z5QxzArjmJsmNle2dI61Yadwb319mSLS",
-        "title": "MEC Fourier series,harmonic function Class note",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1Z5QxzArjmJsmNle2dI61Yadwb319mSLS/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1f1F2e-JY50PwWqMYjw55YmSZzQFX_KJ2",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
-        "id": "drv_1Ayu2vWM9CGHKWIfSNicED6UC3g2iSJT-",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1YV_hRVoGksDzETZVbhvPP3mgjKMQZVeW",
-        "title": "MEC Rafiq sir all [21-22] collected by Nur Hasan",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1YV_hRVoGksDzETZVbhvPP3mgjKMQZVeW/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1Ayu2vWM9CGHKWIfSNicED6UC3g2iSJT-",
         "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
         "driveManaged": true
       },
@@ -2980,5 +2941,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-07T16:53:03.318Z"
+  "updated": "2026-12-07T16:54:58.934Z"
 }
