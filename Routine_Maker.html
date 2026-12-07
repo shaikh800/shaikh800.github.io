@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Civil-10 Routine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', '-apple-system', 'sans-serif'],
+            bangla: ['Hind Siliguri', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            wa: { bg:'#0b141a', bubble:'#1f2c34', header:'#202c33', green:'#25d366', greenDark:'#00a884', text:'#e9edef', muted:'#8696a0', link:'#53bdeb' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root{
+      --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#ECEAE4;
+      --ink:#17160F; --ink-dim:#6F6C62; --line:#E4E1D7;
+      --accent:#17160F; --accent-ink:#F3F1EC; --accent-soft:#EAE5DC;
+      --good:#287A51; --good-soft:#E5F1E8;
+      --bad:#B84B45; --bad-soft:#F7E5E1;
+      --warn:#95662C; --warm:#C1703F; --warm-soft:#F4E5D9;
+      --radius:14px;
+      --nav-h: 64px;
+      --fab-h: 60px;
+    }
+    .dark{
+      --bg:#1D1A16; --surface:#27231D; --surface-2:#332D25;
+      --ink:#F5F0E8; --ink-dim:#B8AFA3; --line:#4B4237;
+      --accent:#F5F0E8; --accent-ink:#17160F; --accent-soft:#3B342B;
+      --good:#72C494; --good-soft:#253B2B;
+      --bad:#EF8D82; --bad-soft:#452827;
+      --warn:#D7B06D; --warm:#E0A47B; --warm-soft:#49352A;
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+
+    /* GPU-accelerated tab transitions */
+    #viewBuilder, #viewPreviewMobile, #viewRoutine {
+      will-change: opacity;
+    }
+
+    /* Larger active feedback for bottom nav */
+    .mob-tab:active { opacity: 0.6; transform: scale(0.9); }
+    .mob-tab { transition: transform 0.1s, opacity 0.1s; }
+
+    /* Smooth card transitions on add/remove */
+    .cls-card { transition: box-shadow 0.2s, opacity 0.2s; }
+
+    /* Pressed state for class cards */
+    .cls-card:active { box-shadow: none; }
+
+    /* Prevent iOS input zoom */
+    input, textarea, select { font-size: 16px !important; }
+
+    /* iOS momentum scrolling */
+    .overflow-y-auto, .overflow-x-auto, .modal-scroll { -webkit-overflow-scrolling: touch; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .wa-wallpaper {
+      background-color: #0b141a;
+      background-image: radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    /* ---- Button states ---- */
+    button:not(:disabled):active { transform: scale(0.96); }
+    button:not(:disabled):hover { filter: brightness(0.96); }
+    .dark button:not(:disabled):hover { filter: brightness(1.12); }
+
+    /* ---- Animations ---- */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeScale {
+      from { transform: scale(0.95); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    @keyframes toastIn {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to   { transform: translate(-50%, 0);    opacity: 1; }
+    }
+    .modal-sheet { animation: slideUp 0.22s cubic-bezier(0.16,1,0.3,1); }
+    @media (min-width:768px) {
+      .modal-sheet { animation: fadeScale 0.18s cubic-bezier(0.16,1,0.3,1); }
+    }
+    .toast-animate { animation: toastIn 0.2s ease-out forwards; }
+
+    /* ---- Bottom safe area ---- */
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+    /* ---- Floating Action Bar ---- */
+    #mobileActionBar {
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    #mobileActionBar.hidden-fab {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ---- Bottom nav active indicator ---- */
+    .mob-tab-active .mob-tab-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .mob-tab-dot {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s, transform 0.2s;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background-color: var(--good);
+      margin: 0 auto;
+    }
+    .mob-tab-active svg, .mob-tab-active span {
+      color: var(--good) !important;
+    }
+
+    /* ---- Class card overflow menu ---- */
+    .cls-overflow-menu {
+      display: none;
+      animation: fadeScale 0.15s ease;
+    }
+    .cls-overflow-menu.open {
+      display: flex;
+    }
+
+    /* ---- Weekday pill with dot ---- */
+    .weekday-pill { position: relative; }
+    .weekday-pill .cls-dot {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 4px;
+      border-radius: 9999px;
+      background: var(--good);
+    }
+
+    /* ---- Preview tab overlay on mobile ---- */
+    #viewPreviewMobile {
+      min-height: calc(100vh - var(--nav-h) - var(--fab-h) - 56px);
+    }
+
+    /* ---- Scroll padding for bottom nav ---- */
+    @media (max-width: 1023px) {
+      body { padding-bottom: calc(var(--nav-h) + var(--fab-h) + env(safe-area-inset-bottom, 0px) + 8px); }
+    }
+
+    /* ---- Desktop only ---- */
+    @media (min-width: 1024px) {
+      body { padding-bottom: 40px; }
+    }
+
+    /* ---- Drag handle ---- */
+    .drag-handle {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      /* Larger invisible tap area for mobile */
+      padding: 6px;
+      margin: -6px;
+      border-radius: 8px;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle.drag-ready {
+      background: var(--accent-soft);
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+
+    /* ---- Drag ghost (floating clone) ---- */
+    #drag-ghost {
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.96;
+      transform-origin: top left;
+      box-shadow: 0 20px 48px -8px rgba(0,0,0,0.42), 0 4px 12px rgba(0,0,0,0.18);
+      border-radius: 1rem;
+      transition: none !important;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* ---- Drag active: lock page scroll ---- */
+    body.drag-active {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* ---- Drag drop zone highlight ---- */
+    .cls-card-drop-target {
+      outline: 2px solid var(--good) !important;
+      outline-offset: 2px !important;
+      background-color: var(--good-soft) !important;
+      transition: outline 0.1s, background-color 0.1s !important;
+    }
+
+    /* ---- Card being dragged: placeholder ---- */
+    .cls-card-dragging {
+      opacity: 0.2 !important;
+      transition: opacity 0.15s !important;
+    }
+
+    /* ---- Cards shifting during drag ---- */
+    .cls-card-shift-up   { transform: translateY(var(--shift-amt)) !important; transition: transform 0.2s cubic-bezier(0.25,0.46,0.45,0.94) !important; }
+    .cls-card-shift-down { transform: translateY(var(--shift-amt)) !important; transition: transform 0.2s cubic-bezier(0.25,0.46,0.45,0.94) !important; }
+    .cls-card-idle       { transform: translateY(0) !important;               transition: transform 0.2s cubic-bezier(0.25,0.46,0.45,0.94) !important; }
+
+    /* ---- Input helper: larger tap area ---- */
+    .touch-toggle { min-height: 44px; min-width: 44px; }
+  </style>
+</head>
+<body class="bg-[var(--bg)] text-[var(--ink)] min-h-screen transition-colors duration-200">
+
+<!-- ==================== TOP HEADER ==================== -->
+<header class="sticky top-0 z-30 bg-[var(--surface)]/90 backdrop-blur-md border-b border-[var(--line)]">
+  <div class="max-w-[1220px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3"
+       style="padding-top: env(safe-area-inset-top, 0px)">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-[var(--accent)] flex items-center justify-center text-[var(--accent-ink)] font-bold text-sm shadow-sm shrink-0">C10</div>
+      <div class="min-w-0">
+        <h1 class="font-bold text-sm sm:text-base leading-tight truncate">Civil-10 Routine</h1>
+        <p class="text-[11px] text-[var(--ink-dim)] truncate hidden xs:block">FEC Civil · 3rd Year 2nd Sem</p>
+      </div>
+    </div>
+
+    <!-- Desktop Nav Tabs -->
+    <nav class="hidden sm:flex items-center bg-[var(--surface-2)] p-1 rounded-xl gap-0.5">
+      <button id="tabBtnBuilderDesktop" onclick="switchTab('builder')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Message Builder</button>
+      <button id="tabBtnRoutineDesktop" onclick="switchTab('routine')" class="px-4 py-1.5 rounded-lg text-sm font-semibold transition-all">Weekly Routine</button>
+    </nav>
+
+    <!-- Theme Toggle -->
+    <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Dark Mode"
+      class="touch-toggle w-10 h-10 rounded-xl border border-[var(--line)] bg-[var(--surface)] flex items-center justify-center text-[var(--ink-dim)] transition-colors shrink-0">
+      <svg id="iconSun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ==================== MAIN CONTAINER ==================== -->
+<main class="max-w-[1220px] mx-auto px-3 sm:px-6 pt-4">
+
+  <!-- ==================== TAB 1: MESSAGE BUILDER ==================== -->
+  <section id="viewBuilder" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN -->
+    <div class="lg:col-span-7 space-y-4">
+
+      <!-- 1. Date & Day Card -->
+      <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[var(--good)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Date & Day
+          </h2>
+          <span id="selectedDateBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--good-soft)] text-[var(--good)] border border-[var(--good)]/30">
+            #07-12-2026 · Mon
+          </span>
+        </div>
+
+        <!-- Quick buttons + date picker in one row -->
+        <div class="flex gap-2 mb-3">
+          <button onclick="setQuickDate('today')" id="btnQuickToday"
+            class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Today</button>
+          <button onclick="setQuickDate('tomorrow')" id="btnQuickTomorrow"
+            class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Tomorrow</button>
+          <button onclick="setQuickDate('nextClass')" id="btnQuickNextClass"
+            class="flex-1 min-h-[46px] rounded-xl text-sm font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-all">Next</button>
+          <div class="shrink-0">
+            <input type="date" id="datePicker" onchange="handleDatePickerChange(this.value)"
+              class="min-h-[46px] px-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] w-[46px] opacity-0 absolute" style="clip:rect(0,0,0,0)" />
+            <button onclick="document.getElementById('datePicker').showPicker?document.getElementById('datePicker').showPicker():document.getElementById('datePicker').click()"
+              class="min-h-[46px] min-w-[46px] rounded-xl border border-[var(--line)] bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-dim)]" title="Pick a date">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weekday Quick-Pills: big, with class-count dots -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" id="weekdayPills"><!-- JS --></div>
+      </div>
+
+      <!-- 2. Classes List Card -->
+      <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] p-4 shadow-sm">
+
+        <!-- Header row -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)]">Classes</h2>
+            <span id="classCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--surface-2)] text-[var(--ink-dim)]">0/0</span>
+          </div>
+          <!-- Single overflow menu button for bulk actions on mobile -->
+          <button onclick="toggleBulkActionsPanel()" id="bulkActionsToggle"
+            class="sm:hidden min-h-[36px] px-3 py-1 rounded-xl text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)] flex items-center gap-1.5 text-[var(--ink)]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>
+            Actions
+          </button>
+          <!-- Desktop bulk actions inline -->
+          <div class="hidden sm:flex flex-wrap items-center gap-1.5">
+            <button onclick="toggleAllClasses(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] text-[var(--ink)]">Select All</button>
+            <button onclick="toggleAllClasses(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] text-[var(--ink)]">Clear</button>
+            <button onclick="sortClassesByTime()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] text-[var(--ink)]">Sort</button>
+            <button onclick="resetCurrentDay()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--warm-soft)] text-[var(--warm)]">Reset</button>
+            <button onclick="openMultiCancelNotice()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--bad-soft)] text-[var(--bad)] flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+              Cancel Notice
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Bulk Actions Panel (slide-in) -->
+        <div id="bulkActionsPanel" class="sm:hidden hidden mb-3 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--line)]">
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <button onclick="toggleAllClasses(true);toggleBulkActionsPanel()" class="min-h-[42px] rounded-xl text-xs font-semibold bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)]">Select All</button>
+            <button onclick="toggleAllClasses(false);toggleBulkActionsPanel()" class="min-h-[42px] rounded-xl text-xs font-semibold bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)]">Clear All</button>
+            <button onclick="sortClassesByTime();toggleBulkActionsPanel()" class="min-h-[42px] rounded-xl text-xs font-semibold bg-[var(--surface)] border border-[var(--line)] text-[var(--ink)]">Sort Time</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="resetCurrentDay();toggleBulkActionsPanel()" class="min-h-[42px] rounded-xl text-xs font-semibold bg-[var(--warm-soft)] text-[var(--warm)]">🔄 Reset Day</button>
+            <button onclick="openMultiCancelNotice();toggleBulkActionsPanel()" class="min-h-[42px] rounded-xl text-xs font-semibold bg-[var(--bad-soft)] text-[var(--bad)] flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+              Cancel Notice
+            </button>
+          </div>
+        </div>
+
+        <!-- Class Cards -->
+        <div id="classListContainer" class="space-y-2.5"></div>
+
+        <!-- Add Extra Class -->
+        <button onclick="openClassModal(null, 'builder')"
+          class="mt-4 w-full min-h-[50px] rounded-xl border-2 border-dashed border-[var(--good)] bg-[var(--good-soft)] text-[var(--good)] font-semibold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Makeup / Extra Class
+        </button>
+      </div>
+
+      <!-- 3. Settings Accordion -->
+      <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] shadow-sm overflow-hidden">
+        <button onclick="toggleSettingsAccordion()" class="w-full px-4 py-4 flex items-center justify-between text-left">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-[var(--surface-2)] flex items-center justify-center">
+              <svg class="w-4 h-4 text-[var(--ink-dim)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </div>
+            <span class="text-sm font-bold text-[var(--ink)]">Message Settings</span>
+          </div>
+          <svg id="settingsChevron" class="w-5 h-5 text-[var(--ink-dim)] transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+
+        <div id="settingsBody" class="hidden px-4 pb-5 pt-1 border-t border-[var(--line)] space-y-4">
+          <!-- Greeting -->
+          <div class="flex items-end gap-3 pt-2">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-[var(--ink-dim)] mb-1">Greeting</label>
+              <input type="text" id="settingGreeting" oninput="updateSettings()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer pb-2">
+              <input type="checkbox" id="settingShowGreeting" onchange="updateSettings()" class="w-5 h-5 rounded accent-[var(--good)]" />
+              <span class="text-xs font-medium text-[var(--ink-dim)]">Show</span>
+            </label>
+          </div>
+
+          <!-- Batch & Title -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-[var(--ink-dim)] mb-1">Batch Name</label>
+              <input type="text" id="settingBatch" oninput="updateSettings()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--ink-dim)] mb-1">Header Title</label>
+              <input type="text" id="settingTitle" oninput="updateSettings()"
+                class="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+            </div>
+          </div>
+
+          <!-- Toggles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] cursor-pointer min-h-[52px]">
+              <div>
+                <div class="text-sm font-semibold">Show Course Code</div>
+                <div class="text-xs text-[var(--ink-dim)]">e.g. CE 602 – RCC-II</div>
+              </div>
+              <input type="checkbox" id="settingShowCode" onchange="updateSettings()" class="w-5 h-5 rounded accent-[var(--good)]" />
+            </label>
+            <label class="flex items-center justify-between p-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] cursor-pointer min-h-[52px]">
+              <div>
+                <div class="text-sm font-semibold">Compact Spacing</div>
+                <div class="text-xs text-[var(--ink-dim)]">#(10.40)Ashik sir</div>
+              </div>
+              <input type="checkbox" id="settingCompact" onchange="updateSettings()" class="w-5 h-5 rounded accent-[var(--good)]" />
+            </label>
+          </div>
+
+          <!-- Footer Note -->
+          <div>
+            <label class="block text-xs font-semibold text-[var(--ink-dim)] mb-1.5">Footer Note (Optional)</label>
+            <div class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" onclick="appendFooterChip('Please be present on time 🙏')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)] text-[var(--ink-dim)]">Present 🙏</button>
+              <button type="button" onclick="appendFooterChip('CT notice: be informed.')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--warn-soft)] border border-[var(--warn)] text-[var(--warn)]">CT ⚠️</button>
+              <button type="button" onclick="appendFooterChip('There is a Lab.')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--good-soft)] border border-[var(--good)] text-[var(--good)]">Lab 🔬</button>
+              <button type="button" onclick="appendFooterChip('There is an exam, be prepared.')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--bad-soft)] border border-[var(--bad)] text-[var(--bad)]">Exam 📝</button>
+              <button type="button" onclick="clearFooterNote()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)] text-[var(--ink-dim)]">× Clear</button>
+            </div>
+            <textarea id="settingFooter" rows="2" oninput="updateSettings()" placeholder="e.g. Please be present on time / CT notice..."
+              class="w-full px-3 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] resize-none font-bangla"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Live WhatsApp Preview (desktop sticky / hidden on mobile) -->
+    <div id="previewSection" class="hidden lg:block lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+      <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[var(--good)] animate-pulse"></span>
+            <h2 class="text-sm font-bold">WhatsApp Preview</h2>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <span class="text-xs font-semibold text-[var(--ink-dim)]">Manual Edit</span>
+            <input type="checkbox" id="manualEditToggle" onchange="toggleManualEdit()" class="w-4 h-4 rounded accent-[var(--good)]" />
+          </label>
+        </div>
+        <div class="wa-wallpaper p-4">
+          <div class="bg-wa-bubble text-wa-text rounded-2xl rounded-tl-none p-3.5 shadow-md relative">
+            <div class="flex items-center gap-2.5 mb-2.5 pb-2 border-b border-white/5">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold shrink-0">CR</div>
+              <div class="leading-tight">
+                <div class="text-wa-link text-sm font-semibold">Civil-10 (CR)</div>
+                <div class="text-wa-muted text-[11px]">Community admin</div>
+              </div>
+            </div>
+            <div id="waPreviewRender" class="font-bangla text-[14.5px] leading-relaxed whitespace-pre-wrap break-words select-text"></div>
+            <textarea id="waManualTextarea" rows="11" oninput="handleManualTextInput()"
+              class="hidden w-full bg-slate-900/80 text-wa-text font-bangla text-[14px] leading-relaxed p-2.5 rounded-xl border border-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+            <div class="flex items-center justify-end gap-1 mt-2 text-[11px] text-wa-muted">
+              <span id="waTimeNow">9:30 PM</span>
+              <svg class="w-4 h-4 text-[#53bdeb]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L7 17l-5-5"></path><path d="M22 10l-7.5 7.5L13 16"></path></svg>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 grid grid-cols-2 gap-3">
+          <button onclick="copyMessage()" class="min-h-[48px] px-4 rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy Message
+          </button>
+          <button onclick="sendWhatsApp()" class="min-h-[48px] px-4 rounded-xl bg-[var(--good)] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: MOBILE PREVIEW (mobile only) ==================== -->
+  <section id="viewPreviewMobile" class="hidden lg:hidden space-y-4">
+    <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-[var(--line)] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[var(--good)] animate-pulse"></span>
+          <h2 class="text-sm font-bold">WhatsApp Preview</h2>
+        </div>
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+          <span class="text-xs font-semibold text-[var(--ink-dim)]">Edit</span>
+          <input type="checkbox" id="manualEditToggleMob" onchange="toggleManualEditMob()" class="w-4 h-4 rounded accent-[var(--good)]" />
+        </label>
+      </div>
+      <div class="wa-wallpaper p-4 sm:p-5">
+        <div class="bg-wa-bubble text-wa-text rounded-2xl rounded-tl-none p-3.5 shadow-md relative">
+          <div class="flex items-center gap-2.5 mb-2.5 pb-2 border-b border-white/5">
+            <div class="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center text-white text-xs font-bold shrink-0">CR</div>
+            <div class="leading-tight">
+              <div class="text-wa-link text-sm font-semibold">Civil-10 (CR)</div>
+              <div class="text-wa-muted text-[11px]">Community admin</div>
+            </div>
+          </div>
+          <div id="waPreviewRenderMob" class="font-bangla text-[14.5px] leading-relaxed whitespace-pre-wrap break-words select-text"></div>
+          <textarea id="waManualTextareaMob" rows="12" oninput="handleManualTextInputMob()"
+            class="hidden w-full bg-slate-900/80 text-wa-text font-bangla text-[14px] leading-relaxed p-2.5 rounded-xl border border-emerald-500/50 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+          <div class="flex items-center justify-end gap-1 mt-2 text-[11px] text-wa-muted">
+            <span id="waTimeNowMob">9:30 PM</span>
+            <svg class="w-4 h-4 text-[#53bdeb]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L7 17l-5-5"></path><path d="M22 10l-7.5 7.5L13 16"></path></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: WEEKLY ROUTINE ==================== -->
+  <section id="viewRoutine" class="hidden space-y-4">
+    <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-bold">Weekly Routine</h2>
+        <p class="text-xs text-[var(--ink-dim)] mt-0.5">Tap <strong>day name</strong> → load full day · Tap <strong>+ icon</strong> → add one class</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnToggleRoutineEdit" onclick="toggleRoutineEditMode()"
+          class="min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold border border-[var(--line)] bg-[var(--surface-2)] transition-colors">Edit Routine</button>
+        <button id="btnResetRoutineDefault" onclick="openConfirmResetModal()"
+          class="hidden min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-[var(--bad-soft)] text-[var(--bad)] border border-[var(--bad)]">Reset Default</button>
+      </div>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="hidden md:block bg-[var(--surface)] rounded-2xl border border-[var(--line)] shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-[var(--surface-2)] text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] border-b border-[var(--line)]">
+            <th class="p-4 w-32">Day</th>
+            <th class="p-4">9.50–10.40</th>
+            <th class="p-4">10.40–11.30</th>
+            <th class="p-4">11.30–12.20</th>
+            <th class="p-4">12.20–1.10</th>
+            <th class="p-4 w-16 text-center text-[var(--ink-dim)]">Break</th>
+            <th class="p-4">2.00–4.30</th>
+          </tr>
+        </thead>
+        <tbody id="routineDesktopTbody" class="divide-y divide-[var(--line)] text-sm"></tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Stacked Day Cards -->
+    <div id="routineMobileContainer" class="md:hidden space-y-3"></div>
+
+    <!-- Subjects Reference -->
+    <div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] p-4 shadow-sm">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-3">Subjects This Semester</h3>
+      <div id="subjectsCatalogGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== FLOATING ACTION BAR (mobile) ==================== -->
+<div id="mobileActionBar" class="lg:hidden fixed inset-x-0 z-29 px-4"
+  style="bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 6px)">
+  <div class="flex gap-3 max-w-sm mx-auto">
+    <button onclick="copyMessage()"
+      class="flex-1 h-13 min-h-[52px] rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      Copy
+    </button>
+    <button onclick="sendWhatsApp()"
+      class="flex-1 h-13 min-h-[52px] rounded-2xl bg-[#25D366] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg active:scale-[0.97] transition-transform">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+      Send WhatsApp
+    </button>
+  </div>
+</div>
+
+<!-- ==================== MOBILE BOTTOM NAV ==================== -->
+<nav id="mobileBottomBar" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--line)] shadow-[0_-4px_24px_rgba(0,0,0,0.08)]"
+  style="padding-bottom: env(safe-area-inset-bottom, 0px); height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px))">
+  <div class="grid grid-cols-3 h-16 max-w-sm mx-auto">
+
+    <!-- Builder -->
+    <button id="tabBtnBuilderMobile" onclick="switchTab('builder')"
+      class="mob-tab flex flex-col items-center justify-center gap-0.5 transition-colors active:opacity-70 text-[var(--ink-dim)]">
+      <div class="mob-tab-dot mb-0.5"></div>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      <span class="text-[10px] font-bold leading-none">Builder</span>
+    </button>
+
+    <!-- Preview (mobile-only tab) -->
+    <button id="tabBtnPreviewMobile" onclick="switchTab('preview')"
+      class="mob-tab flex flex-col items-center justify-center gap-0.5 transition-colors active:opacity-70 text-[var(--ink-dim)]">
+      <div class="mob-tab-dot mb-0.5"></div>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span class="text-[10px] font-bold leading-none">Preview</span>
+    </button>
+
+    <!-- Routine -->
+    <button id="tabBtnRoutineMobile" onclick="switchTab('routine')"
+      class="mob-tab flex flex-col items-center justify-center gap-0.5 transition-colors active:opacity-70 text-[var(--ink-dim)]">
+      <div class="mob-tab-dot mb-0.5"></div>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span class="text-[10px] font-bold leading-none">Routine</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ==================== ADD / EDIT CLASS MODAL ==================== -->
+<div id="classModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 md:p-4">
+  <div class="modal-sheet w-full md:max-w-lg bg-[var(--surface)] rounded-t-3xl md:rounded-2xl border-t md:border border-[var(--line)] shadow-2xl max-h-[90vh] flex flex-col">
+    <div class="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between shrink-0">
+      <h3 id="classModalTitle" class="font-bold text-base">Add Class</h3>
+      <!-- Drag handle visible on mobile -->
+      <div class="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[var(--line)]"></div>
+      <button onclick="closeClassModal()" class="w-9 h-9 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-dim)]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="p-5 overflow-y-auto modal-scroll space-y-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-1.5">Time Slot</label>
+        <div class="flex flex-wrap gap-1.5 mb-2" id="modalTimeChips"></div>
+        <input type="text" id="modalTimeInput" placeholder="e.g. 9.50-10.40"
+          class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-1.5">Subject</label>
+        <div class="flex flex-wrap gap-1.5 mb-2" id="modalSubjectChips"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="modalCodeInput" placeholder="CE 602"
+            class="col-span-1 min-h-[46px] px-3 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+          <input type="text" id="modalSubjectInput" placeholder="Subject name"
+            class="col-span-2 min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-1.5">Teacher</label>
+        <div class="flex flex-wrap gap-1.5 mb-2" id="modalTeacherChips"></div>
+        <input type="text" id="modalTeacherInput" placeholder="e.g. Ashik sir"
+          class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-1.5">Note / Tag</label>
+        <div class="flex flex-wrap gap-1.5 mb-2" id="modalNoteChips"></div>
+        <input type="text" id="modalNoteInput" placeholder="বা নিজে লিখো..."
+          class="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-bangla" />
+      </div>
+    </div>
+    <div class="px-5 py-4 border-t border-[var(--line)] grid grid-cols-2 gap-3 shrink-0">
+      <button onclick="closeClassModal()" class="min-h-[48px] rounded-xl text-sm font-semibold bg-[var(--surface-2)] text-[var(--ink)]">Cancel</button>
+      <button onclick="saveClassModal()" class="min-h-[48px] rounded-xl text-sm font-semibold bg-[var(--good)] text-white shadow-sm">Save Class</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CONFIRM RESET MODAL ==================== -->
+<div id="confirmResetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+  <div class="modal-sheet w-full max-w-sm bg-[var(--surface)] rounded-2xl border border-[var(--line)] p-5 shadow-2xl">
+    <h3 class="font-bold text-base mb-1.5">Reset Weekly Routine?</h3>
+    <p class="text-sm text-[var(--ink-dim)] mb-5">This will restore the original Civil-10 routine and discard any custom edits.</p>
+    <div class="flex gap-3">
+      <button onclick="closeConfirmResetModal()" class="flex-1 min-h-[48px] rounded-xl text-sm font-semibold bg-[var(--surface-2)] text-[var(--ink)]">Cancel</button>
+      <button onclick="confirmResetRoutineDefault()" class="flex-1 min-h-[48px] rounded-xl text-sm font-semibold bg-[var(--bad)] text-white">Yes, Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CANCEL NOTICE MODAL ==================== -->
+<div id="cancelNoticeModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 md:p-4">
+  <div class="modal-sheet w-full md:max-w-lg bg-[var(--surface)] rounded-t-3xl md:rounded-2xl border-t md:border border-[var(--line)] shadow-2xl max-h-[92vh] flex flex-col">
+    <div class="px-5 py-4 border-b border-[var(--line)] flex items-center justify-between shrink-0">
+      <div class="sm:hidden absolute top-2 left-1/2 -translate-x-1/2 w-10 h-1 rounded-full bg-[var(--line)]"></div>
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[var(--bad-soft)] flex items-center justify-center text-[var(--bad)]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-base leading-tight">Cancel Notice</h3>
+          <p id="cancelNoticeSubtitle" class="text-[11px] text-[var(--ink-dim)] leading-tight"></p>
+        </div>
+      </div>
+      <button onclick="closeCancelNotice()" class="w-9 h-9 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--ink-dim)]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="p-5 space-y-4 overflow-y-auto modal-scroll flex-1">
+      <div id="cancelClassSelector" class="hidden">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-2">Select Classes to Cancel</p>
+        <div id="cancelClassChips" class="flex flex-col gap-2"></div>
+      </div>
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)] mb-2">Pick a Reason</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="pickCancelReason(this,'cancelled')" data-reason-key="cancelled" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--bad)]/30 bg-[var(--bad-soft)] text-[var(--bad)]">❌ স্যার ক্লাস নেবেন না</button>
+          <button onclick="pickCancelReason(this,'unavailable')" data-reason-key="unavailable" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-dim)]">🚫 স্যার আসতে পারবেন না</button>
+          <button onclick="pickCancelReason(this,'postponed')" data-reason-key="postponed" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--warn)]/30 bg-[var(--warn-soft)] text-[var(--warn)]">⏳ পরে হবে / Postponed</button>
+          <button onclick="pickCancelReason(this,'makeup')" data-reason-key="makeup" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--good)]/30 bg-[var(--good-soft)] text-[var(--good)]">📅 Makeup পরে জানানো হবে</button>
+          <button onclick="pickCancelReason(this,'ct')" data-reason-key="ct" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--warn)]/30 bg-[var(--warn-soft)] text-[var(--warn)]">📝 CT আছে, ক্লাস নেই</button>
+          <button onclick="pickCancelReason(this,'custom')" data-reason-key="custom" class="cancel-reason-btn min-h-[48px] px-3 py-2.5 rounded-xl text-xs font-semibold text-left border border-[var(--line)] bg-[var(--surface-2)] text-[var(--ink-dim)]">✏️ নিজে লিখব</button>
+        </div>
+        <input type="text" id="cancelCustomReasonInput" placeholder="কারণ লিখো..." oninput="rebuildCancelMessage()"
+          class="hidden mt-2 w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] font-bangla" />
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--ink-dim)]">Message Preview</p>
+          <button onclick="toggleCancelEdit()" id="cancelEditToggleBtn"
+            class="text-[11px] font-semibold text-[var(--ink-dim)] bg-[var(--surface-2)] px-3 py-1.5 rounded-full border border-[var(--line)]">✏️ Edit</button>
+        </div>
+        <div id="cancelBubbleWrap" class="wa-wallpaper rounded-xl p-3">
+          <div class="bg-wa-bubble text-wa-text rounded-xl rounded-tl-none p-3 shadow-md text-[13px] font-bangla leading-relaxed whitespace-pre-wrap break-words" id="cancelPreviewBubble"></div>
+        </div>
+        <textarea id="cancelNoticeText" rows="6" oninput="syncCancelPreview()"
+          class="hidden mt-2 w-full px-3.5 py-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] focus:outline-none focus:ring-2 focus:ring-[var(--bad)] resize-none leading-relaxed font-bangla"></textarea>
+      </div>
+    </div>
+    <div class="px-5 py-4 border-t border-[var(--line)] grid grid-cols-2 gap-3 shrink-0">
+      <button onclick="copyCancelNotice()" class="min-h-[50px] rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] font-semibold text-sm flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        Copy
+      </button>
+      <button onclick="whatsAppCancelNotice()" class="min-h-[50px] rounded-xl bg-[var(--good)] text-white font-semibold text-sm flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.391c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.656-3.109-1.344-5.141-4.5-5.297-4.703-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.344-.313.516-.156.172-.328.391-.469.516-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.141.688-.078.188-.219.781-.906.984-1.219.203-.313.422-.266.703-.156.281.109 1.813.859 2.125 1.016.313.156.516.234.594.359.078.125.078.734-.172 1.438z"/></svg>
+        WhatsApp
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOAST ==================== -->
+<div id="toast" class="hidden fixed left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)] text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap"
+  style="z-index:10000;bottom: calc(var(--nav-h) + var(--fab-h) + env(safe-area-inset-bottom, 0px) + 16px)">
+  <svg class="w-4 h-4 text-[var(--good)] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+  <span id="toastText">Done!</span>
+</div>
+
+<!-- ==================== HIDDEN DATE PICKER (real input, used by calendar button) ==================== -->
+<input type="date" id="datePicker" onchange="handleDatePickerChange(this.value)" style="position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none" />
+
+<!-- ==================== APPLICATION LOGIC ==================== -->
+<script>
+  // =========================================================================
+  // 1. CONSTANTS & ROUTINE DATA
+  // =========================================================================
+  const DAYS_OF_WEEK = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const SHORT_DAYS   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const TIME_SLOTS   = ['9.50-10.40','10.40-11.30','11.30-12.20','12.20-1.10','2.00-4.30'];
+
+  const SUBJECTS_CATALOG = [
+    { code:'CE 601', short:'Structure-II',           full:'Structural Analysis and Design–II',     defaultTeacher:'Ekhlas sir' },
+    { code:'CE 602', short:'RCC-II',                 full:'Design of Concrete Structures–II',      defaultTeacher:'Ashik sir' },
+    { code:'CE 603', short:'RCC Sessional',          full:'Concrete Structures Sessional',          defaultTeacher:'Anwar sir & Ashik sir' },
+    { code:'CE 604', short:'Foundation',             full:'Principles of Foundation Engineering',  defaultTeacher:'Asad sir' },
+    { code:'CE 605', short:'Transportation',         full:'Transportation Engineering–I',           defaultTeacher:'Shahed sir' },
+    { code:'CE 606', short:'Transportation Sessional',full:'Transportation Engineering Sessional–I',defaultTeacher:'Sharitul sir' },
+    { code:'CE 607', short:'Hydrology',              full:'Hydrology',                             defaultTeacher:'Ashis sir' },
+    { code:'CE 608', short:'Environmental Sessional',full:'Environmental Engineering Sessional',    defaultTeacher:'Shahed sir' },
+  ];
+
+  const TEACHERS_CATALOG = [
+    { short:'Ashik sir',          full:'Ashikur Rahman' },
+    { short:'Shahed sir',         full:'Shahed Mahmud' },
+    { short:'Ekhlas sir',         full:'Ekhlas Uddin' },
+    { short:'Asad sir',           full:'Asaduzzaman' },
+    { short:'Ashis sir',          full:'Ashish Modak' },
+    { short:'Anwar sir',          full:'Anwar Hossain' },
+    { short:'Sharitul sir',       full:'Sharitul Islam' },
+    { short:'Anwar sir & Ashik sir', full:'Anwar Hossain / MD. Ashikur Rahman' },
+  ];
+
+  const DEFAULT_WEEKLY_ROUTINE = {
+    Sunday:    [
+      { time:'10.40-11.30', teacher:'Ashik sir',   subject:'RCC-II',                   code:'CE 602', note:'' },
+      { time:'11.30-12.20', teacher:'Shahed sir',  subject:'Transportation',            code:'CE 605', note:'' },
+      { time:'12.20-1.10',  teacher:'Ekhlas sir',  subject:'Structure-II',              code:'CE 601', note:'' },
+      { time:'2.00-4.30',   teacher:'Sharitul sir',subject:'Transportation Sessional',  code:'CE 606', note:'' },
+    ],
+    Monday:    [
+      { time:'9.50-10.40',  teacher:'Ashik sir',  subject:'RCC-II',       code:'CE 602', note:'' },
+      { time:'10.40-11.30', teacher:'Ekhlas sir', subject:'Structure-II',  code:'CE 601', note:'' },
+      { time:'11.30-12.20', teacher:'Asad sir',   subject:'Foundation',    code:'CE 604', note:'' },
+      { time:'12.20-1.10',  teacher:'Ashis sir',  subject:'Hydrology',     code:'CE 607', note:'' },
+    ],
+    Tuesday:   [
+      { time:'10.40-11.30', teacher:'Ashis sir',           subject:'Hydrology',     code:'CE 607', note:'' },
+      { time:'11.30-12.20', teacher:'Ekhlas sir',          subject:'Structure-II',  code:'CE 601', note:'' },
+      { time:'12.20-1.10',  teacher:'Asad sir',            subject:'Foundation',    code:'CE 604', note:'' },
+      { time:'2.00-4.30',   teacher:'Anwar sir & Ashik sir',subject:'RCC Sessional',code:'CE 603', note:'' },
+    ],
+    Wednesday: [
+      { time:'10.40-11.30', teacher:'Shahed sir', subject:'Transportation',           code:'CE 605', note:'' },
+      { time:'11.30-12.20', teacher:'Asad sir',   subject:'Foundation',               code:'CE 604', note:'' },
+      { time:'12.20-1.10',  teacher:'Anwar sir',  subject:'RCC-II',                   code:'CE 602', note:'' },
+      { time:'2.00-4.30',   teacher:'Shahed sir', subject:'Environmental Sessional',  code:'CE 608', note:'' },
+    ],
+    Thursday:  [
+      { time:'10.40-11.30', teacher:'Ashis sir',  subject:'Hydrology',      code:'CE 607', note:'' },
+      { time:'11.30-12.20', teacher:'Shahed sir', subject:'Transportation',  code:'CE 605', note:'' },
+      { time:'12.20-1.10',  teacher:'Anwar sir',  subject:'RCC-II',          code:'CE 602', note:'' },
+    ],
+    Friday: [], Saturday: []
+  };
+
+  const DEFAULT_SETTINGS = {
+    greeting:'আসসালামু আলাইকুম', showGreeting:true,
+    batch:'Civil-10', title:'Class routine',
+    showCode:false, compact:false, footer:''
+  };
+
+  // =========================================================================
+  // 2. APPLICATION STATE
+  // =========================================================================
+  let state = {
+    activeTab: 'builder',
+    selectedDate: new Date(),
+    currentClasses: [],
+    weeklyRoutine: loadSavedRoutine(),
+    settings: loadSavedSettings(),
+    manualEdit: false, manualText: '',
+    manualEditMob: false, manualTextMob: '',
+    routineEditMode: false,
+    modalContext: { mode:'builder', editIndex:null, routineDay:null },
+    openOverflowIdx: null
+  };
+
+  // =========================================================================
+  // 3. LOCAL STORAGE HELPERS
+  // =========================================================================
+  function loadSavedRoutine() {
+    try {
+      const raw = localStorage.getItem('civil10_weekly_routine_v1');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_WEEKLY_ROUTINE));
+  }
+  function saveWeeklyRoutine() {
+    try { localStorage.setItem('civil10_weekly_routine_v1', JSON.stringify(state.weeklyRoutine)); } catch(e) {}
+  }
+  function loadSavedSettings() {
+    try {
+      const raw = localStorage.getItem('civil10_settings_v1');
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (!saved.greeting || saved.greeting.trim().toLowerCase() === 'assalamu alaikum')
+          saved.greeting = 'আসসালামু আলাইকুম';
+        return { ...DEFAULT_SETTINGS, ...saved };
+      }
+    } catch(e) {}
+    return { ...DEFAULT_SETTINGS };
+  }
+  function saveSettings() {
+    try { localStorage.setItem('civil10_settings_v1', JSON.stringify(state.settings)); } catch(e) {}
+  }
+
+  // =========================================================================
+  // 4. DATE UTILITIES
+  // =========================================================================
+  function getLocalDateOnly(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function formatInputDate(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+  function formatDisplayDate(d){ return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; }
+  function parseInputDate(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+  function getDayName(d){ return DAYS_OF_WEEK[d.getDay()]; }
+  function getNextClassDate(from){ const d=getLocalDateOnly(from); d.setDate(d.getDate()+1); while(d.getDay()===5||d.getDay()===6) d.setDate(d.getDate()+1); return d; }
+  function getCurrentTimeFormatted(){ const n=new Date(); let h=n.getHours(); const m=String(n.getMinutes()).padStart(2,'0'); const a=h>=12?'PM':'AM'; h=h%12||12; return `${h}:${m} ${a}`; }
+  function parseTimeToMinutes(t){ if(!t) return 9999; const s=t.split('-')[0].trim().replace(':','.'); const[hS,mS]=s.split('.'); let h=parseInt(hS,10); const m=parseInt(mS||'0',10); if(isNaN(h)) return 9999; if(h>=1&&h<=7) h+=12; return h*60+(isNaN(m)?0:m); }
+
+  // =========================================================================
+  // 5. THEME
+  // =========================================================================
+  function initTheme(){
+    const saved=localStorage.getItem('civil10_theme');
+    applyTheme(saved==='dark');
+  }
+  function applyTheme(isDark){
+    document.documentElement.classList.toggle('dark',isDark);
+    document.getElementById('iconSun').classList.toggle('hidden',!isDark);
+    document.getElementById('iconMoon').classList.toggle('hidden',isDark);
+  }
+  function toggleTheme(){
+    const isDark=!document.documentElement.classList.contains('dark');
+    applyTheme(isDark);
+    try{ localStorage.setItem('civil10_theme',isDark?'dark':'light'); }catch(e){}
+  }
+
+  // =========================================================================
+  // 6. NAVIGATION TABS (Builder | Preview | Routine)
+  // =========================================================================
+  function switchTab(tab) {
+    state.activeTab = tab;
+
+    const isBuilder  = tab === 'builder';
+    const isPreview  = tab === 'preview';
+    const isRoutine  = tab === 'routine';
+
+    // Show/hide sections
+    document.getElementById('viewBuilder').classList.toggle('hidden', !isBuilder);
+    document.getElementById('viewPreviewMobile').classList.toggle('hidden', !isPreview);
+    document.getElementById('viewRoutine').classList.toggle('hidden', !isRoutine);
+
+    // Floating action bar: show on builder + preview, hide on routine
+    const fab = document.getElementById('mobileActionBar');
+    if (isRoutine) {
+      fab.classList.add('hidden-fab');
+    } else {
+      fab.classList.remove('hidden-fab');
+    }
+
+    // Mobile bottom nav: active state
+    ['tabBtnBuilderMobile','tabBtnPreviewMobile','tabBtnRoutineMobile'].forEach(id => {
+      document.getElementById(id).classList.remove('mob-tab-active');
+    });
+    const activeMap = { builder:'tabBtnBuilderMobile', preview:'tabBtnPreviewMobile', routine:'tabBtnRoutineMobile' };
+    if (activeMap[tab]) document.getElementById(activeMap[tab]).classList.add('mob-tab-active');
+
+    // Desktop header tabs
+    const deskActive   = ['bg-[var(--surface)]','text-[var(--ink)]','shadow-sm'];
+    const deskInactive = ['text-[var(--ink-dim)]'];
+    [['tabBtnBuilderDesktop',isBuilder],['tabBtnRoutineDesktop',isRoutine]].forEach(([id,active])=>{
+      const el=document.getElementById(id);
+      el.classList.remove(...deskActive,...deskInactive);
+      el.classList.add(...(active?deskActive:deskInactive));
+    });
+
+    if (isPreview) syncMobilePreview();
+    if (isRoutine) renderWeeklyRoutineView();
+    // Instant scroll on tab switch (smooth feels laggy on mobile)
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  // =========================================================================
+  // 7. BULK ACTIONS PANEL (mobile)
+  // =========================================================================
+  function toggleBulkActionsPanel() {
+    const panel = document.getElementById('bulkActionsPanel');
+    panel.classList.toggle('hidden');
+  }
+
+  // =========================================================================
+  // 8. DATE & DAY SELECTION
+  // =========================================================================
+  function setDateAndLoad(dateObj) {
+    state.selectedDate = getLocalDateOnly(dateObj);
+    document.getElementById('datePicker').value = formatInputDate(state.selectedDate);
+    const dayName = getDayName(state.selectedDate);
+    state.currentClasses = (state.weeklyRoutine[dayName]||[]).map((c,idx)=>{
+      const parts = c.teacher.split(' & ').map(t=>t.trim());
+      return { ...c, id:Date.now()+idx+Math.random(), active:true, originalTeacher:c.teacher, teacher:parts[0] };
+    });
+    if (state.manualEdit) {
+      state.manualEdit=false;
+      document.getElementById('manualEditToggle').checked=false;
+      toggleManualEdit(true);
+    }
+    if (state.manualEditMob) {
+      state.manualEditMob=false;
+      document.getElementById('manualEditToggleMob').checked=false;
+      toggleManualEditMob(true);
+    }
+    renderDateUI();
+    renderClassList();
+    renderPreview();
+  }
+
+  function setQuickDate(type){
+    const now=new Date(); let t=getLocalDateOnly(now);
+    if(type==='tomorrow') t.setDate(t.getDate()+1);
+    else if(type==='nextClass') t=getNextClassDate(now);
+    setDateAndLoad(t);
+  }
+  function handleDatePickerChange(val){ if(val) setDateAndLoad(parseInputDate(val)); }
+
+  function selectWeekdayPill(dayIndex){
+    const c=getLocalDateOnly(state.selectedDate);
+    c.setDate(c.getDate()+((dayIndex-c.getDay()+7)%7));
+    setDateAndLoad(c);
+  }
+
+  function renderDateUI(){
+    const dayName  = getDayName(state.selectedDate);
+    const formatted= formatDisplayDate(state.selectedDate);
+    // Abbreviated day for badge
+    const shortDay = SHORT_DAYS[state.selectedDate.getDay()];
+    document.getElementById('selectedDateBadge').textContent=`#${formatted} · ${shortDay}`;
+
+    const todayStr    = formatInputDate(new Date());
+    const tom=new Date(); tom.setDate(tom.getDate()+1);
+    const tomStr      = formatInputDate(tom);
+    const nextClassStr= formatInputDate(getNextClassDate(new Date()));
+    const selStr      = formatInputDate(state.selectedDate);
+
+    const hq=(id,match)=>{
+      const btn=document.getElementById(id);
+      if(match){
+        btn.classList.add('border-[var(--accent)]','bg-[var(--accent-soft)]','text-[var(--ink)]');
+        btn.classList.remove('border-[var(--line)]','bg-[var(--surface-2)]');
+      } else {
+        btn.classList.remove('border-[var(--accent)]','bg-[var(--accent-soft)]','text-[var(--ink)]');
+        btn.classList.add('border-[var(--line)]','bg-[var(--surface-2)]');
+      }
+    };
+    hq('btnQuickToday',    selStr===todayStr);
+    hq('btnQuickTomorrow', selStr===tomStr);
+    hq('btnQuickNextClass',selStr===nextClassStr&&selStr!==todayStr&&selStr!==tomStr);
+
+    // Weekday pills with class-count dots
+    const activeDayIdx = state.selectedDate.getDay();
+    document.getElementById('weekdayPills').innerHTML = SHORT_DAYS.map((short,idx)=>{
+      const isActive = idx===activeDayIdx;
+      const isOff    = idx===5||idx===6;
+      const classes  = !isOff ? (state.weeklyRoutine[DAYS_OF_WEEK[idx]]||[]) : [];
+      const count    = classes.length;
+      return `
+        <button onclick="selectWeekdayPill(${idx})" title="${isOff?'Holiday':DAYS_OF_WEEK[idx]}"
+          class="weekday-pill relative flex flex-col items-center min-w-[52px] min-h-[52px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
+            isActive ? 'bg-[var(--good)] text-white shadow-sm'
+              : isOff  ? 'bg-[var(--surface-2)] text-[var(--ink-dim)] opacity-40 cursor-not-allowed'
+              : 'bg-[var(--surface-2)] text-[var(--ink)]'
+          }">
+          <span class="leading-tight mt-1">${short}</span>
+          ${!isOff && count>0
+            ? `<span class="mt-0.5 text-[9px] font-bold ${isActive?'text-white/80':'text-[var(--good)]'}">${count}cls</span>`
+            : '<span class="mt-0.5 text-[9px] opacity-0">0</span>'}
+          ${!isActive && !isOff && count>0 ? '<div class="cls-dot"></div>' : ''}
+        </button>`;
+    }).join('');
+  }
+
+  // =========================================================================
+  // 9. CLASS LIST
+  // =========================================================================
+  function renderClassList(){
+    const container  = document.getElementById('classListContainer');
+    const activeCount= state.currentClasses.filter(c=>c.active).length;
+    document.getElementById('classCountBadge').textContent=`${activeCount}/${state.currentClasses.length} active`;
+
+    if(state.currentClasses.length===0){
+      container.innerHTML=`
+        <div class="py-10 px-4 text-center rounded-2xl bg-[var(--surface-2)] border border-dashed border-[var(--line)]">
+          <div class="text-3xl mb-2">📅</div>
+          <p class="text-sm font-semibold text-[var(--ink-dim)]">No classes for ${getDayName(state.selectedDate)}</p>
+          <p class="text-xs text-[var(--ink-dim)] mt-1">Tap the button below to add a makeup class.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = state.currentClasses.map((cls,idx)=>{
+      const _orig  = cls.originalTeacher||cls.teacher;
+      const _parts = _orig.split(' & ').map(t=>t.trim());
+      const hasMultiTeacher = _parts.length>=2;
+      const isOverflowOpen  = state.openOverflowIdx===idx;
+
+      return `
+        <div class="cls-card rounded-2xl border transition-all ${
+          cls.active ? 'bg-[var(--surface)] border-[var(--line)] shadow-sm' : 'bg-[var(--surface-2)] border-[var(--line)] opacity-60'
+        }" data-idx="${idx}">
+          <div class="flex items-center gap-2 px-2 py-3">
+
+            <!-- ≡ Drag Handle (44×44 minimum touch target) -->
+            <div class="drag-handle flex flex-col items-center justify-center shrink-0 touch-none select-none text-[var(--ink-dim)]"
+                 style="width:44px;height:44px;border-radius:10px;"
+                 data-drag-idx="${idx}" title="ধরে টেনে সরাও">
+              <svg class="w-5 h-5 opacity-45" fill="currentColor" viewBox="0 0 20 20">
+                <circle cx="7" cy="5"  r="1.5"></circle><circle cx="13" cy="5"  r="1.5"></circle>
+                <circle cx="7" cy="10" r="1.5"></circle><circle cx="13" cy="10" r="1.5"></circle>
+                <circle cx="7" cy="15" r="1.5"></circle><circle cx="13" cy="15" r="1.5"></circle>
+              </svg>
+            </div>
+
+            <!-- Big checkbox -->
+            <button onclick="toggleClassActive(${idx})" aria-label="Toggle class"
+              class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                cls.active ? 'bg-[var(--good)] text-white' : 'border-2 border-[var(--line)] bg-[var(--surface)]'
+              }">
+              ${cls.active?'<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>':''}
+            </button>
+
+            <!-- Class info -->
+            <div class="flex-1 min-w-0 cursor-pointer select-none" onclick="toggleClassActive(${idx})">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-[var(--good-soft)] text-[var(--good)]">${escapeHtml(cls.time)}</span>
+                ${cls.code?`<span class="text-[11px] font-semibold text-[var(--ink-dim)]">${escapeHtml(cls.code)}</span>`:''}
+                ${cls.note?`<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[var(--warm-soft)] text-[var(--warm)]">${escapeHtml(cls.note)}</span>`:''}
+              </div>
+              <div class="font-semibold text-sm text-[var(--ink)] ${cls.active?'':'line-through'}">
+                ${escapeHtml(cls.teacher)} <span class="font-normal text-[var(--ink-dim)]">(${escapeHtml(cls.subject)})</span>
+              </div>
+            </div>
+
+            <!-- Actions: Cancel · Edit · Delete(overflow) -->
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openCancelNotice(${idx})" title="Cancel Notice"
+                class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--bad)] bg-[var(--bad-soft)]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+              </button>
+              <button onclick="openClassModal(${idx},'builder')" title="Edit"
+                class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--ink-dim)] bg-[var(--surface-2)] border border-[var(--line)]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button onclick="toggleOverflowMenu(${idx})" title="More"
+                class="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--ink-dim)] ${isOverflowOpen?'bg-[var(--accent-soft)]':'bg-[var(--surface-2)] border border-[var(--line)]'}">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1" fill="currentColor"></circle><circle cx="12" cy="12" r="1" fill="currentColor"></circle><circle cx="12" cy="19" r="1" fill="currentColor"></circle></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Overflow: Delete only (up/down replaced by drag) -->
+          ${isOverflowOpen ? `
+          <div class="flex items-center gap-2 px-3 pb-3 cls-overflow-menu open">
+            <div class="flex-1 flex items-center gap-1.5 text-xs text-[var(--ink-dim)] px-2">
+              <svg class="w-3.5 h-3.5 opacity-50" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="5" r="1.5"></circle><circle cx="13" cy="5" r="1.5"></circle><circle cx="7" cy="10" r="1.5"></circle><circle cx="13" cy="10" r="1.5"></circle><circle cx="7" cy="15" r="1.5"></circle><circle cx="13" cy="15" r="1.5"></circle></svg>
+              বাম দিকের গ্রিপ ধরে টেনে সরাও
+            </div>
+            <button onclick="deleteClass(${idx})"
+              class="min-h-[38px] px-4 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold bg-[var(--bad-soft)] text-[var(--bad)]">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Delete
+            </button>
+          </div>` : ''}
+
+          <!-- Multi-teacher picker -->
+          ${hasMultiTeacher ? `
+          <div class="mx-3.5 mb-3 pt-2.5 border-t border-[var(--line)] flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-[var(--ink-dim)]">Who today?</span>
+            ${_parts.map((t,ti)=>`
+              <button onclick="pickDayTeacher(${idx},${ti})"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                  cls.teacher===t?'bg-[var(--good)] text-white border-[var(--good)]':'bg-[var(--surface-2)] text-[var(--ink-dim)] border-[var(--line)]'
+                }">${t}</button>
+            `).join('')}
+          </div>` : ''}
+        </div>`;
+    }).join('');
+
+    // Attach drag listeners to handles
+    initDragListeners();
+  }
+
+  function toggleOverflowMenu(idx){
+    state.openOverflowIdx = state.openOverflowIdx===idx ? null : idx;
+    renderClassList();
+  }
+
+  function toggleClassActive(idx){ state.currentClasses[idx].active=!state.currentClasses[idx].active; renderClassList(); renderPreview(); }
+  function toggleAllClasses(v){ state.currentClasses.forEach(c=>c.active=v); renderClassList(); renderPreview(); }
+  function moveClass(idx,dir){
+    const t=idx+dir; if(t<0||t>=state.currentClasses.length) return;
+    const ti=state.currentClasses[idx].time, tt=state.currentClasses[t].time;
+    const tmp=state.currentClasses[idx]; state.currentClasses[idx]=state.currentClasses[t]; state.currentClasses[t]=tmp;
+    state.currentClasses[idx].time=ti; state.currentClasses[t].time=tt;
+    renderClassList(); renderPreview();
+  }
+  function deleteClass(idx){ state.openOverflowIdx=null; state.currentClasses.splice(idx,1); renderClassList(); renderPreview(); }
+  function sortClassesByTime(){ state.currentClasses.sort((a,b)=>parseTimeToMinutes(a.time)-parseTimeToMinutes(b.time)); renderClassList(); renderPreview(); showToast('Sorted by time'); }
+  function resetCurrentDay(){ setDateAndLoad(state.selectedDate); showToast('Day routine restored'); }
+
+  // =========================================================================
+  // 10. SETTINGS
+  // =========================================================================
+  function initSettingsUI(){
+    document.getElementById('settingGreeting').value     = state.settings.greeting;
+    document.getElementById('settingShowGreeting').checked = state.settings.showGreeting;
+    document.getElementById('settingBatch').value        = state.settings.batch;
+    document.getElementById('settingTitle').value        = state.settings.title;
+    document.getElementById('settingShowCode').checked   = state.settings.showCode;
+    document.getElementById('settingCompact').checked    = state.settings.compact;
+    document.getElementById('settingFooter').value       = state.settings.footer;
+  }
+  function updateSettings(){
+    state.settings = {
+      greeting:     document.getElementById('settingGreeting').value,
+      showGreeting: document.getElementById('settingShowGreeting').checked,
+      batch:        document.getElementById('settingBatch').value,
+      title:        document.getElementById('settingTitle').value,
+      showCode:     document.getElementById('settingShowCode').checked,
+      compact:      document.getElementById('settingCompact').checked,
+      footer:       document.getElementById('settingFooter').value,
+    };
+    saveSettings(); renderPreview();
+  }
+  function toggleSettingsAccordion(){
+    const body=document.getElementById('settingsBody');
+    const chev=document.getElementById('settingsChevron');
+    const isHidden=body.classList.toggle('hidden');
+    chev.style.transform=isHidden?'rotate(0deg)':'rotate(180deg)';
+  }
+  function appendFooterChip(text){
+    const el=document.getElementById('settingFooter');
+    el.value=el.value.trim()?(el.value.trim()+'\n'+text):text;
+    updateSettings();
+    const body=document.getElementById('settingsBody');
+    if(body.classList.contains('hidden')) toggleSettingsAccordion();
+  }
+  function clearFooterNote(){ document.getElementById('settingFooter').value=''; updateSettings(); }
+
+  // =========================================================================
+  // 11. MESSAGE GENERATION & PREVIEW
+  // =========================================================================
+  function generateMessageText(){
+    const s=state.settings; const lines=[];
+    if(s.showGreeting&&s.greeting.trim()){ lines.push(s.greeting.trim()); lines.push(''); }
+    if(s.batch.trim()) lines.push(s.batch.trim());
+    if(s.title.trim()) lines.push(s.title.trim());
+    lines.push(`#${formatDisplayDate(state.selectedDate)}`);
+    lines.push(getDayName(state.selectedDate));
+    const active=state.currentClasses.filter(c=>c.active);
+    if(active.length>0){
+      lines.push('');
+      active.forEach(cls=>{
+        const sub=(s.showCode&&cls.code)?`${cls.code} - ${cls.subject}`:cls.subject;
+        const sp=s.compact?'':' ';
+        lines.push(`#(${cls.time})${sp}${cls.teacher} (${sub})`);
+        if(cls.note&&cls.note.trim()) lines.push(`  ↳ ${cls.note.trim()}`);
+      });
+    }
+    if(s.footer&&s.footer.trim()){ lines.push(''); lines.push(s.footer.trim()); }
+    return lines.join('\n');
+  }
+
+  function getFinalMessage(){ return state.manualEdit?state.manualText:generateMessageText(); }
+  function getFinalMessageMob(){ return state.manualEditMob?state.manualTextMob:generateMessageText(); }
+
+  function highlightMsg(text){
+    const escaped=escapeHtml(text);
+    return escaped.replace(/(#\d{2}-\d{2}-\d{4})/g,'<span class="text-wa-green font-bold">$1</span>');
+  }
+
+  function renderPreview(){
+    const text=generateMessageText();
+    document.getElementById('waTimeNow').textContent=getCurrentTimeFormatted();
+    if(!state.manualEdit){
+      state.manualText=text;
+      document.getElementById('waManualTextarea').value=text;
+    }
+    document.getElementById('waPreviewRender').innerHTML=highlightMsg(text);
+    // Sync mobile preview if visible
+    if(state.activeTab==='preview') syncMobilePreview();
+  }
+
+  function syncMobilePreview(){
+    const text=generateMessageText();
+    document.getElementById('waTimeNowMob').textContent=getCurrentTimeFormatted();
+    if(!state.manualEditMob){
+      state.manualTextMob=text;
+      document.getElementById('waManualTextareaMob').value=text;
+    }
+    document.getElementById('waPreviewRenderMob').innerHTML=highlightMsg(text);
+  }
+
+  // Desktop manual edit
+  function toggleManualEdit(forceSync=false){
+    const checked=document.getElementById('manualEditToggle').checked;
+    state.manualEdit=checked;
+    const render=document.getElementById('waPreviewRender');
+    const ta=document.getElementById('waManualTextarea');
+    if(checked){ state.manualText=generateMessageText(); ta.value=state.manualText; render.classList.add('hidden'); ta.classList.remove('hidden'); ta.focus(); }
+    else{ render.classList.remove('hidden'); ta.classList.add('hidden'); if(!forceSync) renderPreview(); }
+  }
+  function handleManualTextInput(){ state.manualText=document.getElementById('waManualTextarea').value; }
+
+  // Mobile manual edit
+  function toggleManualEditMob(forceSync=false){
+    const checked=document.getElementById('manualEditToggleMob').checked;
+    state.manualEditMob=checked;
+    const render=document.getElementById('waPreviewRenderMob');
+    const ta=document.getElementById('waManualTextareaMob');
+    if(checked){ state.manualTextMob=generateMessageText(); ta.value=state.manualTextMob; render.classList.add('hidden'); ta.classList.remove('hidden'); ta.focus(); }
+    else{ render.classList.remove('hidden'); ta.classList.add('hidden'); if(!forceSync) syncMobilePreview(); }
+  }
+  function handleManualTextInputMob(){ state.manualTextMob=document.getElementById('waManualTextareaMob').value; }
+
+  // =========================================================================
+  // 12. COPY & WHATSAPP
+  // =========================================================================
+  function copyMessage(){
+    const text=getFinalMessage();
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>showToast('Message copied!')).catch(()=>_fallbackCopy(text));
+    } else { _fallbackCopy(text); }
+  }
+  function _fallbackCopy(text){
+    const ta=document.createElement('textarea'); ta.value=text;
+    Object.assign(ta.style,{position:'fixed',left:'-9999px',top:'-9999px',opacity:'0'});
+    ta.setAttribute('readonly',''); document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0,99999);
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    showToast(ok?'Message copied!':'Copy failed — select manually');
+  }
+  function sendWhatsApp(){
+    window.open('https://wa.me/?text='+encodeURIComponent(getFinalMessage()),'_blank','noopener,noreferrer');
+  }
+
+  // =========================================================================
+  // 12b. DRAG-AND-DROP REORDER — Mobile-optimised (Pointer Events + RAF)
+  // =========================================================================
+  const drag = {
+    active:    false,
+    sourceIdx: null,
+    targetIdx: null,
+    ghost:     null,
+    ghostStartX: 0, ghostStartY: 0,  // ghost initial top-left
+    offsetX:   0,   offsetY:   0,    // finger offset inside card
+    cardRects: [],                    // cached rects — avoid querySelectorAll in RAF
+    cardEls:   [],                    // cached card elements
+    rafId:     null,
+    pendingX:  0,   pendingY:  0,
+    pointerId: null,
+  };
+
+  /* ---- helpers ---- */
+  function _haptic(type) {
+    // Vibrate API for tactile feedback on Android
+    if (!navigator.vibrate) return;
+    if (type === 'lift')   navigator.vibrate(8);
+    if (type === 'swap')   navigator.vibrate([4, 20, 4]);
+    if (type === 'drop')   navigator.vibrate(12);
+  }
+
+  function initDragListeners() {
+    const old = document.getElementById('drag-ghost');
+    if (old) old.remove();
+    document.querySelectorAll('.drag-handle').forEach(handle => {
+      // Clone to remove stale listeners
+      const fresh = handle.cloneNode(true);
+      handle.parentNode.replaceChild(fresh, handle);
+      fresh.addEventListener('pointerdown', onDragStart, { passive: false });
+    });
+  }
+
+  function onDragStart(e) {
+    if (e.button && e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    const handle = e.currentTarget;
+    const idx    = parseInt(handle.getAttribute('data-drag-idx'), 10);
+    if (isNaN(idx)) return;
+
+    const card = handle.closest('.cls-card');
+    if (!card) return;
+
+    // Cache card DOM + rects ONCE at drag start (avoid per-frame queries)
+    drag.cardEls    = Array.from(document.querySelectorAll('#classListContainer .cls-card'));
+    drag.cardRects  = drag.cardEls.map(el => el.getBoundingClientRect());
+
+    const rect = drag.cardRects[idx];
+    drag.active    = true;
+    drag.sourceIdx = idx;
+    drag.targetIdx = idx;
+    drag.pointerId = e.pointerId;
+
+    drag.offsetX     = e.clientX - rect.left;
+    drag.offsetY     = e.clientY - rect.top;
+    drag.ghostStartX = rect.left;
+    drag.ghostStartY = rect.top;
+    // pendingX/Y = top-left of where ghost should be drawn
+    drag.pendingX    = e.clientX - drag.offsetX;
+    drag.pendingY    = e.clientY - drag.offsetY;
+
+    // Ghost: use translate3d for GPU compositing
+    const ghost = card.cloneNode(true);
+    ghost.id = 'drag-ghost';
+    ghost.style.width = rect.width + 'px';
+    ghost.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1.03) rotate(0.4deg)`;
+    document.body.appendChild(ghost);
+    drag.ghost = ghost;
+
+    // Dim source
+    card.classList.add('cls-card-dragging');
+
+    // Lock page scroll during drag
+    document.body.classList.add('drag-active');
+
+    _haptic('lift');
+
+    // Pointer capture → events follow finger even off-element
+    handle.setPointerCapture(e.pointerId);
+    handle.addEventListener('pointermove',   onDragMove,   { passive: false });
+    handle.addEventListener('pointerup',     onDragEnd,    { passive: false });
+    handle.addEventListener('pointercancel', onDragCancel, { passive: false });
+  }
+
+  function onDragMove(e) {
+    if (!drag.active) return;
+    e.preventDefault();
+
+    drag.pendingX = e.clientX - drag.offsetX;
+    drag.pendingY = e.clientY - drag.offsetY;
+
+    // Throttle DOM writes to rAF — smooth 60fps
+    if (!drag.rafId) {
+      drag.rafId = requestAnimationFrame(_dragRaf);
+    }
+  }
+
+  function _dragRaf() {
+    drag.rafId = null;
+    if (!drag.active || !drag.ghost) return;
+
+    // Move ghost via transform (no layout thrash)
+    drag.ghost.style.transform =
+      `translate3d(${drag.pendingX}px,${drag.pendingY}px,0) scale(1.03) rotate(0.4deg)`;
+
+    // Hit-test: finger Y is pendingX + offsetX because pendingY = fingerY - offsetY
+    // So fingerY = pendingY + offsetY → that IS the actual touch point
+    const ghostCY = drag.pendingY + drag.offsetY;
+    let newTarget  = drag.sourceIdx;
+
+    drag.cardRects.forEach((r, i) => {
+      if (i === drag.sourceIdx) return;
+      const midY = r.top + r.height / 2;
+      if (ghostCY > midY) newTarget = i;
+    });
+
+    if (newTarget !== drag.targetIdx) {
+      const prev = drag.targetIdx;
+      drag.targetIdx = newTarget;
+      _haptic('swap');
+
+      // Visual shift for affected cards
+      const src = drag.sourceIdx;
+      const tgt = drag.targetIdx;
+      const cardH = drag.cardRects[src].height + 10; // gap ≈ 10px (space-y-2.5)
+
+      drag.cardEls.forEach((card, i) => {
+        card.classList.remove('cls-card-shift-up', 'cls-card-shift-down', 'cls-card-idle', 'cls-card-drop-target');
+        if (i === src) return;
+
+        if (src < tgt && i > src && i <= tgt) {
+          card.style.setProperty('--shift-amt', `-${cardH}px`);
+          card.classList.add('cls-card-shift-up');
+        } else if (src > tgt && i >= tgt && i < src) {
+          card.style.setProperty('--shift-amt', `${cardH}px`);
+          card.classList.add('cls-card-shift-down');
+        } else {
+          card.classList.add('cls-card-idle');
+        }
+
+        // Highlight drop target slot
+        if (i === tgt) card.classList.add('cls-card-drop-target');
+      });
+    }
+  }
+
+  function _cleanupDrag(handle) {
+    if (drag.rafId) { cancelAnimationFrame(drag.rafId); drag.rafId = null; }
+    if (drag.ghost) { drag.ghost.remove(); drag.ghost = null; }
+    document.body.classList.remove('drag-active');
+
+    if (handle) {
+      handle.removeEventListener('pointermove',   onDragMove);
+      handle.removeEventListener('pointerup',     onDragEnd);
+      handle.removeEventListener('pointercancel', onDragCancel);
+    }
+
+    drag.active    = false;
+    drag.sourceIdx = null;
+    drag.targetIdx = null;
+    drag.cardEls   = [];
+    drag.cardRects = [];
+    drag.pointerId = null;
+  }
+
+  function onDragEnd(e) {
+    if (!drag.active) return;
+    const src = drag.sourceIdx;
+    const tgt = drag.targetIdx;
+
+    _haptic('drop');
+    _cleanupDrag(e.currentTarget);
+
+    if (src !== null && tgt !== null && src !== tgt) {
+      // Collect the original time order (by position index) before reorder
+      const timesInOrder = state.currentClasses.map(c => c.time);
+
+      // Reorder the class objects
+      const item = state.currentClasses.splice(src, 1)[0];
+      state.currentClasses.splice(tgt, 0, item);
+
+      // Reassign times by slot position so each class keeps the slot it moved into
+      state.currentClasses.forEach((c, i) => { c.time = timesInOrder[i]; });
+
+      showToast('ক্রম পরিবর্তন হয়েছে ✓');
+    }
+
+    renderClassList();
+    renderPreview();
+  }
+
+  function onDragCancel(e) {
+    // Touch cancelled (e.g. incoming call) — restore without reorder
+    _cleanupDrag(e.currentTarget);
+    renderClassList();
+  }
+
+  // =========================================================================
+  // 13. ADD / EDIT CLASS MODAL
+  // =========================================================================
+  function renderModalChips(){
+    document.getElementById('modalTimeChips').innerHTML=TIME_SLOTS.map(t=>`
+      <button type="button" onclick="document.getElementById('modalTimeInput').value='${t}'"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)]">${t}</button>
+    `).join('');
+
+    document.getElementById('modalSubjectChips').innerHTML=SUBJECTS_CATALOG.map(sub=>`
+      <button type="button" onclick="pickSubjectChip('${sub.code}','${sub.short}','${sub.defaultTeacher}')"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)]">${sub.short}</button>
+    `).join('');
+
+    document.getElementById('modalTeacherChips').innerHTML=TEACHERS_CATALOG.map(t=>`
+      <button type="button" onclick="document.getElementById('modalTeacherInput').value='${t.short}'"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--surface-2)] border border-[var(--line)]">${t.short}</button>
+    `).join('');
+
+    const NOTE_CHIPS=[
+      {label:'📝 CT আছে',         value:'CT আছে',                    color:'bg-[var(--warn-soft)] text-[var(--warn)] border-[var(--warn)]/30'},
+      {label:'🔬 ল্যাব আছে',      value:'ল্যাব আছে',                 color:'bg-[var(--good-soft)] text-[var(--good)] border-[var(--good)]/30'},
+      {label:'📋 ল্যাব রিপোর্ট',  value:'ল্যাব রিপোর্ট আনতে হবে',   color:'bg-[var(--good-soft)] text-[var(--good)] border-[var(--good)]/30'},
+      {label:'📖 ভাইভা',          value:'ভাইভা আছে',                 color:'bg-[var(--warn-soft)] text-[var(--warn)] border-[var(--warn)]/30'},
+      {label:'📚 অ্যাসাইনমেন্ট',  value:'অ্যাসাইনমেন্ট জমা দিতে হবে',color:'bg-[var(--bad-soft)] text-[var(--bad)] border-[var(--bad)]/30'},
+      {label:'🎓 ইনকোর্স',        value:'ইনকোর্স পরীক্ষা আছে',      color:'bg-[var(--bad-soft)] text-[var(--bad)] border-[var(--bad)]/30'},
+      {label:'🏃 এক্সট্রা ক্লাস', value:'এক্সট্রা ক্লাস',           color:'bg-[var(--accent-soft)] text-[var(--ink)] border-[var(--line)]'},
+      {label:'🏛 রুম পরিবর্তন',   value:'রুম পরিবর্তন হয়েছে',       color:'bg-[var(--surface-2)] text-[var(--ink-dim)] border-[var(--line)]'},
+    ];
+    document.getElementById('modalNoteChips').innerHTML=NOTE_CHIPS.map(n=>`
+      <button type="button" onclick="pickNoteChip('${n.value.replace(/'/g,"\\'")}')"
+        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border ${n.color}">${n.label}</button>
+    `).join('');
+  }
+  function pickNoteChip(v){ const i=document.getElementById('modalNoteInput'); i.value=i.value===v?'':v; }
+  function pickSubjectChip(c,s,t){ document.getElementById('modalCodeInput').value=c; document.getElementById('modalSubjectInput').value=s; document.getElementById('modalTeacherInput').value=t; }
+
+  function openClassModal(editIndex=null, mode='builder', routineDay=null){
+    state.modalContext={mode,editIndex,routineDay};
+    renderModalChips();
+    let cls={time:'9.50-10.40',code:'',subject:'',teacher:'',note:''};
+    if(editIndex!==null){
+      cls=mode==='builder'?state.currentClasses[editIndex]:state.weeklyRoutine[routineDay][editIndex];
+      document.getElementById('classModalTitle').textContent='Edit Class';
+    } else {
+      document.getElementById('classModalTitle').textContent=mode==='routine'?`Add Class to ${routineDay}`:'Add Makeup / Extra Class';
+    }
+    document.getElementById('modalTimeInput').value=cls.time||'';
+    document.getElementById('modalCodeInput').value=cls.code||'';
+    document.getElementById('modalSubjectInput').value=cls.subject||'';
+    document.getElementById('modalTeacherInput').value=cls.teacher||'';
+    document.getElementById('modalNoteInput').value=cls.note||'';
+    document.getElementById('classModal').classList.remove('hidden');
+  }
+  function closeClassModal(){ document.getElementById('classModal').classList.add('hidden'); }
+  function saveClassModal(){
+    const time=document.getElementById('modalTimeInput').value.trim();
+    const code=document.getElementById('modalCodeInput').value.trim();
+    const subject=document.getElementById('modalSubjectInput').value.trim();
+    const teacher=document.getElementById('modalTeacherInput').value.trim();
+    const note=document.getElementById('modalNoteInput').value.trim();
+    if(!time||!subject||!teacher){ showToast('Fill Time, Subject & Teacher'); return; }
+    const{mode,editIndex,routineDay}=state.modalContext;
+    if(mode==='builder'){
+      if(editIndex!==null){ state.currentClasses[editIndex]={...state.currentClasses[editIndex],time,code,subject,teacher,note}; showToast('Class updated'); }
+      else{ state.currentClasses.push({id:Date.now(),time,code,subject,teacher,note,active:true}); showToast('Class added'); }
+      renderClassList(); renderPreview();
+    } else {
+      if(!state.weeklyRoutine[routineDay]) state.weeklyRoutine[routineDay]=[];
+      if(editIndex!==null){ state.weeklyRoutine[routineDay][editIndex]={time,code,subject,teacher,note}; showToast(`Updated ${routineDay}`); }
+      else{ state.weeklyRoutine[routineDay].push({time,code,subject,teacher,note}); state.weeklyRoutine[routineDay].sort((a,b)=>parseTimeToMinutes(a.time)-parseTimeToMinutes(b.time)); showToast(`Added to ${routineDay}`); }
+      saveWeeklyRoutine(); renderWeeklyRoutineView();
+    }
+    closeClassModal();
+  }
+
+  // =========================================================================
+  // 14. MULTI-TEACHER PICKER
+  // =========================================================================
+  function pickDayTeacher(classIdx,teacherPartIdx){
+    const cls=state.currentClasses[classIdx];
+    const orig=cls.originalTeacher||cls.teacher;
+    const parts=orig.split(' & ').map(t=>t.trim());
+    state.currentClasses[classIdx].teacher=teacherPartIdx===-1?orig:(parts[teacherPartIdx]||orig);
+    renderClassList(); renderPreview();
+  }
+
+  // =========================================================================
+  // 15. WEEKLY ROUTINE VIEW
+  // =========================================================================
+  function toggleRoutineEditMode(){
+    state.routineEditMode=!state.routineEditMode;
+    const btn=document.getElementById('btnToggleRoutineEdit');
+    const reset=document.getElementById('btnResetRoutineDefault');
+    if(state.routineEditMode){
+      btn.textContent='Done Editing';
+      btn.classList.add('bg-[var(--accent)]','text-[var(--accent-ink)]','border-[var(--accent)]');
+      btn.classList.remove('bg-[var(--surface-2)]');
+      reset.classList.remove('hidden');
+    } else {
+      btn.textContent='Edit Routine';
+      btn.classList.remove('bg-[var(--accent)]','text-[var(--accent-ink)]','border-[var(--accent)]');
+      btn.classList.add('bg-[var(--surface-2)]');
+      reset.classList.add('hidden');
+    }
+    renderWeeklyRoutineView();
+  }
+  function loadWholeDayFromRoutine(dayName){ selectWeekdayPill(DAYS_OF_WEEK.indexOf(dayName)); switchTab('builder'); showToast(`Loaded ${dayName}`); }
+  function addSingleClassFromRoutine(dayName,classIdx){
+    const cls=state.weeklyRoutine[dayName][classIdx];
+    const parts=cls.teacher.split(' & ').map(t=>t.trim());
+    state.currentClasses.push({...cls,id:Date.now()+Math.random(),active:true,originalTeacher:cls.teacher,teacher:parts[0]});
+    renderClassList(); renderPreview();
+    switchTab('builder'); showToast(`Added ${cls.subject}`);
+  }
+  function deleteRoutineClass(dayName,classIdx){ state.weeklyRoutine[dayName].splice(classIdx,1); saveWeeklyRoutine(); renderWeeklyRoutineView(); showToast('Removed'); }
+
+  function renderWeeklyRoutineView(){
+    const workDays=['Sunday','Monday','Tuesday','Wednesday','Thursday'];
+
+    // Desktop table
+    document.getElementById('routineDesktopTbody').innerHTML=workDays.map(day=>{
+      const classes=state.weeklyRoutine[day]||[];
+      const findSlot=slot=>{ const i=classes.findIndex(c=>c.time===slot); return i>=0?{cls:classes[i],idx:i}:null; };
+      const cell=slot=>{
+        const f=findSlot(slot);
+        if(!f) return state.routineEditMode?`<td class="p-3 text-center"><button onclick="openClassModal(null,'routine','${day}')" class="text-xs font-semibold text-[var(--good)]">+ Add</button></td>`:`<td class="p-3 text-center text-[var(--ink-dim)]">—</td>`;
+        const{cls,idx}=f;
+        if(state.routineEditMode) return`<td class="p-3 align-top"><div class="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--line)]"><div class="font-bold text-xs text-[var(--good)]">${escapeHtml(cls.code||cls.subject)}</div><div class="font-semibold text-xs">${escapeHtml(cls.subject)}</div><div class="text-[11px] text-[var(--ink-dim)] mb-2">${escapeHtml(cls.teacher)}</div><div class="flex gap-1.5"><button onclick="openClassModal(${idx},'routine','${day}')" class="px-2 py-1 rounded bg-[var(--surface)] text-[11px] font-semibold border border-[var(--line)]">Edit</button><button onclick="deleteRoutineClass('${day}',${idx})" class="px-2 py-1 rounded bg-[var(--bad-soft)] text-[var(--bad)] text-[11px] font-semibold">Del</button></div></div></td>`;
+        return`<td class="p-2.5 align-top"><button onclick="addSingleClassFromRoutine('${day}',${idx})" class="w-full text-left p-2.5 rounded-xl border border-transparent hover:bg-[var(--surface-2)] transition-all"><div class="font-bold text-xs text-[var(--ink)]">${escapeHtml(cls.code?`${cls.code} · ${cls.subject}`:cls.subject)}</div><div class="text-xs text-[var(--ink-dim)] mt-0.5">${escapeHtml(cls.teacher)}</div></button></td>`;
+      };
+      return`<tr><td class="p-3.5 font-bold bg-[var(--surface-2)]"><button onclick="loadWholeDayFromRoutine('${day}')" class="text-left"><div>${day}</div><div class="text-[11px] font-normal text-[var(--good)]">Load →</div></button></td>${cell('9.50-10.40')}${cell('10.40-11.30')}${cell('11.30-12.20')}${cell('12.20-1.10')}<td class="p-2 text-center text-xs text-[var(--ink-dim)] bg-[var(--surface-2)]">Break</td>${cell('2.00-4.30')}</tr>`;
+    }).join('');
+
+    // Mobile stacked cards
+    document.getElementById('routineMobileContainer').innerHTML=workDays.map(day=>{
+      const classes=state.weeklyRoutine[day]||[];
+      return`<div class="bg-[var(--surface)] rounded-2xl border border-[var(--line)] overflow-hidden shadow-sm">
+        <div class="px-4 py-3 bg-[var(--surface-2)] border-b border-[var(--line)] flex items-center justify-between">
+          <button onclick="loadWholeDayFromRoutine('${day}')" class="font-bold text-sm text-[var(--ink)] flex items-center gap-2">
+            ${day} <span class="text-xs font-semibold text-[var(--good)]">Load Day →</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-[var(--ink-dim)]">${classes.length} class${classes.length!==1?'es':''}</span>
+            ${state.routineEditMode?`<button onclick="openClassModal(null,'routine','${day}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--good)] text-white">+ Add</button>`:''}
+          </div>
+        </div>
+        <div class="p-3 space-y-2">
+          ${classes.length===0?'<p class="text-xs text-[var(--ink-dim)] py-3 text-center">No classes scheduled</p>':classes.map((cls,idx)=>`
+            <div class="flex items-center gap-2 p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--line)]">
+              <button onclick="${state.routineEditMode?`openClassModal(${idx},'routine','${day}')`:`addSingleClassFromRoutine('${day}',${idx})`}" class="flex-1 text-left min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-[var(--good-soft)] text-[var(--good)] shrink-0">${escapeHtml(cls.time)}</span>
+                  <span class="text-sm font-bold text-[var(--ink)] truncate">${escapeHtml(cls.subject)}</span>
+                </div>
+                <div class="text-xs text-[var(--ink-dim)] mt-0.5">${escapeHtml(cls.teacher)}${cls.code?` · ${escapeHtml(cls.code)}`:''}</div>
+              </button>
+              ${state.routineEditMode
+                ?`<button onclick="deleteRoutineClass('${day}',${idx})" class="w-8 h-8 rounded-lg bg-[var(--bad-soft)] text-[var(--bad)] flex items-center justify-center shrink-0"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>`
+                :`<button onclick="addSingleClassFromRoutine('${day}',${idx})" class="w-9 h-9 rounded-xl bg-[var(--good-soft)] border border-[var(--good)]/30 flex items-center justify-center text-[var(--good)] font-bold text-lg shrink-0">+</button>`
+              }
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    // Subjects grid
+    document.getElementById('subjectsCatalogGrid').innerHTML=SUBJECTS_CATALOG.map(s=>`
+      <div class="p-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--line)]">
+        <span class="font-bold text-[var(--good)]">${s.code}</span>
+        <span class="text-[var(--ink-dim)] mx-1">—</span>
+        <span class="font-medium text-[var(--ink)]">${s.full}</span>
+      </div>
+    `).join('');
+  }
+
+  function openConfirmResetModal(){ document.getElementById('confirmResetModal').classList.remove('hidden'); }
+  function closeConfirmResetModal(){ document.getElementById('confirmResetModal').classList.add('hidden'); }
+  function confirmResetRoutineDefault(){
+    state.weeklyRoutine=JSON.parse(JSON.stringify(DEFAULT_WEEKLY_ROUTINE));
+    saveWeeklyRoutine(); closeConfirmResetModal(); renderWeeklyRoutineView(); setDateAndLoad(state.selectedDate); showToast('Routine reset');
+  }
+
+  // =========================================================================
+  // 16. CANCEL NOTICE SYSTEM
+  // =========================================================================
+  const cancelState = { mode:'single', selectedClasses:[], reasonKey:'cancelled' };
+  const CANCEL_REASON_MAP = {
+    cancelled:   n=>n>1?'উপরের সকল ক্লাস বাতিল।':'ক্লাস বাতিল।',
+    unavailable: n=>n>1?'স্যার আসতে পারবেন না, সকল ক্লাস বাতিল।':'স্যার আসতে পারবেন না, ক্লাস বাতিল।',
+    postponed:   n=>n>1?'সকল ক্লাস পরে নেওয়া হবে।':'ক্লাস পরে নেওয়া হবে।',
+    makeup:      ()=>'Makeup class পরে জানানো হবে।',
+    ct:          n=>n>1?'CT থাকায় সকল ক্লাস বাতিল।':'CT থাকায় ক্লাস বাতিল।',
+    custom:      ()=>document.getElementById('cancelCustomReasonInput').value.trim()||'...',
+  };
+
+  function openCancelNotice(idx){
+    cancelState.mode='single'; cancelState.selectedClasses=[state.currentClasses[idx]]; cancelState.reasonKey='cancelled';
+    _openCancelModal();
+  }
+  function openMultiCancelNotice(){
+    const active=state.currentClasses.filter(c=>c.active);
+    if(active.length===0){ showToast('No active classes'); return; }
+    cancelState.mode='multi'; cancelState.selectedClasses=[...active]; cancelState.reasonKey='cancelled';
+    _openCancelModal();
+  }
+
+  function _openCancelModal(){
+    const selector=document.getElementById('cancelClassSelector');
+    const chips=document.getElementById('cancelClassChips');
+    if(cancelState.mode==='multi'&&cancelState.selectedClasses.length>1){
+      selector.classList.remove('hidden');
+      chips.innerHTML=cancelState.selectedClasses.map(cls=>`
+        <button id="cancelChip_${cls.id}" onclick="toggleCancelClass('${cls.id}')"
+          class="cancel-class-chip flex items-center gap-3 px-3 py-2.5 rounded-xl border text-sm font-semibold text-left transition-all bg-[var(--bad-soft)] border-[var(--bad)]/40 text-[var(--bad)]">
+          <span class="font-bold text-[11px] px-2 py-0.5 rounded bg-white/20">${escapeHtml(cls.time)}</span>
+          <span>${escapeHtml(cls.teacher)} (${escapeHtml(cls.subject)})</span>
+        </button>
+      `).join('');
+    } else { selector.classList.add('hidden'); }
+
+    document.getElementById('cancelNoticeSubtitle').textContent=
+      `${cancelState.selectedClasses.length} class${cancelState.selectedClasses.length!==1?'es':''} selected`;
+
+    const firstBtn=document.querySelector('.cancel-reason-btn[data-reason-key="cancelled"]');
+    document.querySelectorAll('.cancel-reason-btn').forEach(b=>b.classList.remove('ring-2','ring-offset-1','ring-[var(--accent)]'));
+    if(firstBtn) firstBtn.classList.add('ring-2','ring-offset-1','ring-[var(--accent)]');
+
+    rebuildCancelMessage();
+    document.getElementById('cancelNoticeModal').classList.remove('hidden');
+  }
+
+  function toggleCancelClass(clsId){
+    const all=state.currentClasses.filter(c=>c.active);
+    const cls=all.find(c=>String(c.id)===String(clsId)); if(!cls) return;
+    const idx=cancelState.selectedClasses.findIndex(sc=>String(sc.id)===String(clsId));
+    if(idx===-1){ cancelState.selectedClasses.push(cls); }
+    else{ if(cancelState.selectedClasses.length===1){ showToast('Select at least 1 class'); return; } cancelState.selectedClasses.splice(idx,1); }
+    document.getElementById('cancelNoticeSubtitle').textContent=`${cancelState.selectedClasses.length} class${cancelState.selectedClasses.length!==1?'es':''} selected`;
+    document.querySelectorAll('.cancel-class-chip').forEach(chip=>{
+      const id=chip.id.replace('cancelChip_','');
+      const isSel=cancelState.selectedClasses.some(sc=>String(sc.id)===id);
+      chip.className=`cancel-class-chip flex items-center gap-3 px-3 py-2.5 rounded-xl border text-sm font-semibold text-left transition-all ${isSel?'bg-[var(--bad-soft)] border-[var(--bad)]/40 text-[var(--bad)]':'bg-[var(--surface-2)] border-[var(--line)] text-[var(--ink-dim)]'}`;
+    });
+    rebuildCancelMessage();
+  }
+
+  function pickCancelReason(btn,key){
+    cancelState.reasonKey=key;
+    document.querySelectorAll('.cancel-reason-btn').forEach(b=>b.classList.remove('ring-2','ring-offset-1','ring-[var(--accent)]'));
+    btn.classList.add('ring-2','ring-offset-1','ring-[var(--accent)]');
+    const ci=document.getElementById('cancelCustomReasonInput');
+    if(key==='custom'){ ci.classList.remove('hidden'); ci.focus(); } else { ci.classList.add('hidden'); }
+    rebuildCancelMessage();
+  }
+
+  function rebuildCancelMessage(){
+    const s=state.settings; const classes=cancelState.selectedClasses; if(!classes.length) return;
+    const lines=[];
+    if(s.showGreeting&&s.greeting.trim()){ lines.push(s.greeting.trim()); lines.push(''); }
+    lines.push(`#${formatDisplayDate(state.selectedDate)}`);
+    lines.push(getDayName(state.selectedDate)); lines.push('');
+    classes.forEach(cls=>{ const sub=(s.showCode&&cls.code)?`${cls.code} - ${cls.subject}`:cls.subject; lines.push(`#(${cls.time}) ${cls.teacher} (${sub})`); });
+    lines.push('');
+    lines.push((CANCEL_REASON_MAP[cancelState.reasonKey]||CANCEL_REASON_MAP.cancelled)(classes.length));
+    document.getElementById('cancelNoticeText').value=lines.join('\n');
+    syncCancelPreview();
+  }
+  function syncCancelPreview(){ document.getElementById('cancelPreviewBubble').textContent=document.getElementById('cancelNoticeText').value; }
+  function toggleCancelEdit(){
+    const ta=document.getElementById('cancelNoticeText');
+    const bub=document.getElementById('cancelBubbleWrap');
+    const btn=document.getElementById('cancelEditToggleBtn');
+    const editing=!ta.classList.contains('hidden');
+    if(editing){ syncCancelPreview(); ta.classList.add('hidden'); bub.classList.remove('hidden'); btn.textContent='✏️ Edit'; }
+    else{ ta.classList.remove('hidden'); bub.classList.add('hidden'); btn.textContent='👁 Preview'; ta.focus(); }
+  }
+  function closeCancelNotice(){
+    document.getElementById('cancelNoticeModal').classList.add('hidden');
+    document.getElementById('cancelNoticeText').classList.add('hidden');
+    document.getElementById('cancelBubbleWrap').classList.remove('hidden');
+    document.getElementById('cancelEditToggleBtn').textContent='✏️ Edit';
+  }
+  function copyCancelNotice(){
+    const text=document.getElementById('cancelNoticeText').value;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(()=>{closeCancelNotice();showToast('Cancel notice copied!');}).catch(()=>_fallbackCancelCopy(text));
+    } else { _fallbackCancelCopy(text); }
+  }
+  function _fallbackCancelCopy(text){
+    const ta=document.createElement('textarea'); ta.value=text;
+    Object.assign(ta.style,{position:'fixed',left:'-9999px',top:'-9999px',opacity:'0'});
+    ta.setAttribute('readonly',''); document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0,99999);
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok){ closeCancelNotice(); showToast('Cancel notice copied!'); } else { showToast('Copy failed'); }
+  }
+  function whatsAppCancelNotice(){ window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(document.getElementById('cancelNoticeText').value),'_blank'); }
+
+  // =========================================================================
+  // 17. UTILITIES & TOAST
+  // =========================================================================
+  let toastTimer=null;
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    document.getElementById('toastText').textContent=msg;
+    t.classList.remove('hidden','toast-animate');
+    void t.offsetWidth;
+    t.classList.add('toast-animate');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.add('hidden'),2400);
+  }
+
+  function escapeHtml(s){
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  }
+
+  // =========================================================================
+  // 18. INITIALIZATION
+  // =========================================================================
+  window.onload=function(){
+    initTheme();
+    initSettingsUI();
+    switchTab('builder');
+
+    const now=new Date();
+    const defaultDate=getLocalDateOnly(now);
+    if(now.getHours()>=14) defaultDate.setDate(defaultDate.getDate()+1);
+    setDateAndLoad(defaultDate);
+
+    setInterval(()=>{
+      ['waTimeNow','waTimeNowMob'].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.textContent=getCurrentTimeFormatted();
+      });
+    },60000);
+
+    document.addEventListener('keydown',function(e){
+      if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); copyMessage(); }
+    });
+
+    // Close overflow menus when clicking outside
+    document.addEventListener('click',function(e){
+      if(state.openOverflowIdx!==null && !e.target.closest('[onclick^="toggleOverflowMenu"]') && !e.target.closest('.cls-overflow-menu')){
+        state.openOverflowIdx=null; renderClassList();
+      }
+    });
+  };
+</script>
+</body>
+</html>
