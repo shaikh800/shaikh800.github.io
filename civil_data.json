@@ -629,19 +629,6 @@
         "driveManaged": true
       },
       {
-        "id": "drv_1gUTM0hu4YDvhk_r8zegPj4MdOJFK34aV",
-        "desc": "",
-        "hidden": false,
-        "driveSourceFileId": "1ngVQBiClohKhYGsNBPHOoqaM5NcNrkLh",
-        "title": "Math lecture(1)",
-        "type": "pdf",
-        "src": "https://drive.google.com/file/d/1ngVQBiClohKhYGsNBPHOoqaM5NcNrkLh/preview?usp=sharing",
-        "folder": "Semester 4",
-        "driveFileId": "1gUTM0hu4YDvhk_r8zegPj4MdOJFK34aV",
-        "driveFolderId": "1sBwKl1mPet_j59cti1eljjqkkGmDOf2a",
-        "driveManaged": true
-      },
-      {
         "id": "drv_1fBptq0W-otKHu6qVCwQkp0F51P82xdO6",
         "desc": "",
         "hidden": false,
@@ -3201,5 +3188,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-07T16:46:59.103Z"
+  "updated": "2026-12-07T16:49:07.409Z"
 }
