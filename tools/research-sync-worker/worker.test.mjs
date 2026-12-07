@@ -135,6 +135,15 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     ['source-semester', { id: 'source-semester', name: '2nd Semester 2Y_2S', mimeType: folderMime, parents: ['source-year'] }],
     ['source-course', { id: 'source-course', name: 'CE_401-[Computer Programming Sessional]', mimeType: folderMime, parents: ['source-semester'] }],
     ['source-file', { id: 'source-file', name: 'Programming_Notes.pdf', mimeType: 'application/pdf', parents: ['source-course'] }],
+    ['source-folder-shortcut', {
+      id: 'source-folder-shortcut',
+      name: 'Previous year Question',
+      mimeType: shortcutMime,
+      parents: ['source-semester'],
+      shortcutDetails: { targetId: 'source-folder-target', targetMimeType: folderMime },
+    }],
+    ['source-folder-target', { id: 'source-folder-target', name: 'Previous year Question', mimeType: folderMime, parents: ['shared-parent'] }],
+    ['source-prior-file', { id: 'source-prior-file', name: 'Prior_Year.pdf', mimeType: 'application/pdf', parents: ['source-folder-target'] }],
     ['source-shortcut', {
       id: 'source-shortcut',
       name: 'Question_Bank.pdf',
@@ -210,6 +219,8 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
   };
   const kv = new Map([['semester4-selected-source-folder-v1', 'source-root']]);
   let githubWrites = 0;
+  const progressReports = [];
+  const originalLog = console.log;
   const encodeGithubContent = value => Buffer.from(JSON.stringify(value), 'utf8').toString('base64');
 
   globalThis.fetch = async (input, init = {}) => {
@@ -223,8 +234,16 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     if (url.hostname === 'www.googleapis.com' && url.pathname === '/drive/v3/files') {
       if (method === 'POST') {
         const body = JSON.parse(init.body);
-        const id = body.mimeType === folderMime ? 'semester4-course' : 'shortcut-new';
+        const id = body.mimeType === folderMime
+          ? body.appProperties && body.appProperties.semester4SourceFolderId === 'source-folder-shortcut'
+            ? 'semester4-previous-year'
+            : 'semester4-course'
+          : 'shortcut-new';
         const created = { ...body, id, parents: body.parents || [] };
+        if (body.mimeType === shortcutMime) {
+          const target = files.get(body.shortcutDetails.targetId);
+          created.shortcutDetails = { ...body.shortcutDetails, targetMimeType: target && target.mimeType };
+        }
         files.set(id, created);
         return Response.json(created);
       }
@@ -302,14 +321,23 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
   };
   const runScheduled = async () => {
     const pending = [];
-    worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env, {
-      waitUntil(promise) { pending.push(promise); },
-    });
-    await Promise.all(pending);
+    console.log = (...args) => {
+      if (args[0] === 'Drive mirror progress:') progressReports.push(JSON.parse(args[1]));
+    };
+    try {
+      worker.scheduled({ cron: '* * * * *', scheduledTime: Date.now() }, env, {
+        waitUntil(promise) { pending.push(promise); },
+      });
+      await Promise.all(pending);
+    } finally {
+      console.log = originalLog;
+    }
   };
 
   try {
     await runScheduled();
+    assert.equal(progressReports[0].semester4.sourcePath, '');
+    assert.equal(progressReports[0].semester4.processed, 1, 'scheduled logs should expose source traversal progress');
     await runScheduled();
     await runScheduled();
     assert.ok(files.has('semester4-course'), 'a source folder should be mirrored below Semester 4');
@@ -328,7 +356,17 @@ test('Semester 4 source folders are mirrored and existing shortcuts move into th
     assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-old').folder, 'Semester 4/CE_401-[Computer Programming Sessional]', 'configured parent folders should not appear in the site path');
     assert.equal(latestData.semesters[4].find(item => item.driveFileId === 'shortcut-wrapped-old').folder, 'Semester 4');
     assert.equal(githubWrites, writesBeforeMove + 1, 'the nested path should be reconciled in one update');
+
+    await runScheduled();
+    await runScheduled();
+    await runScheduled();
+    const previousYear = latestData.semesters[4].find(item => item.title === 'Prior_Year');
+    assert.ok(files.has('semester4-previous-year'), 'a source folder shortcut should create a mirrored folder');
+    assert.ok(previousYear, 'files below a folder shortcut should be reconciled to the site');
+    assert.equal(previousYear.folder, 'Semester 4/Previous year Question', 'files below a folder shortcut should retain its displayed path');
+    assert.deepEqual(files.get('source-folder-target').parents, ['shared-parent'], 'the source folder target must not be moved');
   } finally {
     globalThis.fetch = originalFetch;
+    console.log = originalLog;
   }
 });

@@ -826,10 +826,26 @@ async function mirrorSemester4SourceShortcuts(env) {
   const page = await listDriveChildren(env, current.sourceId, current.pageToken || '');
   const children = page.files;
   const start = Math.max(0, Number(current.offset) || 0);
-  const report = { enabled: true, folders: 0, shortcuts: 0, existing: 0, errors: [] };
+  const report = {
+    enabled: true,
+    sourcePath: (current.segments || []).join('/'),
+    processed: Math.min(DRIVE_SYNC_SEMESTER4_ENTRIES_PER_RUN_, Math.max(0, children.length - start)),
+    total: children.length,
+    offset: start,
+    folders: 0,
+    shortcuts: 0,
+    existing: 0,
+    errors: [],
+  };
   for (const source of children.slice(start, start + DRIVE_SYNC_SEMESTER4_ENTRIES_PER_RUN_)) {
     try {
-      if (source.mimeType === DRIVE_FOLDER_MIME) {
+      const sourceFolderId = source.mimeType === DRIVE_FOLDER_MIME
+        ? source.id
+        : source.mimeType === DRIVE_SHORTCUT_MIME &&
+          source.shortcutDetails && source.shortcutDetails.targetMimeType === DRIVE_FOLDER_MIME
+          ? String(source.shortcutDetails.targetId || '')
+          : '';
+      if (sourceFolderId) {
         const segments = [...(current.segments || []), source.name];
         const isAllowedPrefix = !allowedPath.length ||
           (segments.length < allowedPath.length && segments.every((segment, index) => allowedPath[index] === segment)) ||
@@ -843,7 +859,7 @@ async function mirrorSemester4SourceShortcuts(env) {
         const target = isWithinSelectedFolder
           ? await ensureSemester4ImportedFolder(env, current.targetId, source)
           : { id: current.targetId };
-        queue.push({ sourceId: source.id, targetId: target.id, offset: 0, segments }); report.folders++;
+        queue.push({ sourceId: sourceFolderId, targetId: target.id, offset: 0, segments }); report.folders++;
       } else {
         const currentPath = (current.segments || []).join('/');
         const isWithinSelectedFolder = !allowedPath.length || (
@@ -878,6 +894,9 @@ async function mirrorSemester4SourceShortcuts(env) {
       queue.shift();
     }
   }
+  report.offset = current.offset;
+  report.pendingFolders = queue.length;
+  report.finished = queue.length === 0;
   await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify({ sourceRoot, scope, mode: 'nested', queue, updated: new Date().toISOString() }));
   if (report.errors.length) console.warn('Semester 4 shortcut mirror incomplete:', JSON.stringify(report.errors));
   return report;
@@ -947,11 +966,16 @@ async function syncDriveMirror(env) {
   // The connected Semester Resources folder is the source of truth. Always
   // mirror it on the schedule; a browser should never need a manual sync.
   if (!env.DRIVE_SYNC_STATE || !env.DRIVE_ROOT_FOLDER_ID) return { phase: 'disabled' };
-  try { await mirrorSemester4SourceShortcuts(env); }
-  catch (error) { console.warn('Semester 4 shortcut mirror failed:', (error && error.message) || error); }
+  let semester4Report;
+  try { semester4Report = await mirrorSemester4SourceShortcuts(env); }
+  catch (error) {
+    const message = (error && error.message) || String(error);
+    console.warn('Semester 4 shortcut mirror failed:', message);
+    semester4Report = { enabled: true, error: message };
+  }
 
   const publicReport = await processCivilPublicQueue(env);
-  if (publicReport) return { phase: 'public-access', ...publicReport };
+  if (publicReport) return { phase: 'public-access', ...publicReport, semester4: semester4Report };
 
   const state = await readDriveScanState(env, env.DRIVE_ROOT_FOLDER_ID);
   let pagesProcessed = 0;
@@ -1003,7 +1027,7 @@ async function syncDriveMirror(env) {
   }
   if (state.queue.length) {
     await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_SCAN_STATE_KEY_, JSON.stringify(state));
-    return { phase: 'scan', pagesProcessed, pendingFolders: state.queue.length, found: state.found.length };
+    return { phase: 'scan', pagesProcessed, pendingFolders: state.queue.length, found: state.found.length, semester4: semester4Report };
   }
 
   const latest = await ghFetchFile(env.GITHUB_TOKEN, 'civil_data.json');
@@ -1037,7 +1061,7 @@ async function syncDriveMirror(env) {
   }
   await enqueueCivilPublicChecks(env, publicChecks);
   await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_SCAN_STATE_KEY_, JSON.stringify(newDriveScanState(env.DRIVE_ROOT_FOLDER_ID)));
-  return { phase: 'complete', resources: visibleFound.length, publicChecksQueued: publicChecks.length };
+  return { phase: 'complete', resources: visibleFound.length, publicChecksQueued: publicChecks.length, semester4: semester4Report };
 }
 
 export default {
