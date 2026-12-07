@@ -13,11 +13,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="C10 Routine" />
 
-  <!-- Manifest (inline via blob — works for local HTML files) -->
-  <link id="pwa-manifest" rel="manifest" />
-
-  <!-- Apple touch icon (inline SVG → PNG via canvas) -->
-  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <!-- Manifest & Icons (external files) -->
+  <link rel="manifest" href="/tools/routine/manifest.json" />
+  <link rel="apple-touch-icon" href="/tools/routine/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/tools/routine/icon-192.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1875,106 +1874,21 @@
   };
 </script>
 
-<!-- ===== PWA SETUP (Manifest + Icon + Service Worker) ===== -->
+<!-- ===== PWA SETUP ===== -->
 <script>
 (function(){
-  /* ---- 1. Generate icon as a canvas PNG (192×192 & 512×512) ---- */
-  function makeIconPng(size) {
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const ctx = c.getContext('2d');
-    const r = size * 0.18; // corner radius
-    // Background
-    ctx.fillStyle = '#17160F';
-    ctx.beginPath();
-    ctx.moveTo(r, 0); ctx.lineTo(size - r, 0);
-    ctx.quadraticCurveTo(size, 0, size, r);
-    ctx.lineTo(size, size - r);
-    ctx.quadraticCurveTo(size, size, size - r, size);
-    ctx.lineTo(r, size); ctx.quadraticCurveTo(0, size, 0, size - r);
-    ctx.lineTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
-    ctx.closePath(); ctx.fill();
-    // "C10" text
-    ctx.fillStyle = '#F3F1EC';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `bold ${size * 0.32}px Inter, system-ui, sans-serif`;
-    ctx.fillText('C10', size / 2, size / 2 - size * 0.03);
-    // small dot accent (green)
-    ctx.fillStyle = '#25d366';
-    const dotR = size * 0.065;
-    ctx.beginPath();
-    ctx.arc(size / 2, size * 0.72, dotR, 0, Math.PI * 2);
-    ctx.fill();
-    return c.toDataURL('image/png');
-  }
-
-  const icon192 = makeIconPng(192);
-  const icon512 = makeIconPng(512);
-
-  // Apple touch icon
-  const appleLink = document.getElementById('apple-touch-icon');
-  if (appleLink) appleLink.href = icon192;
-
-  /* ---- 2. Inline Web App Manifest ---- */
-  const manifest = {
-    name: 'Civil-10 Routine',
-    short_name: 'C10 Routine',
-    description: 'FEC Civil · 3rd Year 2nd Sem class routine builder',
-    start_url: './',
-    display: 'standalone',
-    orientation: 'portrait',
-    background_color: '#17160F',
-    theme_color: '#17160F',
-    icons: [
-      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-    ]
-  };
-  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-  const manifestLink = document.getElementById('pwa-manifest');
-  if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
-
-  /* ---- 3. Service Worker (inline via blob) for offline + installability ---- */
-  const CACHE = 'c10-routine-v1';
-  const swCode = `
-const CACHE='${CACHE}';
-self.addEventListener('install',e=>{
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll([
-    'https://cdn.tailwindcss.com/3.4.17',
-    'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap'
-  ]).catch(()=>{})));
-});
-self.addEventListener('activate',e=>{
-  e.waitUntil(clients.claim());
-});
-self.addEventListener('fetch',e=>{
-  e.respondWith(
-    caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
-      if(res&&res.status===200&&e.request.method==='GET'){
-        const clone=res.clone();
-        caches.open(CACHE).then(c=>c.put(e.request,clone));
-      }
-      return res;
-    })).catch(()=>caches.match(e.request))
-  );
-});
-`;
+  /* ---- Service Worker (external sw.js) ---- */
   if ('serviceWorker' in navigator) {
-    const swBlob = new Blob([swCode], { type: 'text/javascript' });
-    const swUrl  = URL.createObjectURL(swBlob);
-    navigator.serviceWorker.register(swUrl, { scope: './' })
-      .then(() => console.log('[PWA] Service Worker registered'))
-      .catch(err => console.warn('[PWA] SW registration failed (blob SW needs HTTPS or localhost):', err));
+    navigator.serviceWorker.register('/tools/routine/sw.js', { scope: '/tools/routine/' })
+      .then(() => console.log('[PWA] SW registered'))
+      .catch(err => console.warn('[PWA] SW failed:', err));
   }
 
-  /* ---- 4. "Add to Home Screen" banner (Android Chrome) ---- */
+  /* ---- Install prompt (Android Chrome) ---- */
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
-    // Show install button if page has one
     const btn = document.getElementById('pwaInstallBtn');
     if (btn) btn.classList.remove('hidden');
   });
@@ -1982,14 +1896,13 @@ self.addEventListener('fetch',e=>{
     deferredPrompt = null;
     const btn = document.getElementById('pwaInstallBtn');
     if (btn) btn.classList.add('hidden');
-    console.log('[PWA] App installed!');
   });
   window.triggerPWAInstall = function() {
     if (deferredPrompt) {
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
     } else {
-      alert('Install option: tap the browser menu → "Add to Home Screen" or "Install app"');
+      alert('Browser menu → "Add to Home Screen" বা "Install app" tap করো');
     }
   };
 })();
