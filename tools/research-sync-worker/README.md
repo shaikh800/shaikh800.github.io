@@ -73,10 +73,13 @@ npx wrangler deploy
 
 The folder must be shared with that service account as **Editor**. Once the
 site's admin clicks **Organize & Sync Drive**, existing Drive-linked resources
-are arranged below `Semester Resources/Semester N/...`; the Worker then checks
-the Drive tree every five minutes. Additions, moves and deletes from the site
-are applied to Drive immediately, while Drive-originated changes appear on the
-site on the next check.
+are arranged below `Semester Resources/Semester N/...`. The scheduled Worker
+checks the Drive tree every minute and resumes large scans across multiple
+runs, reconciling site data only after a complete scan. Public-access checks
+are also processed in small batches to stay within Cloudflare's per-invocation
+subrequest limit. Additions, moves and deletes from the site are applied to
+Drive immediately; Drive-originated changes appear on the site after the next
+complete scan.
 
 ### Semester 4 public-source mirror
 

@@ -504,6 +504,11 @@ let driveAccessToken = null;
 let driveAccessTokenExpiry = 0;
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
 const DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder';
+const DRIVE_SYNC_SCAN_STATE_KEY_ = 'semester-resources-scan-v1';
+const DRIVE_SYNC_PUBLIC_QUEUE_KEY_ = 'semester-resources-public-queue-v1';
+const DRIVE_SYNC_SCAN_PAGES_PER_RUN_ = 12;
+const DRIVE_SYNC_PUBLIC_FILES_PER_RUN_ = 5;
+const DRIVE_PUBLIC_ACTION_BATCH_SIZE_ = 10;
 
 function b64url(value) {
   const text = typeof value === 'string' ? value : JSON.stringify(value);
@@ -603,15 +608,21 @@ async function makeDriveFilePublic(env, id) {
   }
   return true;
 }
-async function publishCivilResources(env, data) {
+async function publishCivilResources(env, data, cursor = 0) {
   // Shortcut-mirrored Semester 4 files retain the public source file's URL.
   // A shortcut cannot independently change the source file permission, so do
   // not waste requests (or report a misleading permission failure) on it.
   const skippedShortcuts = Object.values(data.semesters || {}).flat().filter(entry => entry.driveSourceFileId).length;
-  const resources = Object.values(data.semesters || {}).flat()
+  const allResources = Object.values(data.semesters || {}).flat()
     .filter(entry => !entry.driveSourceFileId)
     .map(entry => ({ entry, id: driveId(entry) })).filter(hit => hit.id);
-  const report = { total: resources.length, skippedShortcuts, published: 0, alreadyPublic: 0, failed: 0, failures: [] };
+  const start = Math.max(0, Math.min(allResources.length, Number(cursor) || 0));
+  const resources = allResources.slice(start, start + DRIVE_PUBLIC_ACTION_BATCH_SIZE_);
+  const nextCursor = start + resources.length < allResources.length ? start + resources.length : null;
+  const report = {
+    total: allResources.length, processed: resources.length, nextCursor, skippedShortcuts,
+    published: 0, alreadyPublic: 0, failed: 0, failures: [],
+  };
   for (const { entry, id } of resources) {
     try {
       if (await makeDriveFilePublic(env, id)) report.published++;
@@ -634,7 +645,7 @@ async function handleDriveAction(action, payload, env, origin) {
   const data = latest.content;
   data.semesters = data.semesters || {};
   if (action === 'driveMakeCivilPublic') {
-    const report = await publishCivilResources(env, data);
+    const report = await publishCivilResources(env, data, payload.cursor);
     return json({ ok: true, report }, 200, origin);
   }
   if (action === 'driveBootstrap') {
@@ -688,13 +699,10 @@ async function handleDriveAction(action, payload, env, origin) {
   return json({ ok: true, data }, 200, origin);
 }
 
-async function listDriveChildren(env, parentId) {
-  const out = []; let pageToken = '';
-  do {
-    const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(`'${parentId}' in parents and trashed=false`)}&fields=nextPageToken,files(id,name,mimeType,parents,appProperties,shortcutDetails(targetId,targetMimeType),permissions(type,role))&orderBy=name&pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`);
-    out.push(...(data.files || [])); pageToken = data.nextPageToken || '';
-  } while (pageToken);
-  return out;
+async function listDriveChildren(env, parentId, pageToken = '') {
+  const q = `'${parentId}' in parents and trashed=false`;
+  const data = await driveRequest(env, 'GET', `/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,parents,appProperties,shortcutDetails(targetId,targetMimeType))&orderBy=name&pageSize=1000${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`);
+  return { files: data.files || [], nextPageToken: data.nextPageToken || '' };
 }
 
 const DRIVE_SHORTCUT_MIME = 'application/vnd.google-apps.shortcut';
@@ -753,7 +761,8 @@ async function mirrorSemester4SourceShortcuts(env) {
   const queue = state && state.sourceRoot === sourceRoot && state.scope === scope && state.mode === 'flat' && Array.isArray(state.queue) && state.queue.length
     ? state.queue : [{ sourceId: sourceRoot, targetId: semester4Id, offset: 0 }];
   const current = queue[0];
-  const children = await listDriveChildren(env, current.sourceId);
+  const page = await listDriveChildren(env, current.sourceId, current.pageToken || '');
+  const children = page.files;
   const start = Math.max(0, Number(current.offset) || 0);
   const report = { enabled: true, folders: 0, shortcuts: 0, existing: 0, errors: [] };
   // Two entries per scheduled run avoids adding pressure to the existing Drive mirror.
@@ -777,54 +786,159 @@ async function mirrorSemester4SourceShortcuts(env) {
     } catch (error) { report.errors.push({ id: source.id, name: source.name, error: (error && error.message) || 'shortcut-failed' }); }
   }
   current.offset = start + Math.min(2, Math.max(0, children.length - start));
-  if (current.offset >= children.length) queue.shift();
+  if (current.offset >= children.length) {
+    if (page.nextPageToken) {
+      current.pageToken = page.nextPageToken;
+      current.offset = 0;
+    } else {
+      queue.shift();
+    }
+  }
   await env.DRIVE_SYNC_STATE.put(stateKey, JSON.stringify({ sourceRoot, scope, mode: 'flat', queue, updated: new Date().toISOString() }));
   if (report.errors.length) console.warn('Semester 4 shortcut mirror incomplete:', JSON.stringify(report.errors));
   return report;
 }
 
+function newDriveScanState(rootId) {
+  return {
+    rootId,
+    queue: [{ parentId: rootId, semester: '', segments: [], pageToken: '' }],
+    found: [],
+  };
+}
+
+async function readDriveScanState(env, rootId) {
+  try {
+    const state = JSON.parse(await env.DRIVE_SYNC_STATE.get(DRIVE_SYNC_SCAN_STATE_KEY_) || 'null');
+    if (state && state.rootId === rootId && Array.isArray(state.queue) && Array.isArray(state.found)) return state;
+  } catch (_) {}
+  return newDriveScanState(rootId);
+}
+
+async function processCivilPublicQueue(env) {
+  let queue;
+  try { queue = JSON.parse(await env.DRIVE_SYNC_STATE.get(DRIVE_SYNC_PUBLIC_QUEUE_KEY_) || '[]'); }
+  catch (_) { queue = []; }
+  if (!Array.isArray(queue) || !queue.length) return null;
+
+  const batch = queue.splice(0, DRIVE_SYNC_PUBLIC_FILES_PER_RUN_);
+  const report = { processed: batch.length, remaining: queue.length, published: 0, alreadyPublic: 0, failed: 0, failures: [] };
+  const retry = [];
+  for (const item of batch) {
+    try {
+      if (await makeDriveFilePublic(env, item.id)) report.published++;
+      else report.alreadyPublic++;
+    } catch (error) {
+      report.failed++;
+      report.failures.push({ id: item.id, title: item.title || item.id, error: (error && error.message) || 'drive-access-failed' });
+      const attempts = (Number(item.attempts) || 0) + 1;
+      if (attempts < 3) retry.push({ ...item, attempts });
+    }
+  }
+  queue.push(...retry);
+  report.remaining = queue.length;
+  if (queue.length) await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_PUBLIC_QUEUE_KEY_, JSON.stringify(queue));
+  else await env.DRIVE_SYNC_STATE.delete(DRIVE_SYNC_PUBLIC_QUEUE_KEY_);
+  if (report.failures.length) console.warn('Civil public access repair incomplete:', JSON.stringify(report.failures));
+  return report;
+}
+
+async function enqueueCivilPublicChecks(env, ids) {
+  if (!ids.length) return;
+  let queue;
+  try { queue = JSON.parse(await env.DRIVE_SYNC_STATE.get(DRIVE_SYNC_PUBLIC_QUEUE_KEY_) || '[]'); }
+  catch (_) { queue = []; }
+  if (!Array.isArray(queue)) queue = [];
+  const queued = new Set(queue.map(item => item.id));
+  for (const item of ids) {
+    if (!queued.has(item.id)) {
+      queue.push(item);
+      queued.add(item.id);
+    }
+  }
+  await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_PUBLIC_QUEUE_KEY_, JSON.stringify(queue));
+}
+
+async function flattenLegacySemester4Shortcuts(env, found) {
+  let semester4RootId = '';
+  let attempted = 0;
+  for (const hit of found) {
+    if (!hit.isSemester4SourceShortcut || hit.isFlatSemester4Shortcut) continue;
+    const stateKey = `semester4-legacy-flat-${hit.contentId}`;
+    if (await env.DRIVE_SYNC_STATE.get(stateKey)) continue;
+    attempted++;
+    try {
+      if (!semester4RootId) semester4RootId = await ensureSemesterRoot(env, 4);
+      const existing = await findSemester4ImportedChild(env, semester4RootId, 'semester4SourceFileId', hit.contentId);
+      if (!existing) await createSemester4Shortcut(env, semester4RootId, { id: hit.contentId, name: hit.file.name });
+      await env.DRIVE_SYNC_STATE.put(stateKey, 'true');
+    } catch (error) {
+      console.warn('Semester 4 legacy shortcut flatten failed:', (error && error.message) || error);
+    }
+    if (attempted >= 2) break;
+  }
+}
+
 async function syncDriveMirror(env) {
   // The connected Semester Resources folder is the source of truth. Always
   // mirror it on the schedule; a browser should never need a manual sync.
-  if (!env.DRIVE_SYNC_STATE || !env.DRIVE_ROOT_FOLDER_ID) return;
+  if (!env.DRIVE_SYNC_STATE || !env.DRIVE_ROOT_FOLDER_ID) return { phase: 'disabled' };
   try { await mirrorSemester4SourceShortcuts(env); }
   catch (error) { console.warn('Semester 4 shortcut mirror failed:', (error && error.message) || error); }
-  const found = [];
+
+  const publicReport = await processCivilPublicQueue(env);
+  if (publicReport) return { phase: 'public-access', ...publicReport };
+
+  const state = await readDriveScanState(env, env.DRIVE_ROOT_FOLDER_ID);
+  let pagesProcessed = 0;
   const semester4SourcePath = String(env.SEMESTER_4_SOURCE_PATH || '').split('/').map(x => x.trim()).filter(Boolean).join('/');
-  async function walk(parent, semester, segments) {
-    for (const f of await listDriveChildren(env, parent)) {
+  while (state.queue.length && pagesProcessed < DRIVE_SYNC_SCAN_PAGES_PER_RUN_) {
+    const current = state.queue[0];
+    const page = await listDriveChildren(env, current.parentId, current.pageToken || '');
+    for (const f of page.files) {
       if (f.mimeType === DRIVE_FOLDER_MIME) {
-        const match = !semester && f.name.match(/^semester\s*([1-8])$/i);
-        await walk(f.id, match ? match[1] : semester, match ? [] : (semester ? [...segments, f.name] : segments));
+        const match = !current.semester && f.name.match(/^semester\s*([1-8])$/i);
+        state.queue.push({
+          parentId: f.id,
+          semester: match ? match[1] : current.semester,
+          segments: match ? [] : (current.semester ? [...current.segments, f.name] : current.segments),
+          pageToken: '',
+        });
       } else {
         const targetMime = f.mimeType === DRIVE_SHORTCUT_MIME ? String(f.shortcutDetails && f.shortcutDetails.targetMimeType || '') : f.mimeType;
-        const isSemester4SourceShortcut = semester === '4' && f.appProperties && f.appProperties.semester4SourceRoot;
+        const isSemester4SourceShortcut = current.semester === '4' && f.appProperties && f.appProperties.semester4SourceRoot;
         const isFlatSemester4Shortcut = isSemester4SourceShortcut && f.appProperties.semester4Flat === 'true';
-        const sourcePath = segments.join('/');
+        const sourcePath = current.segments.join('/');
         const matchesSelectedSemester4Path = sourcePath === semester4SourcePath || sourcePath.startsWith(`${semester4SourcePath}/`) || sourcePath.endsWith(`/${semester4SourcePath}`) || sourcePath.includes(`/${semester4SourcePath}/`);
         const isOutOfScopeSemester4Shortcut = isSemester4SourceShortcut && !isFlatSemester4Shortcut && semester4SourcePath && !matchesSelectedSemester4Path;
-        if (!isOutOfScopeSemester4Shortcut && semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
-          found.push({ file: f, contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id, contentMime: targetMime, semester, folder: segments.length ? `Semester ${semester}/${segments.join('/')}` : `Semester ${semester}`, folderId: parent, isSemester4Shortcut: isSemester4SourceShortcut, isFlatSemester4Shortcut });
+        if (!isOutOfScopeSemester4Shortcut && current.semester && (targetMime === 'application/pdf' || targetMime.startsWith('image/'))) {
+          state.found.push({
+            file: f,
+            contentId: f.mimeType === DRIVE_SHORTCUT_MIME ? f.shortcutDetails.targetId : f.id,
+            contentMime: targetMime,
+            semester: current.semester,
+            folder: current.segments.length ? `Semester ${current.semester}/${current.segments.join('/')}` : `Semester ${current.semester}`,
+            folderId: current.parentId,
+            isSemester4SourceShortcut: Boolean(isSemester4SourceShortcut),
+            isFlatSemester4Shortcut: Boolean(isFlatSemester4Shortcut),
+          });
         }
       }
     }
+    if (page.nextPageToken) current.pageToken = page.nextPageToken;
+    else state.queue.shift();
+    pagesProcessed++;
   }
-  await walk(env.DRIVE_ROOT_FOLDER_ID, '', []);
+  if (state.queue.length) {
+    await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_SCAN_STATE_KEY_, JSON.stringify(state));
+    return { phase: 'scan', pagesProcessed, pendingFolders: state.queue.length, found: state.found.length };
+  }
 
   // Older runs placed some selected Semester 4 files inside the source-folder
   // hierarchy. Move their *shortcuts* (never the source files) to the
   // Semester 4 root as well, so current material is flattened even if it was
   // mirrored before this direct-file layout was introduced.
-  const semester4RootId = await ensureSemesterRoot(env, 4);
-  const legacySemester4Shortcuts = found.filter(hit => hit.isSemester4SourceShortcut && !hit.isFlatSemester4Shortcut).slice(0, 2);
-  for (const hit of legacySemester4Shortcuts) {
-    try {
-      const existing = await findSemester4ImportedChild(env, semester4RootId, 'semester4SourceFileId', hit.contentId);
-      if (!existing) await createSemester4Shortcut(env, semester4RootId, { id: hit.contentId, name: hit.file.name });
-    } catch (error) {
-      console.warn('Semester 4 legacy shortcut flatten failed:', (error && error.message) || error);
-    }
-  }
+  await flattenLegacySemester4Shortcuts(env, state.found);
   const latest = await ghFetchFile(env.GITHUB_TOKEN, 'civil_data.json');
   const data = latest.content; data.semesters = data.semesters || {};
   const before = JSON.stringify(data);
@@ -832,17 +946,23 @@ async function syncDriveMirror(env) {
   Object.values(data.semesters).flat().forEach(item => { const id = driveId(item); if (id) byDriveId.set(id, item); });
   // During the one-time flattening transition, retain a nested shortcut only
   // until its root-level replacement exists. This avoids a temporary blank list.
-  const flatSourceIds = new Set(found.filter(hit => hit.isFlatSemester4Shortcut).map(hit => hit.contentId));
-  const visibleFound = found.filter(hit => !hit.isSemester4Shortcut || hit.isFlatSemester4Shortcut || !flatSourceIds.has(hit.contentId));
+  const flatSourceIds = new Set(state.found.filter(hit => hit.isFlatSemester4Shortcut).map(hit => hit.contentId));
+  const visibleFound = state.found.filter(hit => !hit.isSemester4SourceShortcut || hit.isFlatSemester4Shortcut || !flatSourceIds.has(hit.contentId));
   const foundIds = new Set(visibleFound.map(x => x.file.id));
   for (let n = 1; n <= 8; n++) data.semesters[n] = (data.semesters[n] || []).filter(item => !item.driveManaged || foundIds.has(driveId(item)));
+  const publicChecks = [];
   for (const hit of visibleFound) {
     const old = byDriveId.get(hit.file.id);
     const title = hit.file.name.replace(/\.[^.]+$/, '');
     const item = old || { id: `drv_${hit.file.id}`, desc: '', hidden: false };
+    if (hit.file.mimeType === DRIVE_SHORTCUT_MIME) item.driveSourceFileId = hit.contentId;
+    else {
+      if (!old || old.driveSourceFileId) publicChecks.push({ id: hit.contentId, title });
+      delete item.driveSourceFileId;
+    }
     item.title = title; item.type = hit.contentMime.startsWith('image/') ? 'image' : 'pdf';
     item.src = `https://drive.google.com/file/d/${hit.contentId}/preview?usp=sharing`;
-    item.folder = hit.folder; item.driveFileId = hit.file.id; item.driveSourceFileId = hit.contentId; item.driveFolderId = hit.folderId; item.driveManaged = true;
+    item.folder = hit.folder; item.driveFileId = hit.file.id; item.driveFolderId = hit.folderId; item.driveManaged = true;
     for (let n = 1; n <= 8; n++) data.semesters[n] = (data.semesters[n] || []).filter(x => x !== item);
     (data.semesters[hit.semester] ||= []).push(item);
   }
@@ -850,11 +970,9 @@ async function syncDriveMirror(env) {
     data.updated = new Date().toISOString();
     await ghWriteFile(env.GITHUB_TOKEN, data, latest.sha, 'civil_data.json', 'Mirror Semester Resources from Drive');
   }
-  // The site promises public Civil resources. This also repairs permissions
-  // on older files and Drive files added outside the browser form.
-  const publicReport = await publishCivilResources(env, data);
-  if (publicReport.failed) console.warn('Civil public access repair incomplete:', JSON.stringify(publicReport.failures));
-  return data;
+  await enqueueCivilPublicChecks(env, publicChecks);
+  await env.DRIVE_SYNC_STATE.put(DRIVE_SYNC_SCAN_STATE_KEY_, JSON.stringify(newDriveScanState(env.DRIVE_ROOT_FOLDER_ID)));
+  return { phase: 'complete', resources: visibleFound.length, publicChecksQueued: publicChecks.length };
 }
 
 export default {
@@ -917,6 +1035,8 @@ export default {
     }
   },
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(syncDriveMirror(env).catch(err => console.error('Drive mirror failed:', err && err.message)));
+    ctx.waitUntil(syncDriveMirror(env)
+      .then(report => console.log('Drive mirror progress:', JSON.stringify(report)))
+      .catch(err => console.error('Drive mirror failed:', err && err.message)));
   },
 };

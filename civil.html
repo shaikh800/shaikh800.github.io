@@ -1453,10 +1453,19 @@
       const original = btn.innerHTML;
       btn.disabled = true; btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Fixing…';
       try {
-        const result = await driveSyncAction('driveMakeCivilPublic', {});
-        const report = result.report || {};
-        const failed = Number(report.failed || 0);
-        toast(failed ? `${report.published || 0} files made public; ${failed} need owner access.` : `All ${report.total || 0} Civil Drive files are public now.`, failed ? 'info' : 'success');
+        let cursor = 0;
+        const summary = { total: 0, published: 0, alreadyPublic: 0, failed: 0 };
+        do {
+          const result = await driveSyncAction('driveMakeCivilPublic', { cursor });
+          const report = result.report || {};
+          summary.total = Number(report.total || 0);
+          summary.published += Number(report.published || 0);
+          summary.alreadyPublic += Number(report.alreadyPublic || 0);
+          summary.failed += Number(report.failed || 0);
+          cursor = report.nextCursor == null ? null : Number(report.nextCursor);
+          if (cursor !== null) btn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Fixing ${Math.min(cursor, summary.total)}/${summary.total}…`;
+        } while (cursor !== null);
+        toast(summary.failed ? `${summary.published} files made public; ${summary.failed} need owner access.` : `All ${summary.total} Civil Drive files are public now.`, summary.failed ? 'info' : 'success');
       } catch (e) {
         toast(e.message || 'Could not update public access.', 'error');
       } finally {
