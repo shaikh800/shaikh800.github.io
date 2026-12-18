@@ -5,7 +5,7 @@
      because those exact URLs never change.
    - Everything else (Google sign-in and Drive, GitHub API, Cloudflare Workers,
      Apps Script, JSON data files) is NOT touched at all. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const PAGE_CACHE = 'mdshaikh-' + VERSION;
 const CDN_CACHE = 'mdshaikh-cdn-' + VERSION;
 const NETWORK_TIMEOUT_MS = 3000;
@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(
-      keys.filter((k) => k !== PAGE_CACHE && k !== CDN_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => k.startsWith('mdshaikh-') && k !== PAGE_CACHE && k !== CDN_CACHE).map((k) => caches.delete(k))
     );
     await self.clients.claim();
   })());

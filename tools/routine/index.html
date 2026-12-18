@@ -21,23 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Hind Siliguri', 'system-ui', '-apple-system', 'sans-serif'],
-            bangla: ['Hind Siliguri', 'Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            wa: { bg:'#0b141a', bubble:'#1f2c34', header:'#202c33', green:'#25d366', greenDark:'#00a884', text:'#e9edef', muted:'#8696a0', link:'#53bdeb' }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="/tools/routine/routine.css" />
   <style>
     :root{
       --bg:#F3F1EC; --surface:#FFFFFF; --surface-2:#ECEAE4;
@@ -57,6 +41,10 @@
       --good:#72C494; --good-soft:#253B2B;
       --bad:#EF8D82; --bad-soft:#452827;
       --warn:#D7B06D; --warm:#E0A47B; --warm-soft:#49352A;
+    }
+    @media (max-width: 370px) {
+      #btnQuickToday, #btnQuickTomorrow, #btnQuickNextClass { font-size: 12px; line-height: 1.25; }
+      #btnQuickTomorrow { flex-grow: 1.25; }
     }
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     html { scroll-behavior: smooth; }

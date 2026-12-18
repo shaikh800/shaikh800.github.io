@@ -1100,7 +1100,9 @@
       };
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-  </head>
+    <style>@media screen and (max-width:768px) { .page-wrap { padding-inline:0; } }</style>
+<link rel="stylesheet" href="../assets/tools.css?v=1">
+</head>
   <body>
     <div class="app">
       <nav class="mobile-tabbar" role="tablist" aria-label="Question builder view">
@@ -1122,6 +1124,7 @@
           <button type="button" class="sab-pdf" onclick="switchStep(9)" title="Go to export options">Export</button>
           </div>
 
+          <div id="exportHint" role="status" hidden style="padding:6px 12px;font-size:13px"></div>
           <div class="wiz-nav" id="wizNav" data-visible-steps="1">
           <div class="wiz-track-line"></div>
           <div class="wiz-track-progress" id="wizProgress" style="width:0%"></div>
@@ -2508,6 +2511,7 @@ ${variant === 'with_figure' ? `7. ছবিতে কোনো ডায়া�
 
       function updateWizButtons() {
         var show = getAvailableWizSteps();
+        if (show[9]) document.getElementById('exportHint').hidden = true;
         document.querySelectorAll('.wiz-btn[data-step]').forEach(function(btn) {
           var s = +btn.dataset.step;
           btn.hidden = !show[s];
@@ -6425,6 +6429,13 @@ function syncWizStep(options) {
 }
 
 function switchStep(n, options) {
+  const hint = document.getElementById('exportHint');
+  if (n === 9 && !getAvailableWizSteps()[9]) {
+    hint.textContent = textByLang('এক্সপোর্ট করতে অন্তত একটি প্রশ্ন যোগ করুন।', 'Add at least one question before exporting.');
+    hint.hidden = false;
+    return;
+  }
+  hint.hidden = true;
   var opts = options || {};
   n = normalizeWizStep(n);
   const allIds = Object.values(WIZ_MAP).flat();

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -571,7 +571,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -975,8 +975,8 @@
   </footer>
 
 
-  <script src="assets/site.js?v=accessibility-4"></script>
-  <script src="assets/site-auth.js"></script>
+  <script src="assets/site.js?v=20261218a"></script>
+  <script src="assets/site-auth.js?v=20261218a"></script>
   <script src="assets/site-data.js"></script>
   <script>
     /* ═══════════════ SHARED STATE — synced via GitHub, same pattern as the Civil page ═══════════════ */
@@ -1103,6 +1103,7 @@
     let _reauthAttempted = false;
     let _activeTab = ''; // track so we can clear Google when leaving uploads
     function activateTab(tab) {
+      if (document.getElementById('modalNotice')?.classList.contains('open')) closeModal('modalNotice');
       // Never show the admin-only "access" panel to a non-admin session, even
       // if the body's admin-mode class (which is what the tab button's own
       // CSS keys off) were ever out of sync with the real role -- this tab is
@@ -2614,7 +2615,11 @@ Content-Type: ${file.type || 'application/octet-stream'}
       const title = document.getElementById('noticeTitle').value.trim();
       const text = document.getElementById('noticeText').value.trim();
       const type = document.getElementById('noticeType').value;
-      if (!title || !text) return;
+      if (!title || !text) {
+        const field = document.getElementById(!title ? 'noticeTitle' : 'noticeText');
+        siteFieldError(field, !title ? 'Enter a notice title.' : 'Enter the notice text.');
+        return;
+      }
       notices.unshift({ id: Date.now(), type, title, text, date: 'Just now' });
       document.getElementById('noticeTitle').value = '';
       document.getElementById('noticeText').value = '';
@@ -3276,7 +3281,16 @@ Content-Type: ${file.type || 'application/octet-stream'}
     });
 
     /* Add-notice modal wiring (modal markup added lazily via JS to keep page HTML short) */
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      if (id === 'modalNotice') requestAnimationFrame(() => document.getElementById('noticeTitle').focus());
+    }
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && document.getElementById('modalNotice')?.classList.contains('open')) {
+        closeModal('modalNotice');
+        document.getElementById('addNoticeBtn').focus();
+      }
+    });
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     document.addEventListener('click', e => {
       if (e.target.id === 'addNoticeBtn' || e.target.closest('#addNoticeBtn')) openModal('modalNotice');

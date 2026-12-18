@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -50,11 +50,55 @@
         <i class="fas fa-bars"></i>
       </button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html"    data-page="index.html"><i class="fas fa-house"></i> Home</a>
-        <a href="civil.html"   data-page="civil.html"><i class="fas fa-helmet-safety"></i> Civil</a>
-        <a href="modeling.html" data-page="modeling.html"><i class="fas fa-cube"></i> 3D</a>
-        <a href="academy.html" data-page="academy.html"><i class="fas fa-graduation-cap"></i> Academy</a>
-        <a href="research.html" data-page="research.html"><i class="fas fa-flask"></i> Research</a>
+        <a href="index.html" data-page="index.html" class="nav-link"><i class="fas fa-house"></i> Home</a>
+
+        <div class="nav-group">
+          <div class="nav-group-head">
+            <a href="civil.html" data-page="civil.html" class="nav-link"><i class="fas fa-helmet-safety"></i> Civil</a>
+            <button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Civil submenu"><i class="fas fa-chevron-down"></i></button>
+          </div>
+          <div class="nav-sub">
+            <a href="civil.html#semester-section">Semester Resources</a>
+            <a href="civil.html#notices">Notices</a>
+            <a href="civil.html#quick-tools">Tools</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-head">
+            <a href="modeling.html" data-page="modeling.html" class="nav-link"><i class="fas fa-cube"></i> 3D</a>
+            <button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle 3D submenu"><i class="fas fa-chevron-down"></i></button>
+          </div>
+          <div class="nav-sub">
+            <a href="modeling.html#works-title">All Works</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-head">
+            <a href="academy.html" data-page="academy.html" class="nav-link"><i class="fas fa-graduation-cap"></i> Academy</a>
+            <button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Academy submenu"><i class="fas fa-chevron-down"></i></button>
+          </div>
+          <div class="nav-sub">
+            <a href="student_portal.html">Student Portal</a>
+            <a href="teacher_panel.html">Teacher Portal</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-head">
+            <a href="research.html" data-page="research.html" class="nav-link"><i class="fas fa-flask"></i> Research</a>
+            <button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Research submenu"><i class="fas fa-chevron-down"></i></button>
+          </div>
+          <div class="nav-sub">
+            <a href="research.html#account">My Account</a>
+            <a href="research.html#files">Files</a>
+            <a href="research.html#uploads">Team Uploads</a>
+            <a href="research.html#notices">Notice Board</a>
+            <a href="research.html#gemini">Gemini</a>
+          </div>
+        </div>
               <div class="nav-actions">          <a class="act-dark" href="mailto:md.shaikh.alam.007@gmail.com"><i class="fas fa-envelope"></i> Get in touch</a>
         </div>
 </nav>
@@ -100,29 +144,8 @@
     </div>
   </footer>
 
-  <nav class="mobile-tabbar" aria-label="Mobile navigation">
-    <a href="index.html" class="mobile-tab">
-      <i class="fas fa-house"></i>
-      <span>Home</span>
-    </a>
-    <a href="civil.html" class="mobile-tab">
-      <i class="fas fa-helmet-safety"></i>
-      <span>Civil</span>
-    </a>
-    <a href="modeling.html" class="mobile-tab">
-      <i class="fas fa-cube"></i>
-      <span>3D</span>
-    </a>
-    <a href="academy.html" class="mobile-tab">
-      <i class="fas fa-graduation-cap"></i>
-      <span>Academy</span>
-    </a>
-    <a href="research.html" class="mobile-tab">
-      <i class="fas fa-flask"></i>
-      <span>Research</span>
-    </a>
-  </nav>
 
-  <script src="assets/site.js?v=accessibility-4"></script>
+
+  <script src="assets/site.js?v=20261218a"></script>
 </body>
 </html>

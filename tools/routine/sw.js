@@ -1,10 +1,11 @@
 const CACHE_PREFIX = 'c10-routine-';
-const CACHE = `${CACHE_PREFIX}v3`;
+const CACHE = `${CACHE_PREFIX}v4`;
 const APP_SHELL = '/tools/routine/index.html';
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const ASSETS = [
   '/tools/routine/',
   APP_SHELL,
+  '/tools/routine/routine.css',
   '/tools/routine/manifest.json',
   '/tools/routine/icon-192.png',
   '/tools/routine/icon-512.png',

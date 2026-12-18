@@ -20,7 +20,8 @@
     <meta name="twitter:title" content="FEC Index Generator">
     <meta name="twitter:description" content="Build a clean printable index page for lab reports and academic documents.">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"FEC Index Generator","url":"https://mdshaikh.me/lab-index.html","applicationCategory":"EducationalApplication","operatingSystem":"Web"}</script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
     <style>
         ::-webkit-scrollbar { width: 6px; }
@@ -152,7 +153,11 @@
             padding-bottom: 4px;
         }
 
+        .index-table td { overflow-wrap: anywhere; }
+        .page-scaler { flex-shrink: 0; }
+        @media screen and (min-width: 769px) { .page + .page { margin-top: 22px; } }
         .table-container {
+            min-height: 0;
             flex: 1;
             display: flex;
             flex-direction: column;
@@ -454,7 +459,7 @@
             }
             .page {
                 box-shadow: none; margin: 0;
-                page-break-after: avoid; transform: none;
+                break-inside: avoid; transform: none;
             }
         }
 
@@ -470,6 +475,7 @@
 
         .tool-credit strong { color: #334155; }
     </style>
+<link rel="stylesheet" href="assets/tools.css?v=1">
 </head>
 <body>
 
@@ -483,6 +489,7 @@
 </div>
 
 <aside class="panel" id="sidebarPanel">
+    <a class="tool-home" href="civil.html#quick-tools">← Academic Tools</a>
     <h3>📋 Experiments List</h3>
     <div class="exp-list-container" id="control-list">
         <div style="color: #64748b; font-size: 13px; text-align: center;">No experiments added yet.</div>
@@ -508,7 +515,7 @@
             <span style="font-weight: 600; color: #334155; font-size: 12px;">Font Size:</span>
             <div style="display: flex; gap: 8px;">
                 <button class="action-btn" onclick="adjustFontSize(1)">+ Larger</button>
-                <button class="action-btn" onclick="resetFontSize()" style="background:#fff;">Default</button>
+                <button class="action-btn" onclick="resetFontSize()">Default</button>
                 <button class="action-btn" onclick="adjustFontSize(-1)">- Smaller</button>
             </div>
         </div>
@@ -746,29 +753,27 @@
     }
 
     function removeExperiment(index) {
+        if (isEditingMode === index) {
+            isEditingMode = -1;
+            document.getElementById('main_action_btn').innerText = "+ Add to Index";
+            document.getElementById('in_name').value = '';
+            document.getElementById('in_page_end').value = '';
+        } else if (isEditingMode > index) isEditingMode--;
         experiments.splice(index, 1);
         saveToCache();
         renderTable();
-        if (isEditingMode !== -1 && isEditingMode >= experiments.length) isEditingMode = -1;
-        const btn = document.getElementById('main_action_btn');
-        btn.innerText = "+ Add to Index";
     }
 
-    function moveUp(index) {
-        if (index > 0) {
-            [experiments[index], experiments[index - 1]] = [experiments[index - 1], experiments[index]];
-            saveToCache();
-            renderTable();
-        }
+    function moveExperiment(index, next) {
+        if (next < 0 || next >= experiments.length) return;
+        const editing = experiments[isEditingMode];
+        [experiments[index], experiments[next]] = [experiments[next], experiments[index]];
+        isEditingMode = experiments.indexOf(editing);
+        saveToCache();
+        renderTable();
     }
-
-    function moveDown(index) {
-        if (index < experiments.length - 1) {
-            [experiments[index], experiments[index + 1]] = [experiments[index + 1], experiments[index]];
-            saveToCache();
-            renderTable();
-        }
-    }
+    function moveUp(index) { moveExperiment(index, index - 1); }
+    function moveDown(index) { moveExperiment(index, index + 1); }
 
     function resetAll() {
         if (confirm("Are you sure you want to delete all experiments?")) {
@@ -852,7 +857,31 @@
         saveToCache();
     }
 
+    // Measure natural row heights before distributing space on each sheet.
+    function paginateIndex(table) {
+        const first = document.getElementById('index-page');
+        const body = table.tBodies[0];
+        const available = table.parentElement.clientHeight - table.tHead.offsetHeight - 5;
+        const rows = Array.from(body.rows, row => ({ row, height: row.offsetHeight }));
+        body.replaceChildren();
+        let current = first, used = 0;
+        for (const {row, height} of rows) {
+            if (used && used + height > available) {
+                current = first.cloneNode(true);
+                current.removeAttribute('id');
+                current.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                current.querySelector('tbody').replaceChildren();
+                first.parentElement.append(current);
+                used = 0;
+            }
+            current.querySelector('tbody').append(row);
+            used += height;
+        }
+        if (isEvenlyDistributed) first.parentElement.querySelectorAll('table').forEach(t => t.style.height = '100%');
+    }
+
     function renderTable() {
+        document.querySelectorAll('#pdf_container .page:not(#index-page)').forEach(el => el.remove());
         const tbody = document.getElementById('out_table_body');
         const controlList = document.getElementById('control-list');
         const showExp = document.getElementById('chk_date_exp').checked;
@@ -871,13 +900,8 @@
         }
         document.getElementById('btn_inc_body').disabled = false;
 
-        if (isEvenlyDistributed) {
-            tableElement.style.height = '100%';
-        } else {
-            tableElement.style.height = 'auto';
-        }
-
-        // ISSUE 1 FIXED: Preventing DOM thrashing by using string concatenation
+        tableElement.style.height = 'auto';
+        const escapeCell = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
         let tbodyHTML = "";
         let controlListHTML = "";
 
@@ -889,17 +913,17 @@
             
             let rowHTML = `<tr ${rowStyle}>`;
             rowHTML += `<td>${calcNo}</td>`;
-            if (showExp) rowHTML += `<td>${exp.dateExp || '&#8203;'}</td>`;
-            rowHTML += `<td class="col-name">${exp.name}</td>`;
-            if (showSub) rowHTML += `<td>${exp.dateSub || '&#8203;'}</td>`;
-            rowHTML += `<td>${exp.page || '&#8203;'}</td>`;
+            if (showExp) rowHTML += `<td>${escapeCell(exp.dateExp) || '&#8203;'}</td>`;
+            rowHTML += `<td class="col-name">${escapeCell(exp.name)}</td>`;
+            if (showSub) rowHTML += `<td>${escapeCell(exp.dateSub) || '&#8203;'}</td>`;
+            rowHTML += `<td>${escapeCell(exp.page) || '&#8203;'}</td>`;
             rowHTML += `<td></td></tr>`;
             
             tbodyHTML += rowHTML;
 
             controlListHTML += `
                 <div class="exp-item">
-                    <div class="exp-title-area"><strong>${calcNo}:</strong> ${exp.name}</div>
+                    <div class="exp-title-area"><strong>${calcNo}:</strong> ${escapeCell(exp.name)}</div>
                     <div class="list-actions">
                         <button class="move-btn" onclick="moveUp(${i})" ${i === 0 ? 'disabled style="opacity:0.4"' : ''}>↑</button>
                         <button class="move-btn" onclick="moveDown(${i})" ${i === experiments.length - 1 ? 'disabled style="opacity:0.4"' : ''}>↓</button>
@@ -912,6 +936,7 @@
 
         tbody.innerHTML = tbodyHTML;
         controlList.innerHTML = controlListHTML;
+        paginateIndex(tableElement);
     }
 
     function saveToCache() {
@@ -952,10 +977,30 @@
         win.document.close();
     }
     function blobToBase64(blob) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(blob); }); }
-    function indexPdfBlob() {
-        const element = document.getElementById('index-page');
-        const opt = { margin:0, image:{type:'jpeg',quality:1}, html2canvas:{scale:window.innerWidth<=768?1.5:2,useCORS:true,scrollY:0,scrollX:0}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} };
-        return html2pdf().set(opt).from(element).toPdf().get('pdf').then(pdf => { for(let i=pdf.internal.getNumberOfPages();i>1;i--) pdf.deletePage(i); }).outputPdf('blob');
+    async function indexPdfBlob() {
+        await document.fonts.ready;
+        renderTable();
+        const pdf = new jspdf.jsPDF({unit:'mm', format:'a4'});
+        const pages = Array.from(document.querySelectorAll('#pdf_container .page'));
+        const staging = document.createElement('div');
+        staging.style.cssText = 'position:fixed;top:0;left:-10000px';
+        document.body.append(staging);
+        try {
+            for (const [index, page] of pages.entries()) {
+                const clone = page.cloneNode(true);
+                clone.style.cssText = 'transform:none;margin:0;box-shadow:none';
+                staging.replaceChildren(clone);
+                const container = clone.querySelector('.table-container');
+                if (container.scrollHeight > container.clientHeight + 1) {
+                    throw new RangeError('One row exceeds the page height. Shorten the name or reduce the font size.');
+                }
+                const canvas = await html2canvas(clone, { scale: innerWidth <= 768 ? 1.5 : 2, useCORS:true, scrollY:0, scrollX:0 });
+                if (index) pdf.addPage();
+                pdf.addImage(canvas.toDataURL('image/jpeg', 0.97), 'JPEG', 0, 0, 210, 297);
+                canvas.width = 0;
+            }
+            return pdf.output('blob');
+        } finally { staging.remove(); }
     }
     async function sendIndexToCtrlP() {
         const btn = document.getElementById('btnCtrlP'), text = btn.innerText;
@@ -969,56 +1014,18 @@
             await fetch(CTRLP_RELAY_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'tempCoverUpload',coverId:indexId,filename:'lab-report-index.pdf',fileBase64:await blobToBase64(blob)}) });
             const url = CTRLP_PORTAL_URL + '?coverId=' + encodeURIComponent(indexId);
             if (printWin && !printWin.closed) printWin.location.href = url; else window.location.href = url;
-        } catch (e) { if (printWin && !printWin.closed) printWin.close(); alert('Could not send the index to CtrlP. Please try again.'); }
+        } catch (e) { if (printWin && !printWin.closed) printWin.close(); alert(e instanceof RangeError ? e.message : 'Could not send the index to CtrlP. Please try again.'); }
         finally { btn.innerText = text; btn.disabled = false; }
     }
 
     function generatePDF() {
-        const element = document.getElementById('index-page');
         const btn = document.querySelector('.pdf-btn');
         const originalText = btn.innerText;
-
-        const pageWrap = document.getElementById('pagesWrap');
         const isMobile = window.innerWidth <= 768;
-        const wasHidden = isMobile && pageWrap && !pageWrap.classList.contains('active-mobile');
-
-        if (wasHidden && pageWrap) {
-            pageWrap.style.transform = 'none';
-            pageWrap.style.position = 'fixed';
-            pageWrap.style.left = '-9999px';
-            pageWrap.style.top = '-9999px';
-        }
-
-        const prevPageTransform = element.style.transform;
-        const prevPageMargin    = element.style.marginBottom;
-        if (isMobile) {
-            element.style.transform  = 'none';
-            element.style.marginBottom = '0';
-        }
-
-        btn.innerText = "Generating PDF... Please wait.";
-        btn.style.backgroundColor = "#555";
-        element.style.boxShadow = 'none';
-
-        const renderScale = isMobile ? 1.5 : 2;
         const filename = 'lab-report-index.pdf';
-
-        const opt = {
-            margin: 0,
-            filename: filename,
-            image: { type: 'jpeg', quality: 1.0 },
-            html2canvas: { scale: renderScale, useCORS: true, scrollY: 0, scrollX: 0 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-
-        const fontReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-
-        fontReady.catch(() => {}).then(() => {
-            return html2pdf().set(opt).from(element).toPdf().get('pdf').then(function(pdf) {
-                const totalPages = pdf.internal.getNumberOfPages();
-                for (let i = totalPages; i > 1; i--) pdf.deletePage(i);
-            }).outputPdf('blob');
-        }).then(async (pdfBlob) => {
+        btn.innerText = "Generating PDF... Please wait.";
+        btn.disabled = true;
+        indexPdfBlob().then(async (pdfBlob) => {
             const file = new File([pdfBlob], filename, { type: 'application/pdf' });
             const downloadDirectly = () => {
                 const url = URL.createObjectURL(pdfBlob);
@@ -1042,24 +1049,11 @@
             } else {
                 downloadDirectly();
             }
-            btn.innerText = originalText;
-            btn.style.backgroundColor = "#111827";
-        }).catch(() => {
-            alert("Could not create PDF. Please try again.");
-            btn.innerText = originalText;
-            btn.style.backgroundColor = "#111827";
+        }).catch(error => {
+            alert(error instanceof RangeError ? error.message : "Could not create PDF. Please try again.");
         }).finally(() => {
-            element.style.boxShadow = '0 10px 30px rgba(0,0,0,0.5)';
-            if (isMobile) {
-                element.style.transform  = prevPageTransform;
-                element.style.marginBottom = prevPageMargin;
-            }
-            if (wasHidden && pageWrap) {
-                pageWrap.style.transform = '';
-                pageWrap.style.position = '';
-                pageWrap.style.left = '';
-                pageWrap.style.top = '';
-            }
+            btn.innerText = originalText;
+            btn.disabled = false;
         });
     }
 </script>

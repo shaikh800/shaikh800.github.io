@@ -163,6 +163,10 @@
   .toast.error{border-color:var(--danger);color:#b91c1c;}
 
   /* Exam Report Modal */
+  @media screen {
+    #examReportWrap { zoom: var(--report-scale, 1); flex: none; }
+    .exam-modal-header { flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+  }
   #examOverlay {
     position: fixed; top:0; left:0; width:100%; height:100%;
     background: rgba(11,29,51,0.9); z-index: 200;
@@ -246,6 +250,7 @@
   .node-circle{cursor:pointer;}
   .member-line{cursor:pointer;}
 </style>
+<link rel="stylesheet" href="assets/tools.css?v=1">
 </head>
 <body>
 <div id="app">
@@ -257,7 +262,7 @@
         <p>FEC Civil · build · pin · solve</p>
       </div>
     </div>
-    <a class="back-link" href="civil.html">← Civil</a>
+    <a class="back-link" href="civil.html#quick-tools">← Civil</a>
     <div class="toolbar" id="toolbar">
       <button data-mode="select" class="tool active">Select / Move</button>
       <button data-mode="joint" class="tool">+ Joint</button>
@@ -941,9 +946,18 @@
     if(!state.solved) { toast('Please run "Solve" first before generating the report.', true); return; }
     generateExamReport();
     examOverlay.classList.remove('hidden');
+    fitReport();
+    examOverlay.scrollTop = 0;
   });
   document.getElementById('closeExamBtn').addEventListener('click', () => examOverlay.classList.add('hidden'));
   document.getElementById('downloadPdfBtn').addEventListener('click', () => window.print());
+
+  function fitReport() {
+    if (!examOverlay.clientWidth) return;
+    const scale = Math.min(1, (examOverlay.clientWidth - 42) / 794);
+    examReportWrap.style.setProperty('--report-scale', scale);
+  }
+  window.addEventListener('resize', fitReport);
 
   function generateExamReport() {
     examReportWrap.innerHTML = '';
@@ -1049,7 +1063,7 @@
 
   // Load/Save init...
   document.getElementById('saveBtn').addEventListener('click', () => {
-    const data = { nodes: state.nodes.map(n => ({id:n.id,x:n.x,y:n.y,support:n.support,fx:n.fx,fy:n.fy,label:n.label||null})), members: state.members.map(m => ({id:m.id,n1:m.n1,n2:m.n2,area:m.area})), globalEA: parseFloat(globalEA.value)||1000 };
+    const data = { nodes: state.nodes.map(n => ({id:n.id,x:n.x,y:n.y,support:n.support,fx:n.fx,fy:n.fy,label:n.label||null})), members: state.members.map(m => ({id:m.id,n1:m.n1,n2:m.n2,area:m.area,inReport:m.inReport !== false})), globalEA: parseFloat(globalEA.value)||1000 };
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'})); a.download = 'truss-model.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   });
   document.getElementById('loadFile').addEventListener('change', e => {
@@ -1060,7 +1074,7 @@
         const data = JSON.parse(reader.result);
         if(!Array.isArray(data.nodes) || !Array.isArray(data.members)) throw new Error('bad shape');
         state.nodes = data.nodes.map(n => ({id:n.id, x:n.x, y:n.y, support:n.support||'none', fx:n.fx||0, fy:n.fy||0, ux:0,uy:0,rx:0,ry:0, label:n.label||null}));
-        state.members = data.members.map(m => ({id:m.id, n1:m.n1, n2:m.n2, area:m.area||1, force:null, inReport:true}));
+        state.members = data.members.map(m => ({id:m.id, n1:m.n1, n2:m.n2, area:m.area||1, force:null, inReport:m.inReport !== false}));
         state.nodeSeq = (state.nodes.reduce((a,n) => Math.max(a,n.id), 0)) + 1; state.memberSeq = (state.members.reduce((a,m) => Math.max(a,m.id), 0)) + 1;
         if(data.globalEA) globalEA.value = data.globalEA;
         state.selectedMemberId = null; state.selectedNodeId = null; state.solved = false; frameAll(); render(); toast('Model loaded.');

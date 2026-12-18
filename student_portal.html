@@ -18,7 +18,7 @@
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
   <link rel="stylesheet" href="assets/site.css?v=system-4">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <link rel="stylesheet" href="assets/portal.css">
 </head>
 <body class="portal-body">
@@ -72,7 +72,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -235,7 +235,7 @@
 </div>
 
 
-  <script src="assets/site.js?v=accessibility-4"></script>
+  <script src="assets/site.js?v=20261218a"></script>
 <script src="assets/exam-common.js"></script>
 <script>
 let currentUser = null;      // { id, name, mobile, school, studentClass }
@@ -344,10 +344,12 @@ function switchTab(name, btn, syncRoute) {
   $('tab-' + name).classList.add('active');
   if (btn) btn.classList.add('active');
   else { const b = document.querySelector('.tab-btn[data-tab="' + name + '"]'); if (b) b.classList.add('active'); }
-  if (syncRoute !== false) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+  const active = document.querySelector('.tab-btn.active');
+  if (active) active.parentElement.scrollLeft += active.getBoundingClientRect().left - active.parentElement.getBoundingClientRect().left - 8;
+  if (syncRoute !== false && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
 }
 function openRouteTab() {
-  const tab = location.hash.replace('#', '');
+  const tab = location.hash.slice(1) || 'exams';
   if (['exams', 'teachers', 'history'].includes(tab)) switchTab(tab, null, false);
 }
 function goCode() {

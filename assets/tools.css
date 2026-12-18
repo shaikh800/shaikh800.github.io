@@ -1,0 +1,34 @@
+/* Keep editor controls consistent without styling printable documents. */
+@media screen {
+  :root { --tool-ink: #17160f; --tool-paper: #f3f1ec; }
+  .tool-home, a.back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font: 600 13px/1.4 system-ui, sans-serif;
+    text-decoration: none;
+  }
+  .tool-home { color: var(--tool-ink); margin-bottom: 12px; }
+  .tool-home:hover, a.back-link:hover { text-decoration: underline; }
+  .panel button, button.primary, .mobile-tab { font-family: system-ui, sans-serif; }
+  .panel :is(.add-btn, .pdf-btn, .ctrlp-btn, .print-btn, .action-btn), body button.primary,
+  .sticky-action-bar :is(.sab-save, .sab-pdf) {
+    background: var(--tool-ink) !important;
+    border: 1px solid var(--tool-ink) !important;
+    color: var(--tool-paper) !important;
+    border-radius: 40px;
+    box-shadow: none;
+  }
+  .panel :is(.add-btn, .pdf-btn, .ctrlp-btn, .print-btn, .action-btn):enabled:hover,
+  button.primary:enabled:hover, .sticky-action-bar :is(.sab-save, .sab-pdf):enabled:hover {
+    background: #433b31 !important;
+  }
+  button.tool.active { background: var(--tool-ink); border-color: var(--tool-ink); }
+  .panel-section h3 { color: var(--tool-ink); }
+  .panel button:disabled { opacity: .55; cursor: not-allowed; }
+  .mobile-tabbar { background: var(--tool-ink); }
+  .mobile-tabbar .mobile-tab { color: #c9c5bc; }
+  .mobile-tabbar .mobile-tab.active { background: #383931; color: var(--tool-paper); }
+  .mobile-tab.active .tab-icon { filter: none; }
+  :is(button, a, input, select, textarea):focus-visible { outline: 3px solid #c56a36; outline-offset: 2px; }
+}

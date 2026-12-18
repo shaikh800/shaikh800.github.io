@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -592,7 +592,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -872,8 +872,8 @@
   </div>
 
   <!-- ── SCRIPTS ────────────────────────────────────────── -->
-  <script src="assets/site.js?v=accessibility-4"></script>
-  <script src="assets/site-auth.js"></script>
+  <script src="assets/site.js?v=20261218a"></script>
+  <script src="assets/site-auth.js?v=20261218a"></script>
   <script src="assets/site-data.js"></script>
   <script>
   (() => {
@@ -1105,17 +1105,38 @@
     }
 
     /* ── MODAL ── */
-    function openModal(id)  { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open'); document.body.style.overflow = '';
-      if (id === 'modal-project' && new URLSearchParams(window.location.search).get('work')) {
-        history.replaceState(history.state, '', `${window.location.pathname}#works-title`);
+    const modalTriggers = new Map();
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal.classList.contains('open')) modalTriggers.set(id, document.activeElement);
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (id === 'modal-img') document.getElementById('modal-project').inert = true;
+      requestAnimationFrame(() => {
+        if (modal.classList.contains('open')) modal.querySelector('.modal-close, [data-close]')?.focus({preventScroll:true});
+      });
+    }
+    function closeModal(id, fromHistory = false) {
+      const modal = document.getElementById(id);
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      if (id === 'modal-img') document.getElementById('modal-project').inert = !document.getElementById('modal-project').classList.contains('open');
+      if (!document.querySelector('.modal-overlay.open')) document.body.style.overflow = '';
+      modalTriggers.get(id)?.focus({preventScroll:true});
+      modalTriggers.delete(id);
+      if (id === 'modal-project') {
+        modal.querySelectorAll('iframe').forEach(frame => frame.remove());
+        if (fromHistory) return;
+        if (history.state?.modeling_work) history.back();
+        else history.replaceState(null, '', workRouteUrl());
       }
     }
     document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
     document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov) closeModal(ov.id); }));
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') ['modal-work','modal-project','modal-img'].forEach(closeModal);
+      if (e.key !== 'Escape') return;
+      const top = ['modal-img','modal-work','modal-project'].find(id => document.getElementById(id).classList.contains('open'));
+      if (top) closeModal(top);
     });
 
     /* ── FILTER ── */
@@ -1161,6 +1182,7 @@
       if (!w) return;
       if (!fromRoute) history.pushState({ modeling_work: id }, '', workRouteUrl(id));
       const cover = await getWorkCover(w);
+      if (new URL(location.href).searchParams.get('work') !== String(id)) return;
       const media = projectGalleryItems(w, cover);
       const hasVideo = media.some(item => item.type === 'video');
       const imageCount = media.filter(item => item.type === 'image').length;
@@ -1669,10 +1691,12 @@
       }
     }
     document.getElementById('w-drive-link').addEventListener('input', function() {
-      if (this.value.trim()) pendingDriveUpload = null; // a pasted link overrides a pending upload
+      pendingDriveUpload = null;
+      document.getElementById('work-drive-current').style.display = 'none';
     });
     document.getElementById('w-video-drive-link').addEventListener('input', function() {
-      if (this.value.trim()) pendingVideoUpload = null; // a pasted link overrides a pending upload
+      pendingVideoUpload = null;
+      document.getElementById('w-video-status').textContent = '';
     });
 
     // Browse Drive button -- same shared DrivePicker used on Civil/Research.
@@ -1708,6 +1732,7 @@
 
     /* ── ADD PROJECT ── */
     function resetForm() {
+      document.getElementById('w-title').dispatchEvent(new Event('input'));
       ['w-title','w-desc','w-tool','w-link','w-market-link','w-img-url','w-drive-link','w-video-drive-link','w-drive-path','w-drive-folder-id'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('w-cat').value = 'Render';
       document.getElementById('edit-id').value = '';
@@ -1796,7 +1821,11 @@
     /* ── SAVE WORK ── */
     document.getElementById('save-work-btn').addEventListener('click', async () => {
       const title = document.getElementById('w-title').value.trim();
-      if (!title) { document.getElementById('w-title').focus(); return; }
+      if (!title) {
+        const field = document.getElementById('w-title');
+        siteFieldError(field, 'Enter a project title.');
+        return;
+      }
 
       const editId  = document.getElementById('edit-id').value;
       const urlVal  = document.getElementById('w-img-url').value.trim();
@@ -1827,7 +1856,12 @@
       const accessModeVal = 'view';
       const driveLinkVal = document.getElementById('w-drive-link').value.trim();
       let driveLink = '', driveFileId = '', driveFileName = '', driveAccess = accessModeVal;
-      if (driveLinkVal) {
+      const existing = editId && loadWorks().find(w => w.id === editId);
+      if (driveLinkVal && driveLinkVal === existing?.driveLink) {
+        driveLink = driveLinkVal;
+        driveFileId = existing.driveFileId || extractDriveId(driveLinkVal) || '';
+        driveFileName = existing.driveFileName || '';
+      } else if (driveLinkVal) {
         const extractedId = extractDriveId(driveLinkVal);
         driveLink = extractedId ? `https://drive.google.com/file/d/${extractedId}/view?usp=sharing` : driveLinkVal;
         driveFileId = extractedId || '';
@@ -1836,31 +1870,23 @@
         driveFileId = pendingDriveUpload.fileId;
         driveFileName = pendingDriveUpload.name;
         driveAccess = pendingDriveUpload.access || accessModeVal;
-      } else if (editId) {
-        const existing = loadWorks().find(w => w.id === editId);
-        driveLink = existing?.driveLink || '';
-        driveFileId = existing?.driveFileId || '';
-        driveFileName = existing?.driveFileName || '';
-        driveAccess = existing?.driveAccess || accessModeVal;
       }
 
-      // Featured video: a pasted Drive link wins; otherwise keep a new
-      // upload or the previously saved video while editing.
+      // Edit fields are prefilled. An empty field explicitly removes its attachment.
       const videoLinkVal = document.getElementById('w-video-drive-link').value.trim();
       let videoDriveLink = '', videoFileId = '', videoFileName = '';
-      if (videoLinkVal) {
-        const extractedVideoId = extractDriveId(videoLinkVal);
-        videoDriveLink = extractedVideoId ? `https://drive.google.com/file/d/${extractedVideoId}/view?usp=sharing` : videoLinkVal;
-        videoFileId = extractedVideoId || '';
-      } else if (pendingVideoUpload) {
+      if (pendingVideoUpload) {
         videoDriveLink = pendingVideoUpload.viewLink;
         videoFileId = pendingVideoUpload.fileId;
         videoFileName = pendingVideoUpload.name;
-      } else if (editId) {
-        const existing = loadWorks().find(w => w.id === editId);
-        videoDriveLink = existing?.videoDriveLink || '';
-        videoFileId = existing?.videoFileId || '';
-        videoFileName = existing?.videoFileName || '';
+      } else if (videoLinkVal && videoLinkVal === existing?.videoDriveLink) {
+        videoDriveLink = videoLinkVal;
+        videoFileId = existing.videoFileId || extractDriveId(videoLinkVal) || '';
+        videoFileName = existing.videoFileName || '';
+      } else if (videoLinkVal) {
+        const extractedVideoId = extractDriveId(videoLinkVal);
+        videoDriveLink = extractedVideoId ? `https://drive.google.com/file/d/${extractedVideoId}/view?usp=sharing` : videoLinkVal;
+        videoFileId = extractedVideoId || '';
       }
 
       const work = {
@@ -1954,7 +1980,7 @@
 
     /* ── INIT ── */
     async function openDirectWorkIfAvailable() {
-      if (!directWorkId || directWorkOpened || !loadWorks().some(w => w.id === directWorkId)) return;
+      if (new URL(location.href).searchParams.get('work') !== directWorkId || !directWorkId || directWorkOpened || !loadWorks().some(w => w.id === directWorkId)) return;
       directWorkOpened = true;
       await openWork(directWorkId, true);
     }
@@ -1971,8 +1997,10 @@
     bootWorks();
     window.addEventListener('popstate', () => {
       const id = new URLSearchParams(window.location.search).get('work');
+      closeModal('modal-img', true);
+      closeModal('modal-work', true);
       if (id) openWork(id, true);
-      else { closeModal('modal-project'); closeModal('modal-img'); }
+      else closeModal('modal-project', true);
     });
 
     // An open 3D page follows the shared catalog automatically. File content

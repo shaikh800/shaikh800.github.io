@@ -41,6 +41,7 @@ function siteAdminLogout() {
   try {
     sessionStorage.removeItem(SITE_ADMIN_TOKEN_KEY);
     sessionStorage.removeItem(SITE_ADMIN_EXPIRY_KEY);
+    ['site_gh_token','shaikh_gh_token_v1','shaikh_ctrl_token_v1','shaikh_ctrl_expiry_v1'].forEach(k => sessionStorage.removeItem(k));
   } catch (e) {}
 }
 
@@ -61,22 +62,36 @@ try {
    ══════════════════════════════════════════════════════════════ */
 const SITE_RETURN_PAGES = ['index.html', 'civil.html', 'modeling.html', 'notice.html', 'research.html', 'academy.html', 'teacher_panel.html'];
 
-/* Only plain page names of this site are accepted -- never an outside URL. */
-function siteSafeReturn(name) {
-  if (!name) return null;
-  name = String(name).split(/[?#]/)[0];
-  return SITE_RETURN_PAGES.indexOf(name) !== -1 ? name : null;
+// Only local, known destinations may be used after login.
+function siteSafeReturn(value) {
+  if (!value) return null;
+  if (value === 'academy') return 'academy.html';
+  const name = value.split(/[?#]/)[0];
+  if (![...SITE_RETURN_PAGES, 'student_portal.html', 'exam_controller.html'].includes(name)) return null;
+  const route = new URL(value, location.origin);
+  const params = new URLSearchParams();
+  const allowed = { 'civil.html':['semester','folder','resource'], 'modeling.html':['work'], 'research.html':['folder'] };
+  for (const key of allowed[name] || []) {
+    if (route.searchParams.has(key)) params.set(key, route.searchParams.get(key));
+  }
+  return name + (params.size ? '?' + params : '') + (/^#[a-z0-9_-]+$/i.test(route.hash) ? route.hash : '');
 }
 
 function siteAdminFooterInit() {
   const link = document.querySelector('.footer-admin-link');
   if (!link || link.dataset.ready) return;
   link.dataset.ready = '1';
-  const here = siteSafeReturn(location.pathname.split('/').pop() || 'index.html') || 'index.html';
-  const q = 'admin_panel.html?from=' + encodeURIComponent(here);
 
   if (!siteIsAdmin()) {
-    link.href = q + '&login=1';
+    const syncReturn = () => {
+      const here = siteSafeReturn((location.pathname.split('/').pop() || 'index.html') + location.search + location.hash);
+      link.href = 'admin_panel.html?from=' + encodeURIComponent(here || 'index.html') + '&login=1';
+    };
+    syncReturn();
+    link.addEventListener('click', syncReturn);
+    link.addEventListener('contextmenu', syncReturn);
+    window.addEventListener('hashchange', syncReturn);
+    window.addEventListener('popstate', syncReturn);
     link.title = 'Admin login';
     return;
   }

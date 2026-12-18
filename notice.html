@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -189,6 +189,9 @@
     .admin-fab.active { background:var(--blue); }
     .admin-only { display:none !important; }
     body.admin-mode .admin-only { display:inline-flex !important; }
+    body.admin-mode details.ex-advanced { display:block !important; width:100%; min-width:0; }
+    .ex-advanced-body, .ex-advanced-body .form-group { width:100%; min-width:0; }
+    #exStatus { overflow-wrap:anywhere; font-size:14px; }
     .admin-badge { display:none; align-items:center; gap:6px; padding:4px 12px; background:rgba(23,22,15,0.1); color:var(--blue); border-radius:100px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; }
     body.admin-mode .admin-badge { display:inline-flex; }
 
@@ -240,7 +243,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -279,7 +282,9 @@
 
       <div id="notice-panel-exam">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
-          <span id="exStatus" hidden></span>
+          <button type="button" class="btn secondary sm" id="exRefreshBtn">Refresh now</button>
+          <span id="exStatus" role="status"></span>
+          <small id="exUpdated" style="color:var(--muted)"></small>
         </div>
 
         <div class="ex-filters">
@@ -356,8 +361,8 @@
 
   <div class="toast-wrap" id="toast-wrap"></div>
 
-  <script src="assets/site-auth.js"></script>
-  <script src="assets/site.js?v=accessibility-4"></script>
+  <script src="assets/site-auth.js?v=20261218a"></script>
+  <script src="assets/site.js?v=20261218a"></script>
   <script>
     function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -582,6 +587,10 @@
         try { const s = JSON.parse(localStorage.getItem(EX_SET_KEY)||'{}'); document.getElementById('exProxyUrl').value = s.proxy || EX_DEFAULT_PROXY; document.getElementById('exPdfBase').value = s.pdfBase || EX_DEFAULT_BASE; }
         catch(e) { document.getElementById('exProxyUrl').value = EX_DEFAULT_PROXY; document.getElementById('exPdfBase').value = EX_DEFAULT_BASE; }
       }
+      function exUpdated() {
+        const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        document.getElementById('exUpdated').textContent = 'Checked at ' + time + ' · Auto-refresh every 5 min';
+      }
       async function exRefresh(manual) {
         const url = (document.getElementById('exProxyUrl').value||'').trim();
         if (!url) { if (manual) document.getElementById('exStatus').textContent = 'Set worker URL first.'; return false; }
@@ -593,16 +602,16 @@
           const items = (j && Array.isArray(j.items)) ? j.items : (j && Array.isArray(j.data) ? j.data : null);
           if (items) {
             exApiItems = items.map(exNormApi).filter(exIsCivil);
-            exSaveApi(); exRender(); exCheckAlerts();
+            exSaveApi(); exRender(); exCheckAlerts(); exUpdated();
             document.getElementById('exStatus').textContent = `Loaded ${exApiItems.length} Civil notice(s).`;
             return true;
           }
           exPasteItems = exSplitBlocks(body).map(exParseBlock).filter(Boolean);
-          exSavePaste(); exRender();
+          exSavePaste(); exRender(); exUpdated();
           document.getElementById('exStatus').textContent = exPasteItems.length ? `Parsed ${exPasteItems.length} notice(s) from worker text.` : 'Worker returned text but no exam notices found.';
           return true;
         } catch (e) {
-          if (manual) document.getElementById('exStatus').textContent = 'Refresh failed: '+e.message+'. Check worker URL.';
+          document.getElementById('exStatus').textContent = 'Could not refresh notices. Please retry.';
           return false;
         }
       }
@@ -618,6 +627,11 @@
       document.getElementById('exFStatus').addEventListener('change', () => { exPage = 1; exRender(); });
       document.getElementById('exFYear').addEventListener('change', () => { exPage = 1; exRender(); });
       document.getElementById('exFSource').addEventListener('change', () => { exPage = 1; exRender(); });
+      document.getElementById('exRefreshBtn').addEventListener('click', async function() {
+        this.disabled = true;
+        document.getElementById('exStatus').textContent = 'Refreshing…';
+        try { await exRefresh(true); } finally { this.disabled = false; }
+      });
       document.getElementById('exParseBtn').addEventListener('click', exParseFromTextarea);
       document.getElementById('exSampleBtn').addEventListener('click', exLoadSample);
       document.getElementById('exClearBtn').addEventListener('click', exClearAll);

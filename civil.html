@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -443,7 +443,7 @@
 
       /* General Mobile Fixes */
       .pdf-topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
-      .pdf-topbar-title { width: 100%; font-size: 13px; text-align: center; }
+      .pdf-topbar-title { flex: 1 0 100%; min-width:0; width: 100%; font-size: 13px; text-align: center; }
       .modal-body { padding: 16px; }
       .modal-head { padding: 14px 16px; }
       .modal-footer { padding: 12px 16px; }
@@ -535,7 +535,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -663,7 +663,7 @@
         <i class="fas fa-times"></i> Close
       </button>
     </div>
-    <iframe id="pdf-frame" allow="fullscreen"></iframe>
+    <iframe title="Resource PDF" id="pdf-frame" allow="fullscreen"></iframe>
   </div>
 
   <div class="modal-overlay" id="modal-image">
@@ -812,8 +812,8 @@
     </div>
   </div>
 
-  <script src="assets/site.js?v=accessibility-4"></script>
-  <script src="assets/site-auth.js"></script>
+  <script src="assets/site.js?v=20261218a"></script>
+  <script src="assets/site-auth.js?v=20261218a"></script>
   <script src="assets/civil-notices.js?v=2"></script>
   <script src="assets/site-data.js"></script>
   <script>
@@ -927,7 +927,7 @@
       return next;
     }
     function loadSems()    { try { return JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); } catch { return {}; } }
-    function saveSems(o)   { localStorage.setItem(STORE_KEY, JSON.stringify(o)); return queueResourceSync(); }
+    function saveSems(o)   { localStorage.setItem(STORE_KEY, JSON.stringify(o)); buildSemList(); return queueResourceSync(); }
     function loadNotices() { try { return JSON.parse(localStorage.getItem(NOTICE_KEY)||'[]'); } catch { return []; } }
     function saveNotices(a){ localStorage.setItem(NOTICE_KEY, JSON.stringify(a)); return queueResourceSync(); }
     function uid()         { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
@@ -981,13 +981,17 @@
     function openModal(id)  {
       document.getElementById(id).classList.add('open');
       document.body.style.overflow='hidden';
-      if (id === 'modal-image' && !(history.state || {}).civil_resource) history.pushState({ civil_overlay: 'image' }, '');
     }
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open'); document.body.style.overflow='';
-      if (id === 'modal-image' && (history.state || {}).civil_resource) {
-        history.replaceState(civilState(activeSem, currentSemPath), '', civilRouteUrl(activeSem, currentSemPath));
-      }
+    function leaveResource() {
+      if (history.state?.fromCivilFolder) history.back();
+      else history.replaceState(civilState(activeSem, currentSemPath), '', civilRouteUrl(activeSem, currentSemPath));
+    }
+    function closeModal(id, fromHistory = false) {
+      const modal = document.getElementById(id);
+      if (!modal.classList.contains('open')) return;
+      modal.classList.remove('open');
+      if (!document.querySelector('.modal-overlay.open, .pdf-fullscreen.open')) document.body.style.overflow = '';
+      if (!fromHistory && id === 'modal-image') leaveResource();
     }
     document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
     document.querySelectorAll('.modal-overlay').forEach(ov => ov.addEventListener('click', e => { if(e.target===ov) closeModal(ov.id); }));
@@ -1025,21 +1029,28 @@
       document.getElementById('pdf-download').href = driveDownloadUrl(src);
       document.getElementById('pdf-ctrlp').dataset.src = src || '';
       document.getElementById('pdf-ctrlp').dataset.title = title || 'resource';
-      document.getElementById('pdf-frame').src = src;
+      // Attach a fresh frame so changing the document never pushes an iframe history entry.
+      const old = document.getElementById('pdf-frame');
+      const frame = old.cloneNode(false);
+      frame.title = title || 'Resource PDF';
+      frame.src = src;
+      old.replaceWith(frame);
       document.getElementById('pdf-fullscreen').classList.add('open');
+      requestAnimationFrame(() => document.getElementById('pdf-close').focus({preventScroll:true}));
       document.body.style.overflow = 'hidden';
     }
-    function closePdfViewer() {
+    function closePdfViewer(fromHistory = false) {
       const el = document.getElementById('pdf-fullscreen');
       if (!el.classList.contains('open')) return;
       el.classList.remove('open');
-      document.getElementById('pdf-frame').src = '';
+      const frame = document.getElementById('pdf-frame');
+      const blank = frame.cloneNode(false);
+      blank.removeAttribute('src');
+      frame.replaceWith(blank);
       document.body.style.overflow = '';
-      if ((history.state || {}).civil_resource) {
-        history.replaceState(civilState(activeSem, currentSemPath), '', civilRouteUrl(activeSem, currentSemPath));
-      }
+      if (!fromHistory) leaveResource();
     }
-    document.getElementById('pdf-close').addEventListener('click', closePdfViewer);
+    document.getElementById('pdf-close').addEventListener('click', () => closePdfViewer());
     document.getElementById('pdf-ctrlp').addEventListener('click', e => {
       sendResourceToCtrlP({ src:e.currentTarget.dataset.src, title:e.currentTarget.dataset.title, type:'pdf' }, e.currentTarget);
     });
@@ -1279,7 +1290,7 @@
     });
     /* ── Semester panels ───────────────────── */
     const semLabels = ['','1st','2nd','3rd','4th','5th','6th','7th','8th'];
-    let activeSem = 1;
+    let activeSem = 0;
     let currentSemPath = "";
     let currentViewMode = localStorage.getItem('civil_view_mode') || 'view-grid';
     let currentFolderSort = localStorage.getItem('civil_folder_sort') || 'name-asc';
@@ -1326,7 +1337,17 @@
       return { civil_view: sem ? 'semester' : 'list', civil_sem: sem || 0, civil_path: path || '', civil_resource: resourceId || '' };
     }
 
+    function syncResourceButton() {
+      const button = document.getElementById('add-resource-btn');
+      button.disabled = !activeSem;
+      button.title = activeSem ? `Add to Semester ${activeSem}` : 'Open a semester first';
+      button.lastChild.textContent = activeSem ? ' Add Resource' : ' Select a semester first';
+    }
+
     function showSemesterList() {
+      activeSem = 0;
+      currentSemPath = '';
+      syncResourceButton();
       try { sessionStorage.removeItem('civil_nav'); } catch(e) {}
       document.getElementById('sem-panels').style.display = 'none';
       document.getElementById('sem-list').style.display = '';
@@ -1335,6 +1356,7 @@
 
     function showSemesterPanel(sem, path) {
       activeSem = sem;
+      syncResourceButton();
       currentSemPath = path || '';
       document.querySelectorAll('.sem-panel').forEach(p => p.classList.toggle('active', p.id === `sem-panel-${sem}`));
       document.getElementById('sem-list').style.display = 'none';
@@ -1348,7 +1370,18 @@
         history.pushState(civilState(sem, path), '', civilRouteUrl(sem, path));
       }
       showSemesterPanel(sem, path);
+      scrollToSemester();
     };
+    function scrollToSemester() {
+      syncCivilFocus();
+      const section = document.getElementById('semester-section');
+      const title = activeSem ? section.querySelector('.sem-panel.active .sem-panel-title') : section.querySelector('h2');
+      if (title) {
+        title.tabIndex = -1;
+        title.focus({preventScroll:true});
+      }
+      section.scrollIntoView({behavior:'instant', block:'start'});
+    }
 
     window.setViewMode = function(mode) {
       currentViewMode = mode;
@@ -1364,17 +1397,11 @@
     /* ── History / Back-button support ───────────────────────────────── */
     window.addEventListener('popstate', function(e) {
       const state = e.state || {};
-      // 1. Close PDF viewer if open
-      if (document.getElementById('pdf-fullscreen').classList.contains('open')) {
-        closePdfViewer();
-        return;
-      }
-      // 2. Close image modal if open
-      if (document.getElementById('modal-image').classList.contains('open')) {
-        closeModal('modal-image');
-        return;
-      }
-      // 3. Navigate to the folder stored in state (or root)
+      closePdfViewer(true);
+      closeModal('modal-image', true);
+      closeModal('modal-resource', true);
+      closeModal('modal-edit', true);
+      closeModal('modal-confirm', true);
       const route = readCivilRoute();
       if (route.sem) {
         showSemesterPanel(route.sem, route.path || '');
@@ -1390,7 +1417,7 @@
     function buildPanels() {
       document.getElementById('sem-panels').innerHTML = Array.from({length:8},(_,i)=>`
         <div class="sem-panel${i===0?' active':''}" id="sem-panel-${i+1}">
-          <a class="back-link" onclick="backToSemList()"><i class="fas fa-arrow-left"></i> Semester Resources</a>
+          <a class="back-link" href="civil.html#semester-section" onclick="event.preventDefault();backToSemList()"><i class="fas fa-arrow-left"></i> Semester Resources</a>
           <div class="sem-panel-title">${semLabels[i+1]} Semester <span id="sem-count-${i+1}"></span></div>
           <div class="resource-grid" id="sem-grid-${i+1}"></div>
         </div>`).join('');
@@ -1403,7 +1430,7 @@
         const count = (sems[n] || []).length;
         const countLabel = count ? `${count} file${count===1?'':'s'}` : 'Empty';
         return `
-          <div class="fs-folder-card" data-sem="${n}">
+          <div class="fs-folder-card" role="button" tabindex="0" data-sem="${n}">
             <i class="fas fa-folder"></i>
             <span class="sem-list-title">${semLabels[n]} Semester</span>
             <span class="sem-list-count">${countLabel}</span>
@@ -1414,14 +1441,10 @@
     }
 
     window.backToSemList = function() {
-      // A semester panel is always opened through a history entry. Returning to
-      // the list must consume that entry, not create another one (otherwise the
-      // browser Back button alternates between the two views).
-      if ((history.state || {}).civil_view === 'semester') history.back();
-      else {
-        history.replaceState({ civil_view: 'list' }, '');
-        showSemesterList();
-      }
+      if (history.state?.fromList) return history.back();
+      history.pushState(civilState(0, ''), '', civilRouteUrl(0, ''));
+      showSemesterList();
+      scrollToSemester();
     };
 
     function civilShareItem(id, sem) {
@@ -1487,7 +1510,7 @@
       if (targetFolder === null) return;
       try {
         await driveSyncAction('driveMove', { id, semester: String(sem), targetSemester: targetSemester.trim(), targetFolder });
-        buildSemList(); showSemesterPanel(parseInt(targetSemester, 10), ''); toast('Moved in Drive and Semester Resources.', 'success');
+        buildSemList(); navigateFolder(parseInt(targetSemester, 10), ''); toast('Moved in Drive and Semester Resources.', 'success');
       } catch (e) { toast(e.message || 'Move failed', 'error'); }
     }
     function driveIdForItem(item) { return item.driveFileId || extractDriveId(item.src || ''); }
@@ -1495,7 +1518,7 @@
       const items = (loadSems()[n] || []);
       const grid = document.getElementById(`sem-grid-${n}`);
       const countEl = document.getElementById(`sem-count-${n}`);
-      if (countEl) countEl.textContent = items.length ? `${items.length} files` : '';
+      if (countEl) countEl.textContent = items.length ? `${items.length} file${items.length === 1 ? '' : 's'}` : '';
       
       let targetSegs = currentSemPath
   .split('/')
@@ -1575,7 +1598,10 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               originalSegs.shift();
             }
             let nextLevel = originalSegs[targetSegs.length];
-            folders.set(nextLevel, (folders.get(nextLevel) || 0) + 1);
+            const folder = folders.get(nextLevel) || {title:nextLevel, count:0, dateValue:0};
+            folder.count++;
+            folder.dateValue = Math.max(folder.dateValue, itemDate(it));
+            folders.set(nextLevel, folder);
           }
         }
       });
@@ -1583,21 +1609,22 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       grid.className = `resource-grid ${currentViewMode}`;
       let finalHtml = headerHtml;
 
-      const itemDate = item => Date.parse(item.createdAt || item.addedAt || item.modifiedTime || '') || 0;
-      files.sort((a, b) => {
+      function itemDate(item) { return item.dateValue ?? (Date.parse(item.createdAt || item.addedAt || item.modifiedTime || '') || 0); }
+      function compareItems(a, b) {
         const name = String(a.title || '').localeCompare(String(b.title || ''), undefined, { numeric:true, sensitivity:'base' });
         if (currentFolderSort === 'name-desc') return -name;
         if (currentFolderSort === 'date-desc') return (itemDate(b) - itemDate(a)) || name;
         if (currentFolderSort === 'date-asc') return (itemDate(a) - itemDate(b)) || name;
         return name;
-      });
+      }
+      files.sort(compareItems);
 
       if (folders.size === 0 && files.length === 0) {
         finalHtml += `<div class="sem-empty" style="grid-column:1/-1"><i class="fas fa-folder-open"></i><p>This folder is empty.</p></div>`;
       }
 
       // Render Folders
-      Array.from(folders.entries()).sort(([a], [b]) => a.localeCompare(b)).forEach(([f, fileCount]) => {
+      Array.from(folders.values()).sort(compareItems).forEach(({title:f, count:fileCount}) => {
         let nextPath = targetSegs.length > 0 ? currentSemPath + '/' + f : f;
         if (currentViewMode === 'view-list') {
           finalHtml += `
@@ -1724,6 +1751,10 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       });
 
       grid.innerHTML = finalHtml;
+      grid.querySelectorAll('.civil-drive-row[onclick], .civil-drive-row[data-id], .resource-card[data-id], .crumb:not(.active)').forEach(el => {
+        el.tabIndex = 0;
+        el.setAttribute('role', 'button');
+      });
 
       // ── Card click / button events ──
       grid.querySelectorAll('.resource-card').forEach(card => {
@@ -1784,11 +1815,17 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
     function renderAllSems() { for(let i=1;i<=8;i++) renderSem(i); }
 
     /* ── Semester list → opens into that semester's folder view ── */
+    document.getElementById('semester-section').addEventListener('keydown', e => {
+      if (!e.target.matches('[role="button"][tabindex="0"]') || ![' ', 'Enter'].includes(e.key)) return;
+      e.preventDefault();
+      if (!e.repeat) e.target.click();
+    });
     document.getElementById('sem-list').addEventListener('click', e => {
       const card = e.target.closest('.fs-folder-card[data-sem]'); if (!card) return;
       const n = parseInt(card.dataset.sem);
-      history.pushState(civilState(n, ''), '', civilRouteUrl(n, ''));
+      history.pushState({...civilState(n, ''), fromList:true}, '', civilRouteUrl(n, ''));
       showSemesterPanel(n, '');
+      scrollToSemester();
     });
 
     /* ── Open resource ─────────────────────── */
@@ -1800,13 +1837,17 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         if (parts.length && /^semester\s*\d+$/i.test(parts[0])) parts.shift();
         return parts.join('/');
       })();
-      if (!fromRoute) history.pushState(civilState(sem, resourcePath, id), '', civilRouteUrl(sem, resourcePath, id));
+      const requestedAt = location.href;
       let src = item.src;
       if (src && src.startsWith('idb:')) {
         src = await getFile(src.slice(4));
         if (!src) { toast('File not found. IndexedDB was cleared.', 'error'); return; }
       }
+      if (requestedAt !== location.href) return;
       const isImage = isCivilImageItem(item);
+      if (!fromRoute && (isImage || item.type === 'pdf')) {
+        history.pushState({...civilState(sem, resourcePath, id), fromCivilFolder:true}, '', civilRouteUrl(sem, resourcePath, id));
+      }
       if (item.type === 'pdf') {
         openPdfViewer(src, item.title);
       } else if (isImage) {
@@ -1831,6 +1872,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         const driveUrl = driveId
           ? `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view?usp=sharing`
           : src;
+        if (fromRoute) return;
         if (driveUrl) window.open(driveUrl, '_blank', 'noopener,noreferrer');
         else toast('Drive link is unavailable.', 'error');
       }
@@ -2043,9 +2085,13 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       updateCivilUploadSummary(accepted);
       if (rejected) setFileStatus(`Skipped ${rejected} unsupported or over-25 MB file${rejected === 1 ? '' : 's'}.`, 'error');
       else setFileStatus('', '');
+      const field = document.getElementById('r-title');
+      if (field.readOnly || field.value === field.dataset.autoTitle) field.value = '';
+      field.readOnly = false;
       if (accepted.length === 1) {
         const f = accepted[0];
-        if (!document.getElementById('r-title').value) document.getElementById('r-title').value = f.name.replace(/\.[^.]+$/, '');
+        field.dataset.autoTitle = f.name.replace(/\.[^.]+$/, '');
+        if (!field.value) field.value = field.dataset.autoTitle;
         if (f.type.startsWith('image/')) document.getElementById('r-type').value = 'image';
         else if (f.type === 'application/pdf') document.getElementById('r-type').value = 'pdf';
       } else if (accepted.length > 1) {
@@ -2055,6 +2101,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
         document.getElementById('r-title').value = '';
         document.getElementById('r-title').readOnly = false;
       }
+      if (field.value) field.dispatchEvent(new Event('input'));
       document.getElementById('save-resource-label').textContent = accepted.length ? (accepted.length > 1 ? 'Upload files to Semester' : 'Upload file to Semester') : 'Add to Semester';
     }
     function fileSelected(f) { filesSelected([f]); }
@@ -2064,8 +2111,10 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
     }
 
     document.getElementById('add-resource-btn').addEventListener('click', () => {
+      if (!activeSem) return;
       document.getElementById('r-edit-id').value = '';
       document.getElementById('r-title').value = '';
+      document.getElementById('r-title').dispatchEvent(new Event('input'));
       document.getElementById('r-desc').value  = '';
       document.getElementById('r-url').value   = '';
       document.getElementById('r-gdrive').value = '';
@@ -2099,11 +2148,13 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
     });
 
     document.getElementById('save-resource-btn').addEventListener('click', async () => {
+      const targetSem = activeSem;
+      if (!targetSem) return;
       const title     = document.getElementById('r-title').value.trim();
       const desc      = document.getElementById('r-desc').value.trim();
       const type      = document.getElementById('r-type').value;
       const activeTab = document.querySelector('#src-tabs .form-tab.active').dataset.tab;
-      if (!title) { toast('Enter a title', 'error'); return; }
+      if (!title) return siteFieldError(document.getElementById('r-title'), 'Enter a title.');
       // Save current tab + access mode
       try {
         localStorage.setItem('civil_lastSrcTab', activeTab);
@@ -2127,9 +2178,9 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       let folderPath = '';
 
       if(subCode !== '') {
-        folderPath = `Semester ${activeSem}/${subCode}`;
+        folderPath = `Semester ${targetSem}/${subCode}`;
       } else {
-        folderPath = `Semester ${activeSem}/General`;
+        folderPath = `Semester ${targetSem}/General`;
       }
 
       let isHidden = false;
@@ -2169,8 +2220,8 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               await new Promise(resolve => compressImage(curFile, 600, async (dataUrl) => {
                 await saveFile(curId, dataUrl);
                 const item = { id: curId, title: curTitle, desc, type: curType, src:'idb:'+curId, thumb: dataUrl, folder: folderPath, createdAt:new Date().toISOString() };
-                const sems2 = loadSems(); if (!sems2[activeSem]) sems2[activeSem]=[];
-                sems2[activeSem].push(item); saveSems(sems2); resolve();
+                const sems2 = loadSems(); if (!sems2[targetSem]) sems2[targetSem]=[];
+                sems2[targetSem].push(item); saveSems(sems2); resolve();
               }));
             } else {
               await new Promise(resolve => {
@@ -2179,8 +2230,8 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
                   const dataUrl = ev.target.result;
                   await saveFile(curId, dataUrl);
                   const item = { id: curId, title: curTitle, desc, type: curType, src:'idb:'+curId, thumb: null, folder: folderPath, createdAt:new Date().toISOString() };
-                  const sems2 = loadSems(); if (!sems2[activeSem]) sems2[activeSem]=[];
-                  sems2[activeSem].push(item); saveSems(sems2); resolve();
+                  const sems2 = loadSems(); if (!sems2[targetSem]) sems2[targetSem]=[];
+                  sems2[targetSem].push(item); saveSems(sems2); resolve();
                 };
                 reader.readAsDataURL(curFile);
               });
@@ -2191,8 +2242,8 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
               if (filesToUpload.length > 1) toast(`Uploading ${fi+1}/${filesToUpload.length}: ${curFile.name}`, 'info');
               const result = await uploadFileToDrive(curFile, folderPath, 'view', pickedFolderId);
               const item = { id: curId, title: curTitle, desc, type: curType, src: result.embedUrl, thumb:null, folder: folderPath, hidden: isHidden, driveFileId: result.fileId, driveFolderId: result.folderId, driveManaged: true, createdAt:new Date().toISOString() };
-              const sems2 = loadSems(); if (!sems2[activeSem]) sems2[activeSem]=[];
-              sems2[activeSem].push(item); saveSems(sems2);
+              const sems2 = loadSems(); if (!sems2[targetSem]) sems2[targetSem]=[];
+              sems2[targetSem].push(item); saveSems(sems2);
               successCount++;
             } catch (err) {
               console.error(err);
@@ -2200,7 +2251,7 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
             }
           }
         }
-        renderSem(activeSem);
+        renderSem(targetSem);
         if (GDRIVE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE') toast('Saved locally (Drive not configured)', 'info');
         else toast(filesToUpload.length > 1 ? `${successCount}/${filesToUpload.length} uploaded ✓` : 'Resource added ✓', 'success');
         _pendingFiles = []; _pendingFile = null;
@@ -2209,9 +2260,9 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
 
         const item = { id, title, desc, type, src, thumb:null, folder: folderPath, hidden: isHidden || false, driveFileId: activeTab === 'gdrive-panel' ? extractDriveId(src) : undefined, createdAt:new Date().toISOString() };
       const sems = loadSems();
-      if (!sems[activeSem]) sems[activeSem] = [];
-      sems[activeSem].push(item);
-      saveSems(sems); renderSem(activeSem);
+      if (!sems[targetSem]) sems[targetSem] = [];
+      sems[targetSem].push(item);
+      saveSems(sems); renderSem(targetSem);
       closeModal('modal-resource'); toast('Resource added ✓', 'success');
     });
 
@@ -2249,14 +2300,15 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       document.querySelectorAll('.sem-panel').forEach(p => p.classList.toggle('active', p.id === `sem-panel-${activeSem}`));
       document.getElementById('sem-list').style.display = 'none';
       document.getElementById('sem-panels').style.display = '';
-      history.replaceState(civilState(activeSem, currentSemPath, directCivilRoute.resource), '', civilRouteUrl(activeSem, currentSemPath, directCivilRoute.resource));
+      history.replaceState({...history.state, ...civilState(activeSem, currentSemPath, directCivilRoute.resource)}, '', civilRouteUrl(activeSem, currentSemPath, directCivilRoute.resource));
     } else if (restoredCivilNav) {
       history.replaceState({ civil_view: 'list' }, '');
-      history.pushState(civilState(restoredCivilNav.sem, restoredCivilNav.path), '', civilRouteUrl(restoredCivilNav.sem, restoredCivilNav.path));
+      history.pushState({...civilState(restoredCivilNav.sem, restoredCivilNav.path), fromList:true}, '', civilRouteUrl(restoredCivilNav.sem, restoredCivilNav.path));
     } else if (!(history.state || {}).civil_view) {
       history.replaceState({ civil_view: 'list' }, '');
     }
 
+    syncResourceButton();
     // Show spinner while loading shared data from GitHub
     document.querySelectorAll('[id^="sem-grid-"]').forEach(g => {
       g.innerHTML = '<div class="gh-loading"><i class="fas fa-circle-notch"></i>Loading resources...</div>';
@@ -2265,12 +2317,14 @@ if (itSegs.length && /^my\s*drive$/i.test(itSegs[0])) {
       if (!ok) console.warn('GitHub fetch failed — using local cache.');
       renderAllSems();
       buildSemList();
-      if (directCivilRoute.resource) openResource(directCivilRoute.resource, directCivilRoute.sem, true);
+      const route = readCivilRoute();
+      if (route.resource && route.sem && !document.querySelector('.pdf-fullscreen.open, #modal-image.open')) openResource(route.resource, route.sem, true);
       if (_needsHeal && siteIsAdmin()) pushToGitHub();   // restore what this browser still has
     }).catch(() => {
       renderAllSems();
       buildSemList();
-      if (directCivilRoute.resource) openResource(directCivilRoute.resource, directCivilRoute.sem, true);
+      const route = readCivilRoute();
+      if (route.resource && route.sem && !document.querySelector('.pdf-fullscreen.open, #modal-image.open')) openResource(route.resource, route.sem, true);
     });
 
     // Drive changes are mirrored by the Worker every minute. Keep an open Civil

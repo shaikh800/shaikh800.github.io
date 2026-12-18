@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=layout-stable-2">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <style>
     body.admin-body { font-family: 'Inter', system-ui, "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); padding: 0; }
 
@@ -412,7 +412,7 @@
       <div class="cfg-field" style="display:flex; flex-direction:column; justify-content:flex-end;">
         <label>&nbsp;</label>
         <button class="hdr-btn blue" style="width:100%; justify-content:center;"
-          onclick="loadAll()"><i class="fas fa-sync"></i> Save Config & Refresh</button>
+          onclick="loadAll()"><i class="fas fa-sync"></i> Apply until reload & Refresh</button>
       </div>
     </div>
   </div>
@@ -551,7 +551,7 @@
       <!-- GitHub Token row -->
       <div class="gh-row">
         <div>
-          <label><i class="fab fa-github"></i> GitHub Token (needed for Live toggle / Delete)</label>
+          <label><i class="fab fa-github"></i> GitHub token (optional for signed-in admins)</label>
           <input type="password" class="cfg-inp" id="gh-token" placeholder="ghp_xxxxxxxxxxxxx" autocomplete="off">
         </div>
         <button class="hdr-btn blue" style="flex-shrink:0; height:38px;" onclick="loadExamList()">
@@ -718,6 +718,7 @@
 </div>
 
 <script src="assets/site-data.js"></script>
+<script src="assets/site-auth.js?v=20261218a"></script>
 <script>
 // ════════════════════════════════════════════════════════
 //  CONFIG
@@ -732,14 +733,8 @@ const GH_BRANCH = 'main';
 // Where the admin came from (set by the footer lock or a hub card). Keep this
 // allow-list explicit so a Back link preserves its exact hub section without
 // accepting arbitrary external URLs.
-const _RETURN_PAGES = [
-  'index.html','civil.html','modeling.html','notice.html','research.html',
-  'academy.html','academy.html#academy-overview','academy.html#exam-tools',
-  'academy.html#access-management','teacher_panel.html','teacher_panel.html#teachers',
-  'student_portal.html','exam_controller.html'
-];
-const _qs   = new URLSearchParams(location.search);
-const _from = _RETURN_PAGES.includes(_qs.get('from')) ? _qs.get('from') : null;
+const _qs = new URLSearchParams(location.search);
+const _from = siteSafeReturn(_qs.get('from'));
 const _wantReturn = !!_from && _qs.get('login') === '1';
 document.addEventListener('DOMContentLoaded', () => {
   if (_from) {
@@ -828,7 +823,7 @@ async function gateUnlock() {
     } else {
       err.textContent = '❌ ' + (data.message || 'Incorrect password!');
       document.getElementById('gate-pw').value = '';
-      document.getElementById('gate-pw').focus();
+      if (document.getElementById('ctrl-gate').offsetHeight) document.getElementById('gate-pw').focus();
       setTimeout(() => { err.textContent = ''; }, 3000);
     }
   } catch (e) {
@@ -840,8 +835,7 @@ async function gateUnlock() {
 }
 
 function adminLogout() {
-  sessionStorage.removeItem(SESSION_TOKEN_KEY);
-  sessionStorage.removeItem(SESSION_EXPIRY_KEY);
+  siteAdminLogout();
   sessionStorage.removeItem(GH_TOKEN_KEY);
   location.reload();
 }
@@ -989,7 +983,14 @@ async function loadStudents() {
 
 async function loadResults() {
   const data = await gasCall('getAllResults');
-  if (!data || data.status !== 'success') return;
+  if (!data || data.status !== 'success' || !Array.isArray(data.results)) {
+    document.getElementById('stat-submissions').textContent = '—';
+    document.getElementById('results-tbody').innerHTML =
+      '<tr><td colspan="5">Results could not load. <button class="act-btn act-view" onclick="loadResults()">Retry</button></td></tr>';
+    document.getElementById('filter-exam').disabled = true;
+    return;
+  }
+  document.getElementById('filter-exam').disabled = false;
   allResultsData = (data.results || []).reverse();
   document.getElementById('stat-submissions').textContent = allResultsData.length;
   populateExamFilter();
@@ -1141,7 +1142,7 @@ function openStudentModal(id) {
     }).join('');
   }
 
-  document.getElementById('modal-student').style.display = 'flex';
+  openDetailDialog('modal-student');
 }
 
 async function deleteStudentResultsOnly() {
@@ -1190,9 +1191,11 @@ async function deleteStudentFull() {
 // ════════════════════════════════════════════════════════
 function populateExamFilter() {
   const sel = document.getElementById('filter-exam');
+  const previous = sel.value;
   const topics = [...new Set(allResultsData.map(r => r.topic))];
   sel.innerHTML = '<option value="all">— All Exams —</option>' +
     topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if (topics.includes(previous)) sel.value = previous;
 }
 
 function renderAllResults() {
@@ -1277,7 +1280,7 @@ function showMistakes(str) {
   } else {
     el.innerHTML = renderMistakesHtml(str);
   }
-  document.getElementById('modal-mistakes').style.display = 'flex';
+  openDetailDialog('modal-mistakes');
 }
 
 // ════════════════════════════════════════════════════════
@@ -1301,6 +1304,7 @@ async function loadExamList() {
 
     const res  = await fetch(api, { headers });
     const data = await res.json();
+    if (!res.ok || !Array.isArray(data?.exams)) throw new Error('Invalid exam response');
     examFullData = data;
     stopLoad();
     renderExamList();
@@ -1308,7 +1312,7 @@ async function loadExamList() {
     stopLoad();
     area.innerHTML = `<div class="empty-box" style="border-color:#fecaca;background:#fff5f5;color:#991b1b;">
       <i class="fas fa-exclamation-triangle"></i>
-      <p>Could not load from GitHub. Check the Token.</p>
+      <p>Could not load exams from GitHub. Check your connection or access and retry.</p>
     </div>`;
   }
 }
@@ -1322,7 +1326,7 @@ function renderExamList() {
     return;
   }
 
-  area.innerHTML = exams.map(ex => {
+  area.innerHTML = exams.map((ex, index) => {
     const isLive    = ex.live !== false;
     const qCount    = (ex.examData?.questions || []).length;
     const allowed   = (ex.examData?.allowedIds || []).length;
@@ -1344,14 +1348,14 @@ function renderExamList() {
         </div>
       </div>
       <div class="exam-mgmt-actions">
-        <button class="act-btn ${isLive ? 'act-warn' : 'act-approve'}" onclick="toggleExamLive('${ex.id}')">
+        <button class="act-btn ${isLive ? 'act-warn' : 'act-approve'}" data-exam-op="toggle" data-index="${index}">
           <i class="fas ${isLive ? 'fa-pause' : 'fa-play'}"></i>
           ${isLive ? 'Pause' : 'Live'}
         </button>
-        <button class="act-btn act-view" onclick="clearExamGASResults('${ex.id}', '${esc(ex.examData?.title||'')}')">
+        <button class="act-btn act-view" data-exam-op="clear" data-index="${index}">
           <i class="fas fa-eraser"></i> Results Clear
         </button>
-        <button class="act-btn act-reject" onclick="deleteExam('${ex.id}', '${esc(ex.examData?.title||'')}')">
+        <button class="act-btn act-reject" data-exam-op="delete" data-index="${index}">
           <i class="fas fa-trash"></i> Delete
         </button>
       </div>
@@ -1359,35 +1363,29 @@ function renderExamList() {
   }).join('');
 }
 
-async function toggleExamLive(id) {
-  const tok = document.getElementById('gh-token').value.trim();
-  if(!tok && !siteHasAdminSession()) { toast('Enter a GitHub Token!'); return; }
-
-  const idx = examFullData.exams.findIndex(e => e.id === id);
-  if (idx === -1) return;
-
-  const wasLive = examFullData.exams[idx].live !== false;
-  examFullData.exams[idx].live = !wasLive;
-
-  const ok = await pushGitHub(tok, `Toggle live: ${id}`);
-  if (ok) {
-    toast(examFullData.exams[idx].live ? '🟢 Exam set to Live!' : '🔴 Exam Paused!');
-    renderExamList();
-  } else {
-    // Revert on failure
-    examFullData.exams[idx].live = wasLive;
-  }
-}
-
-async function deleteExam(id, title) {
-  if (!await askConfirm(`Delete the "${title}" exam?`)) return;
-  const tok = document.getElementById('gh-token').value.trim();
-  if(!tok && !siteHasAdminSession()) { toast('Enter a GitHub Token!'); return; }
-
-  examFullData.exams = examFullData.exams.filter(e => e.id !== id);
-  const ok = await pushGitHub(tok, `Delete exam: ${id}`);
-  if (ok) { toast('🗑️ Exam deleted.'); renderExamList(); }
-}
+document.getElementById('exam-list-area').addEventListener('click', async event => {
+  const btn = event.target.closest('button[data-exam-op]');
+  if (!btn || btn.disabled) return;
+  const exam = examFullData.exams[Number(btn.dataset.index)];
+  if (!exam) return;
+  const title = exam.examData?.title || 'Untitled';
+  const op = btn.dataset.examOp;
+  if (op === 'clear') return clearExamGASResults(exam.id, title);
+  if (op === 'delete' && !await askConfirm(`Delete the "${title}" exam?`)) return;
+  btn.disabled = true;
+  try {
+    const live = exam.live === false;
+    const ok = await pushGitHub(document.getElementById('gh-token').value.trim(), `${op} exam: ${exam.id}`, latest => {
+      // Mutate only the intended exam, even after a conflict retry.
+      const i = latest.exams.findIndex(x => x.id === exam.id);
+      if (i < 0 || JSON.stringify(latest.exams[i]) !== JSON.stringify(exam))
+        throw new Error('This exam changed. Reload the exam list before trying again.');
+      if (op === 'delete') latest.exams.splice(i, 1);
+      else latest.exams[i].live = live;
+    });
+    if (ok) toast(op === 'delete' ? 'Exam deleted.' : live ? 'Exam set to Live!' : 'Exam paused.');
+  } finally { btn.disabled = false; }
+});
 
 async function clearExamGASResults(examId, title) {
   if (!await askConfirm(`Delete all GAS results for "${title}"?`)) return;
@@ -1401,16 +1399,15 @@ async function clearExamGASResults(examId, title) {
 // ════════════════════════════════════════════════════════
 //  GITHUB PUSH
 // ════════════════════════════════════════════════════════
-async function pushGitHub(tok, msg = 'Update', opts) {
+async function pushGitHub(tok, msg, mutate, opts) {
   startLoad();
-  // Re-reads the latest civil_data.json and replaces ONLY the exams list, so the semester
-  // resources / notices in the same file can never be overwritten from here.
-  const exams = examFullData.exams;
-  const r = await siteDataUpdate(tok, d => { d.exams = exams; }, msg, opts);
-  stopLoad();
-  if (r.ok) { examFullData = r.data; return true; }
-  toast('❌ ' + (r.error || 'GitHub push failed!'));
-  return false;
+  try {
+    const r = await siteDataUpdate(tok, mutate, msg, opts);
+    if (!r.ok) { toast(r.error || 'GitHub update failed.'); return false; }
+    examFullData = r.data;
+    renderExamList();
+    return true;
+  } finally { stopLoad(); }
 }
 
 // ════════════════════════════════════════════════════════
@@ -1455,8 +1452,7 @@ async function clearAllGitHubExams() {
   const tok = getDzToken();
   if(!tok && !siteHasAdminSession()) return;
   if (!await askConfirm('⚠️ Delete all exams on GitHub? This cannot be undone.')) return;
-  examFullData.exams = [];
-  const ok = await pushGitHub(tok, 'Clear all exams', { allowShrink: ['exams'] });
+  const ok = await pushGitHub(tok, 'Clear all exams', data => { data.exams = []; }, { allowShrink: ['exams'] });
   if (ok) toast('✅ All GitHub Exams deleted!');
 }
 
@@ -1470,18 +1466,19 @@ async function clearEverything() {
   btn.disabled = true;
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
 
-  examFullData.exams = [];
-  const [ghOk] = await Promise.all([
-    pushGitHub(tok, 'Clear everything', { allowShrink: ['exams'] }),
-    gasCall('clearData')
-  ]);
-
-  btn.disabled = false;
-  btn.innerHTML = '<i class="fas fa-bomb"></i> Delete Everything (GitHub + GAS)';
-
-  if (ghOk) {
-    toast('✅ Everything deleted!');
-    await loadAll();
+  try {
+    const [github, gas] = await Promise.allSettled([
+      pushGitHub(tok, 'Clear everything', data => { data.exams = []; }, { allowShrink: ['exams'] }),
+      gasCall('clearData')
+    ]);
+    const ghOk = github.status === 'fulfilled' && github.value === true;
+    const gasOk = gas.status === 'fulfilled' && gas.value?.status === 'success';
+    if (gasOk) await loadAll();
+    toast(ghOk && gasOk ? 'Everything deleted!' :
+      `GitHub exams: ${ghOk ? 'deleted' : 'failed'}. Results and logs: ${gasOk ? 'deleted' : 'failed'}.`, 8000);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-bomb"></i> Delete Everything (GitHub + GAS)';
   }
 }
 
@@ -1504,6 +1501,32 @@ function getDzToken() {
   return tok;
 }
 
+const dialogStack = [];
+function focusDialog(modal, initial, cancel) {
+  dialogStack.push(modal);
+  const previous = document.activeElement;
+  modal.setAttribute('role','dialog');
+  modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-label', modal.querySelector('h3')?.textContent || 'Confirm');
+  function keys(event) {
+    if (dialogStack.at(-1) !== modal) return;
+    if (event.key === 'Escape') { event.preventDefault(); cancel(); }
+    if (event.key !== 'Tab') return;
+    const controls = [...modal.querySelectorAll('a[href],input,button,textarea,select')].filter(x => !x.disabled && x.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (!modal.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
+  document.addEventListener('keydown', keys);
+  initial.focus();
+  return () => {
+    document.removeEventListener('keydown', keys);
+    dialogStack.splice(dialogStack.lastIndexOf(modal), 1);
+    previous?.focus({preventScroll:true});
+  };
+}
 let confirmResolve = null;
 let promptResolve = null;
 
@@ -1515,11 +1538,12 @@ async function askPrompt({ title = 'Enter a value', message = '', placeholder = 
       modal.style.display = 'none';
       modal.removeEventListener('click', onOverlay);
       document.removeEventListener('keydown', onKey);
+      release();
       promptResolve = null;
       resolve(result);
     };
     const onOverlay = event => { if (event.target === modal) close(null); };
-    const onKey = event => { if (event.key === 'Escape') close(null); if (event.key === 'Enter') close(input.value); };
+    const onKey = event => { if (event.target === input && event.key === 'Enter') { event.preventDefault(); close(input.value); } };
     promptResolve = () => close(null);
     document.getElementById('modal-prompt-title').innerHTML = `<i class="fas fa-key" style="color:var(--blue);"></i> ${esc(title)}`;
     document.getElementById('modal-prompt-text').textContent = message;
@@ -1529,7 +1553,7 @@ async function askPrompt({ title = 'Enter a value', message = '', placeholder = 
     modal.addEventListener('click', onOverlay);
     document.addEventListener('keydown', onKey);
     modal.style.display = 'flex';
-    setTimeout(() => input.focus(), 0);
+    const release = focusDialog(modal, input, closePromptModal);
   });
 }
 
@@ -1553,12 +1577,13 @@ async function askConfirm(message) {
       }
     };
 
-    confirmResolve = resolve;
+    confirmResolve = value => { release(); resolve(value); };
     textEl.textContent = message;
     okBtn.onclick = () => finalize(true);
     modal.querySelector('.modal-close').onclick = () => finalize(false);
     modal.style.display = 'flex';
 
+    const release = focusDialog(modal, modal.querySelector('.danger-btn.gray'), closeConfirmModal);
     modal._confirmOverlayHandler = function onOverlay(e) {
       if (e.target === modal) finalize(false);
     };
@@ -1568,6 +1593,7 @@ async function askConfirm(message) {
 
 function closeConfirmModal() {
   if (confirmResolve) confirmResolve(false);
+  confirmResolve = null;
   const modal = document.getElementById('modal-confirm');
   if (modal._confirmOverlayHandler) {
     modal.removeEventListener('click', modal._confirmOverlayHandler);
@@ -1597,16 +1623,28 @@ function switchTab(name, btn, syncRoute) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   (btn || document.querySelector('.tab-btn[data-tab="' + name + '"]')).classList.add('active');
   document.getElementById('tab-' + name).classList.add('active');
-  if (syncRoute !== false) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+  const active = document.querySelector('.tab-btn.active');
+  if (active) active.parentElement.scrollLeft = active.offsetLeft - active.parentElement.offsetLeft - 8;
+  if (syncRoute !== false && location.hash !== '#' + name) history.pushState(null, '', '#' + name);
 }
 function openAdminRoute() {
-  const tab = location.hash.replace('#', '');
+  const tab = location.hash.slice(1) || 'students';
   if (['students','results','teachers','exams','danger'].includes(tab)) switchTab(tab, null, false);
 }
 window.addEventListener('hashchange', openAdminRoute);
 
+function openDetailDialog(id) {
+  const modal = document.getElementById(id);
+  if (modal.releaseFocus) return;
+  modal.style.display = 'flex';
+  modal.releaseFocus = focusDialog(modal, modal.querySelector('.modal-close'), () => closeModal(id));
+}
+
 function closeModal(id) {
-  document.getElementById(id).style.display = 'none';
+  const modal = document.getElementById(id);
+  modal.style.display = 'none';
+  modal.releaseFocus?.();
+  modal.releaseFocus = null;
   if (id === 'modal-student') {
     _pwVisible = false;
     _currentModalPw = '';
@@ -1625,9 +1663,9 @@ function toggleConfig() {
 }
 
 // Close modals on overlay click
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
+document.querySelectorAll('#modal-student, #modal-mistakes').forEach(overlay => {
   overlay.addEventListener('click', function(e) {
-    if (e.target === this) this.style.display = 'none';
+    if (e.target === this) closeModal(this.id);
   });
 });
 
@@ -1635,7 +1673,7 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 //  INIT
 // ════════════════════════════════════════════════════════
 window.addEventListener('load', () => {
-  document.getElementById('gate-pw').focus();
+  if (document.getElementById('ctrl-gate').offsetHeight) document.getElementById('gate-pw').focus();
 });
 </script>
 </body>

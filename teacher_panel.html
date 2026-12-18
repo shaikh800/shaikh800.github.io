@@ -17,7 +17,7 @@
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
   <link rel="stylesheet" href="assets/site.css?v=system-4">
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=system-4">
+  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
   <link rel="stylesheet" href="assets/portal.css">
   <style>
     .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
@@ -107,7 +107,7 @@
           <div class="nav-sub">
             <a href="student_portal.html">Student Portal</a>
             <a href="teacher_panel.html">Teacher Portal</a>
-            <a href="admin_panel.html?from=academy">Admin Panel</a>
+            <a href="admin_panel.html?from=academy.html">Admin Panel</a>
           </div>
         </div>
 
@@ -384,8 +384,8 @@
 </div>
 
 
-  <script src="assets/site.js?v=accessibility-4"></script>
-<script src="assets/site-auth.js"></script>
+  <script src="assets/site.js?v=20261218a"></script>
+<script src="assets/site-auth.js?v=20261218a"></script>
 <script src="assets/site-data.js"></script>
 <script src="assets/exam-common.js"></script>
 <script>
@@ -444,7 +444,7 @@ async function forgot() {
   msg('l-msg', d.message, d.status === 'success' ? 'al-success' : 'al-error');
 }
 function logout() {
-  if (isAdmin() && !acadSession.get('teacher')) { location.href = 'admin_panel.html?from=teacher_panel.html'; return; }
+  if (isAdmin()) siteAdminLogout();
   acadSession.clear('teacher'); location.reload();
 }
 
@@ -479,7 +479,17 @@ function switchTab(name, syncRoute) {
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   $('tab-' + name).classList.add('active');
-  if (syncRoute !== false && !new URL(location.href).searchParams.has('editExam')) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+  const active = document.querySelector('.tab-btn.active');
+  if (active) active.parentElement.scrollLeft += active.getBoundingClientRect().left - active.parentElement.getBoundingClientRect().left - 8;
+  if (syncRoute !== false && location.hash !== '#' + name) {
+    const route = new URL(location.href);
+    if (route.searchParams.has('editExam')) {
+      route.searchParams.delete('editExam');
+      closeBuilder(true);
+    }
+    route.hash = name;
+    history.pushState(null, '', route);
+  }
   if (name === 'results') fillResExams();
   if (name === 'special') loadSpecialData();
   // Pick up any draft left by the QB
@@ -498,7 +508,7 @@ function openQuestionBuilderWorkspace(returnTab) {
   location.href = 'print/question-builder.html?from=teacher-panel&returnTo=' + encodeURIComponent('teacher_panel.html#' + tab);
 }
 function openRouteTab() {
-  const tab = location.hash.replace('#', '');
+  const tab = location.hash.slice(1) || 'students';
   if (['students', 'exams', 'results', 'special', 'qbuilder'].includes(tab)) switchTab(tab, false);
 }
 function guard(d) {
@@ -822,15 +832,22 @@ async function importLegacy() {
 
 /* ═════════ builder ═════════ */
 function newExam() { editingId = null; openBuilder(); }
-async function editExam(id) {
-  showLoader('Loading exam…'); const d = await teacherCall('teacherExamGet', { examId: id }); hideLoader();
+let editorRequest = 0;
+async function editExam(id, restore = false) {
+  const request = ++editorRequest;
+  showLoader('Loading exam…');
+  let d;
+  try { d = await teacherCall('teacherExamGet', { examId: id }); }
+  catch { return acadToast('Unable to load this exam. Retry when online.', 'err'); }
+  finally { hideLoader(); }
+  if (request !== editorRequest || (restore && new URL(location.href).searchParams.get('editExam') !== id)) return;
   if (guard(d)) return;
   if (d.status !== 'success') return acadToast(d.message || 'Failed', 'err');
   editingId = id;
   const route = new URL(location.href);
   route.searchParams.set('editExam', id);
   route.hash = 'exams';
-  history.pushState({ panel: 'exam-edit', examId: id }, '', route.pathname + route.search + route.hash);
+  if (!restore) history.pushState({ panel: 'exam-edit', examId: id }, '', route.pathname + route.search + route.hash);
   openBuilder({ title: d.exam.title, subject: d.exam.subject || examSubject(d.exam), classGroup: d.exam.classGroup, duration: d.exam.durationMin, allowMode: d.exam.allowMode, allowedIds: d.exam.allowedIds, questions: d.questions });
 }
 function openBuilder(draft) {
@@ -851,7 +868,12 @@ function openBuilder(draft) {
 }
 function closeBuilder(fromHistory) {
   hide('builder-view'); show('exam-list-view'); editingId = null;
-  if (!fromHistory && new URL(location.href).searchParams.has('editExam')) history.back();
+  editorRequest++;
+  const route = new URL(location.href);
+  if (!fromHistory && route.searchParams.has('editExam')) {
+    if (history.state?.panel === 'exam-edit') history.back();
+    else { route.searchParams.delete('editExam'); history.replaceState(null, '', route); }
+  }
 }
 function blankQ() { return { q: '', opts: ['', '', '', ''], ans: 0, stim: '', exp: '', note: '', stmts: null }; }
 function letterToIdx(a) { if (typeof a === 'number') return a; const s = String(a || '').trim().toUpperCase(); return 'ABCD'.indexOf(s[0]) >= 0 && isNaN(+s) ? 'ABCD'.indexOf(s[0]) : (parseInt(s, 10) || 0); }
@@ -1077,20 +1099,22 @@ window.addEventListener('message', function(ev) {
   } catch (_) {}
 });
 
-// Editing has its own history entry. Both the in-page Back button and the
-// browser Back button therefore return to the Exams list, never to a previous
-// Question Builder page.
-window.addEventListener('popstate', function() {
-  if (!new URL(location.href).searchParams.has('editExam') && !$('builder-view').classList.contains('hide')) closeBuilder(true);
-});
-window.addEventListener('hashchange', openRouteTab);
+function reflectTeacherRoute() {
+  if (!ME) return;
+  const id = new URL(location.href).searchParams.get('editExam');
+  if (!id && editingId) closeBuilder(true);
+  if (!id) return openRouteTab();
+  switchTab('exams', false);
+  if (editingId !== id) editExam(id, true);
+}
+window.addEventListener('popstate', reflectTeacherRoute);
 
 /* ═════════ start ═════════ */
 (async function init() {
   const hasSession = !!acadSession.get('teacher') || acadAdminTokens().length > 0;
   if (hasSession) { await enter(); if (!ME) { /* enter() already showed the auth card */ } }
   else show('auth-section');
-  if (ME) openRouteTab();
+  if (ME) reflectTeacherRoute();
   if (location.hash === '#signup') authMode('signup');
 })();
 </script>

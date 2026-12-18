@@ -554,3 +554,10 @@ main.page > section,.resource-card,.project-card,.hm-card{content-visibility:vis
   .quick-tool-card,
   .hm-card{min-height:180px;padding:17px;}
 }
+
+@media (max-width:900px) {
+  .site-header .nav-toggle { order:-1; }
+  .site-header .brand { margin-left:auto; }
+}
+.tabs { scroll-padding-inline:8px; }
+.field-error:not(:empty) { margin-top:6px; color:#a0271d; font-size:13px; font-weight:600; }

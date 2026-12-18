@@ -36,7 +36,7 @@
     };
     const onKey = (event) => {
       if (event.key === 'Escape') finish(value === undefined ? false : null);
-      if (event.key === 'Enter') finish(value === undefined ? true : input.value);
+      if (event.key === 'Enter' && event.target === input) { event.preventDefault(); finish(input.value); }
       if (event.key === 'Tab') {
         const focusable = Array.from(overlay.querySelectorAll('button, input:not([hidden])'));
         const first = focusable[0], last = focusable[focusable.length - 1];
@@ -77,7 +77,20 @@
 /* ── NAV TOGGLE (mobile slide-in sidebar) ─────────────────── */
 const navToggle = document.querySelector(".nav-toggle");
 const siteNav   = document.querySelector(".site-nav");
-const navScrim  = document.querySelector(".nav-scrim");
+const mobileNavQuery = window.matchMedia("(max-width: 900px)");
+let navScrim = document.querySelector(".nav-scrim");
+if (siteNav && !navScrim) {
+  navScrim = document.createElement('div');
+  navScrim.className = 'nav-scrim';
+  siteNav.after(navScrim);
+}
+function syncNavFocus() {
+  if (!siteNav) return;
+  siteNav.inert = mobileNavQuery.matches && !siteNav.classList.contains('is-open');
+  siteNav.querySelectorAll('.nav-sub').forEach(sub => {
+    sub.inert = !sub.closest('.nav-group').classList.contains('is-open');
+  });
+}
 
 function setNavOpen(isOpen) {
   siteNav.classList.toggle("is-open", isOpen);
@@ -85,11 +98,12 @@ function setNavOpen(isOpen) {
   document.body.classList.toggle("nav-open", isOpen);
   navToggle.setAttribute("aria-expanded", String(isOpen));
   navToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
+  syncNavFocus();
   if (isOpen) {
     const firstTarget = siteNav.querySelector('a, button');
     if (firstTarget) requestAnimationFrame(() => firstTarget.focus());
   } else {
-    navToggle.focus();
+    if (mobileNavQuery.matches) navToggle.focus({preventScroll:true});
   }
 }
 
@@ -104,9 +118,9 @@ if (navToggle && siteNav) {
     setNavOpen(false);
   });
   siteNav.addEventListener('keydown', (event) => {
-    if (event.key !== 'Tab') return;
+    if (event.key !== 'Tab' || !mobileNavQuery.matches || !siteNav.classList.contains('is-open')) return;
     const focusable = Array.from(siteNav.querySelectorAll('a, button:not([disabled])'))
-      .filter((el) => !el.hidden && el.offsetParent !== null);
+      .filter((el) => !el.hidden && !el.closest('[inert]') && el.offsetParent !== null);
     if (!focusable.length) return;
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -120,7 +134,10 @@ if (navToggle && siteNav) {
     // internally for a frame, then the drawer closes over it) — so it's
     // excluded here and only real navigation links close the drawer.
     if (link.closest(".nav-group-head")) return;
-    link.addEventListener("click", () => setNavOpen(false));
+    link.addEventListener("click", () => {
+      if (mobileNavQuery.matches) setNavOpen(false);
+      else document.querySelectorAll('.nav-group.is-open').forEach(closeNavGroup);
+    });
   });
 }
 
@@ -134,6 +151,7 @@ if (navToggle && siteNav) {
    presentation per breakpoint. */
 function closeNavGroup(group) {
   group.classList.remove("is-open");
+  syncNavFocus();
   const caret = group.querySelector(".nav-caret");
   if (caret) caret.setAttribute("aria-expanded", "false");
 }
@@ -146,6 +164,7 @@ function toggleNavGroup(group) {
     if (g !== group) closeNavGroup(g);
   });
   group.classList.toggle("is-open", willOpen);
+  syncNavFocus();
   const caret = group.querySelector(".nav-caret");
   if (caret) caret.setAttribute("aria-expanded", String(willOpen));
 }
@@ -225,14 +244,18 @@ document.addEventListener("keydown", (e) => {
 })();
 
 
-// True only inside the mobile slide-in drawer's breakpoint -- used below
-// to keep desktop's floating dropdowns closed until a visitor opens one.
-const mobileNavQuery = window.matchMedia("(max-width: 900px)");
+mobileNavQuery.addEventListener('change', () => {
+  if (siteNav && navToggle) setNavOpen(false);
+  document.querySelectorAll('.nav-group.is-open').forEach(closeNavGroup);
+  if (mobileNavQuery.matches && activeTopLink) markActiveNav(activeTopLink);
+  syncNavFocus();
+});
 
 /* ── ACTIVE NAV LINK ─────────────────────────────────────── */
 const pagePath = window.location.pathname.split("/").pop() || "index.html";
 const topNavLinks = Array.from(document.querySelectorAll(".site-nav a[data-page]"));
 const contextualNavGroups = {
+  "notice.html": "civil.html",
   "teacher_panel.html": "academy.html",
   "student_portal.html": "academy.html",
   "admin_panel.html": "academy.html"
@@ -265,6 +288,7 @@ if (!activeTopLink && contextualNavGroups[pagePath]) {
   activeTopLink = topNavLinks.find((link) => link.getAttribute("data-page") === contextualNavGroups[pagePath]);
 }
 markActiveNav(activeTopLink);
+syncNavFocus();
 
 /* ── ACTIVE NAV SUB-LINK (matches the current page + hash) ──
    Hash links swap sections without reloading the page, so this must run on
@@ -279,7 +303,9 @@ function syncActiveNavSubLink() {
     const href = link.getAttribute("href") || "";
     const [hrefPage, hrefHash] = href.split("#");
     const linkPage = hrefPage || pagePath;
-    if (hash && linkPage === pagePath && hrefHash && hash === "#" + hrefHash) {
+    if ((hash && linkPage === pagePath && hrefHash && hash === "#" + hrefHash) ||
+        (pagePath === 'notice.html' && href === 'civil.html#notices') ||
+        (linkPage.split('?')[0] === pagePath && !hrefHash && !link.dataset.page)) {
       link.classList.add("is-active");
       link.setAttribute("aria-current", "location");
     }
@@ -479,3 +505,37 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   });
 }
+
+// Keep closed overlays out of keyboard navigation even during opacity transitions.
+document.querySelectorAll('#modal-work, #modal-img, #modal-project, #modal-resource, #modal-edit, #modal-image, #modal-confirm, #pdf-fullscreen').forEach(overlay => {
+  const sync = () => { overlay.inert = !overlay.classList.contains('open'); };
+  sync();
+  new MutationObserver(sync).observe(overlay, { attributes:true, attributeFilter:['class'] });
+  overlay.querySelectorAll('button.modal-close').forEach(b => {
+    if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Close');
+  });
+});
+
+// Show required-field errors in the same place on all content forms.
+window.siteFieldError = (field, message) => {
+  const errorId = field.id + '-error';
+  let error = document.getElementById(errorId);
+  if (!error) {
+    error = document.createElement('div');
+    error.id = errorId;
+    error.className = 'field-error';
+    error.setAttribute('role', 'alert');
+    field.after(error);
+    field.addEventListener('input', () => {
+      field.setCustomValidity('');
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-errormessage');
+      error.textContent = '';
+    });
+  }
+  field.setCustomValidity(message);
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-errormessage', errorId);
+  error.textContent = message;
+  field.focus();
+};
