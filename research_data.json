@@ -58,8 +58,8 @@
       "email": "protiksahapial@gmail.com",
       "initials": "PR",
       "role": "member",
-      "view": true,
-      "download": true
+      "view": false,
+      "download": false
     }
   ],
   "notices": [
@@ -324,5 +324,5 @@
   "geminiManagers": [
     "rafat.u.sifat@gmail.com"
   ],
-  "updated": "2026-12-18T13:58:23.007Z"
+  "updated": "2026-12-18T13:58:27.964Z"
 }
