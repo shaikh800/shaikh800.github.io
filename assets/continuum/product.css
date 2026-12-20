@@ -69,3 +69,8 @@ h1{font-size:clamp(44px,14vw,71px)}
 figcaption{font-size:12px}
 li{padding-left:45px}
 }
+@media(max-width:740px){
+  header{gap:12px}
+  header nav{gap:6px;width:100%;justify-content:space-between;font-size:clamp(12px,3.7vw,15px)}
+  header nav a{padding-block:8px}
+}

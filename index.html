@@ -23,7 +23,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/theme.css?v=20261218a">
+  <link rel="stylesheet" href="assets/theme.css?v=20261220p">
+  <link rel="stylesheet" href="assets/products.css?v=1">
   <meta name="theme-color" content="#f3f1ec">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo-20261211">
   <meta property="og:type" content="website">
@@ -87,6 +88,17 @@
       </a>
       <nav class="site-nav" aria-label="Main navigation">
         <a href="index.html" data-page="index.html" class="nav-link"><i class="fas fa-house"></i> Home</a>
+
+        <div class="nav-group">
+          <div class="nav-group-head">
+            <a href="products.html" data-page="products.html" class="nav-link"><i class="fas fa-box-open"></i> Products</a>
+            <button class="nav-caret" type="button" aria-expanded="false" aria-label="Toggle Products submenu"><i class="fas fa-chevron-down"></i></button>
+          </div>
+          <div class="nav-sub">
+            <a href="claude-continuum.html"><img src="assets/continuum/icon.png" width="20" height="20" alt=""> Claude Continuum</a>
+            <a href="products.html">All Products</a>
+          </div>
+        </div>
 
         <div class="nav-group">
           <div class="nav-group-head">
@@ -210,12 +222,28 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="continuum-title">
-      <div class="hm-band">
-        <h2 id="continuum-title">Claude Continuum</h2>
-        <p>Switch between your own Claude.ai profiles and check usage reset times in Microsoft Edge. Save up to three accounts for free.</p>
-        <div class="hm-acts"><a href="claude-continuum.html">Explore Claude Continuum &rarr;</a> <a href="claude-continuum.html#demo">Watch the 60-second demo</a></div>
+    <section class="section product-section" id="products" aria-labelledby="products-title">
+      <div class="product-heading">
+        <h2 id="products-title">Products</h2>
+        <a href="products.html">All products <span aria-hidden="true">→</span></a>
       </div>
+      <article class="product-feature" aria-labelledby="continuum-title">
+        <div class="product-copy">
+          <div class="product-platform"><img src="assets/continuum/icon.png" alt="" width="38" height="38">Microsoft Edge extension</div>
+          <h3 id="continuum-title"><a href="claude-continuum.html">Claude Continuum</a></h3>
+          <p>Switch between your Claude.ai accounts, check usage and reset times, and continue a chat in another profile you own.</p>
+          <p class="product-price"><strong>3 accounts free</strong><span>Pro · US$13.99 once</span></p>
+          <div class="product-actions">
+            <a class="product-install" href="https://microsoftedge.microsoft.com/addons/detail/claude-continuum/mpfegphpgkmhafhfhmeolgoaipbngibl">Install free <span aria-hidden="true">↗</span></a>
+            <a class="product-buy" href="https://shaikhalam6.gumroad.com/l/fnhgzk">Buy Pro <span aria-hidden="true">↗</span></a>
+            <a class="product-details" href="claude-continuum.html">View details <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="product-preview">
+          <img src="assets/continuum/accounts.png" loading="lazy" width="1062" height="879" alt="Demo of the Study and Projects profiles showing usage and reset times">
+          <a href="claude-continuum.html#demo"><span aria-hidden="true">▶</span> Watch the 60-second demo</a>
+        </div>
+      </article>
     </section>
 
     <!-- ── ABOUT ─────────────────────────────────────────── -->

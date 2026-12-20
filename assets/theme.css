@@ -83,6 +83,10 @@ main.page > .sem-section{padding:clamp(28px,3.5vw,42px) 0 34px;}
 .site-nav .nav-cta:hover{background:#000;}
 .nav-caret:hover{color:var(--ink);background:var(--surface-soft);}
 .nav-sub a:hover,.nav-sub a.is-active{color:var(--ink);background:var(--surface-soft);}
+.site-nav .nav-sub img{border-radius:5px;flex:none}
+@media (max-width:900px){
+  .site-nav > *{flex-shrink:0}
+}
 .nav-scrim{background:rgba(23,22,15,.42);}
 
 /* header action pills (CV / contact) — selectors kept more specific than
@@ -173,6 +177,12 @@ main.page > .sem-section{padding:clamp(28px,3.5vw,42px) 0 34px;}
     box-shadow:inset 0 0 0 1px var(--line);
   }
   .site-nav .nav-sub a i{display:inline-flex;}   /* re-show tool icons inside the dropdown */
+}
+@media (min-width:901px) and (max-width:1050px){
+  .site-nav{gap:18px}
+  .site-nav .nav-actions{margin-left:0}
+  .site-nav .nav-actions a{padding:0 11px}
+  .site-nav .nav-group.has-active-link .nav-group-head{margin-inline:-7px;padding-inline:7px}
 }
 
 /* ─── TYPE ───────────────────────────────────────────────── */
