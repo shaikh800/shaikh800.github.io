@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+:root{--bg:#f7f5ef;--ink:#201e1b;--muted:#5c5850;--line:#dcd7cd;--accent:#a74023;--orange:#ff9972;scroll-padding:30px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Segoe UI',system-ui,sans-serif}
+main,header,footer{width:min(1160px,90%);margin:auto}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:solid 3px #2480b5;outline-offset:4px}
+header,nav,.brand,.actions,footer{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:23px 0;font-size:16px}
+header{border-bottom:1px solid var(--line)}
+nav a,.brand,.button{text-decoration:none;font-weight:600}
+.brand{gap:11px;font-size:19px;font-weight:700}
+.brand img{border-radius:10px}
+section{padding:clamp(46px,6vw,85px) 0;border-bottom:1px solid var(--line)}
+.hero,.walk,.faq{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:6%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.06;letter-spacing:-.045em}
+h1{font-size:clamp(58px,6.6vw,90px);letter-spacing:-.056em}
+h1 em{display:block;color:var(--accent);font:italic 1em/1.11 Georgia,serif;letter-spacing:-.052em}
+h2{font-size:clamp(37px,4vw,55px)}
+h3{font-size:26px}
+.label{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:18px}
+.intro{font-size:clamp(18px,1.7vw,22px);line-height:1.48;max-width:43ch;margin:22px 0 28px;color:#444039}
+.actions{gap:20px;font-weight:600}
+.button{background:var(--ink);color:white;display:inline-flex;align-items:center;justify-content:center;gap:18px;padding:15px 25px;line-height:1.4;border-radius:50px}
+.button:hover{background:#933419;color:white}
+.small,footer{font-size:15px;color:var(--muted)}
+.small{margin-top:19px}
+.stage{background:radial-gradient(ellipse at 90% 0,#ffbb90,transparent 53%),radial-gradient(ellipse at 0 110%,#b54120,transparent 65%),#e98360;position:relative;border-radius:28px;isolation:isolate;overflow:hidden;display:grid;justify-items:center;align-content:center;padding:10% 8% 7%;gap:28px;margin:0}
+.stage:before{content:"";position:absolute;z-index:-1;inset:12% -31% -38% 12%;border:2px solid #fff2ce69;border-radius:50%;box-shadow:0 0 0 55px #ffffff18,0 0 0 108px #ffffff17,0 0 0 165px #ffffff15}
+.stage img{width:96%;height:auto;display:block;padding:11px;background:#1d1d1b;border-radius:23px;box-shadow:0 27px 39px -18px #6621079c}
+figcaption{color:#33180e;font-size:14px;font-weight:600}
+.walk{grid-template-columns:1.17fr .83fr}
+video{display:block;width:min(100%,360px);aspect-ratio:4/5;justify-self:center;border-radius:22px;background:#181a1c}
+ol{list-style:none;padding:0;counter-reset:step;margin:30px 0 0}
+li{counter-increment:step;position:relative;padding:20px 0 20px 58px;border-top:1px solid var(--line);color:var(--muted)}
+li:before{content:"0" counter(step);position:absolute;left:0;color:var(--accent);font:italic 27px Georgia,serif}
+li strong{display:block;font-size:20px;color:var(--ink);margin-bottom:3px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:32px}
+article{border-radius:23px;background:white;border:1px solid var(--line);padding:clamp(24px,3.4vw,46px);display:flex;flex-direction:column;align-items:start}
+.price{margin:21px 0;font-size:16px}
+.price b{font-size:44px;letter-spacing:-.045em;margin-right:6px}
+article .button{margin-top:auto}
+article p:not(.price){margin-bottom:28px}
+.pro{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pro h3{color:var(--orange)}
+.pro .button{background:var(--orange);color:#251610}
+.pro .button:hover{background:#ffba98}
+.faq{align-items:start;grid-template-columns:.76fr 1.24fr}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+details:first-child{padding-top:0}
+summary{cursor:pointer;font-size:19px;font-weight:650}
+details p{margin-top:12px;color:var(--muted)}
+footer{padding:32px 0 44px}
+@media(max-width:830px){
+.hero,.walk,.faq,.plans{grid-template-columns:1fr;gap:34px}
+.hero{padding-top:40px}
+.stage{width:min(100%,520px);justify-self:center}
+.plans{gap:16px}
+nav{gap:16px;font-size:15px}
+}
+@media(max-width:570px){
+header{gap:12px;padding:18px 0 15px}
+header nav{width:100%;justify-content:space-between}
+h1{font-size:clamp(44px,14vw,71px)}
+.actions{font-size:16px;gap:15px}
+.button{padding:14px 20px;gap:10px}
+.stage{gap:16px}
+figcaption{font-size:12px}
+li{padding-left:45px}
+}
