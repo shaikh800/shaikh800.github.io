@@ -320,9 +320,15 @@
       "date": "2026-10-21T15:07:49.424Z"
     }
   ],
-  "pendingRequests": [],
+  "pendingRequests": [
+    {
+      "email": "shazid.rownok@gmail.com",
+      "name": "Shazid Rownok Ayon",
+      "requestedAt": "2026-12-21T10:54:45.621Z"
+    }
+  ],
   "geminiManagers": [
     "rafat.u.sifat@gmail.com"
   ],
-  "updated": "2026-12-18T13:58:27.964Z"
+  "updated": "2026-12-21T10:54:45.621Z"
 }
