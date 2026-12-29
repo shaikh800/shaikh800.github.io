@@ -12432,6 +12432,19 @@
         "driveMimeType": "application/pdf"
       },
       {
+        "id": "drv_1Tip4RSDo0FWuNRnGk_OHZjP2t344Rux0",
+        "desc": "",
+        "hidden": false,
+        "title": "CE 3214_Sessional on Reinforced Concrete Structures-I (Feroze)",
+        "type": "pdf",
+        "driveMimeType": "application/pdf",
+        "src": "https://drive.google.com/file/d/1Tip4RSDo0FWuNRnGk_OHZjP2t344Rux0/preview?usp=sharing",
+        "folder": "Semester 6/CE 602 Design of Concrete Structures- II",
+        "driveFileId": "1Tip4RSDo0FWuNRnGk_OHZjP2t344Rux0",
+        "driveFolderId": "1VFYQZxp_8y-jejxEfXILRiwnklnkrR9G",
+        "driveManaged": true
+      },
+      {
         "id": "drv_1OwOMvc-kBeP5yneptQj2U8K6kwtwEA2T",
         "desc": "",
         "hidden": false,
@@ -12601,6 +12614,32 @@
         "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
         "driveManaged": true,
         "driveMimeType": "application/pdf"
+      },
+      {
+        "id": "drv_1-xaPeQYriUpamL8lyEj80Fe4rGZAYaPr",
+        "desc": "",
+        "hidden": false,
+        "title": "hydrology (afroj) ",
+        "type": "pdf",
+        "driveMimeType": "application/pdf",
+        "src": "https://drive.google.com/file/d/1-xaPeQYriUpamL8lyEj80Fe4rGZAYaPr/preview?usp=sharing",
+        "folder": "Semester 6/CE 607 Hydrology",
+        "driveFileId": "1-xaPeQYriUpamL8lyEj80Fe4rGZAYaPr",
+        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
+        "driveManaged": true
+      },
+      {
+        "id": "drv_1TT0Mv6G2tIeWcyeg94XMWBNIwwug7JsP",
+        "desc": "",
+        "hidden": false,
+        "title": "Hydrology Ex-Q",
+        "type": "pdf",
+        "driveMimeType": "application/pdf",
+        "src": "https://drive.google.com/file/d/1TT0Mv6G2tIeWcyeg94XMWBNIwwug7JsP/preview?usp=sharing",
+        "folder": "Semester 6/CE 607 Hydrology",
+        "driveFileId": "1TT0Mv6G2tIeWcyeg94XMWBNIwwug7JsP",
+        "driveFolderId": "12oqbKk-aU5g_DWi2tNLCsREOCpkOmdi7",
+        "driveManaged": true
       },
       {
         "id": "drv_1oKqPaDHU0X_wLREDpl80hDyp5B6nkSxz",
@@ -14403,5 +14442,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-21T19:32:02.223Z"
+  "updated": "2026-12-29T17:56:59.487Z"
 }
