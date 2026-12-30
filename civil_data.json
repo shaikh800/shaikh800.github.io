@@ -12747,6 +12747,19 @@
         "driveMimeType": "application/pdf"
       },
       {
+        "id": "drv_1PLoKsnznPObMwbZdrPasX1SL9k0JyQFv",
+        "desc": "",
+        "hidden": false,
+        "title": "Exp-07",
+        "type": "pdf",
+        "driveMimeType": "application/pdf",
+        "src": "https://drive.google.com/file/d/1PLoKsnznPObMwbZdrPasX1SL9k0JyQFv/preview?usp=sharing",
+        "folder": "Semester 6/CE 608 Environmental Engineering Sessional",
+        "driveFileId": "1PLoKsnznPObMwbZdrPasX1SL9k0JyQFv",
+        "driveFolderId": "1Jxt-G5ljcsUQ3wFy5NR6e-V7achrlTiu",
+        "driveManaged": true
+      },
+      {
         "id": "mvmg7ubffvpn",
         "title": "Foundation que_261008_224118",
         "desc": "",
@@ -14442,5 +14455,5 @@
       "live": false
     }
   ],
-  "updated": "2026-12-29T17:56:59.487Z"
+  "updated": "2026-12-30T21:59:09.611Z"
 }
